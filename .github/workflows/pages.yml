@@ -8,7 +8,12 @@ on:
       - "scripts/build_pages_demo.sh"
       - "scripts/no_data_scan.py"
       - "scripts/build_pages_discovery.py"
-      - "examples/ontario-electricity-evidence-vault/**"
+      - "scripts/prepare_uswds_demo.py"
+      - "examples/uswds/**"
+      - "template/_meta/profile.yml"
+      - "template/_meta/domain-map.yml"
+      - "template/tools/lint_vault.py"
+      - "template/tools/mirrorarc.py"
       - "src/mirrorarc/**"
       - "pyproject.toml"
   workflow_dispatch:
@@ -39,7 +44,7 @@ jobs:
         run: python scripts/no_data_scan.py
       - name: Install MirrorArc
         run: python -m pip install -e .
-      - name: Build public Ontario Grid portal
+      - name: Build public USWDS documentation demo
         env:
           PYTHON: python
         run: scripts/build_pages_demo.sh "$RUNNER_TEMP/site"

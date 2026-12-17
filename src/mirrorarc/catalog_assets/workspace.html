@@ -1,0 +1,145 @@
+<div class="app-shell">
+<header class="app-header">
+  <button type="button" class="brand" id="brand-home" aria-label="MirrorArc home">$mark MirrorArc</button>
+  <button type="button" class="icon-button" id="open-left" aria-label="Browse workspace" data-icon="list"></button>
+  <div class="breadcrumb"><button type="button" id="home-link">$profile</button><span aria-hidden="true">/</span><strong id="location">Overview</strong></div>
+  <label class="global-search">
+    <span class="sr-only">Search catalog</span><span data-icon="search"></span>
+    <input id="global-search-input" type="search" placeholder="Search records…" autocomplete="off" aria-keyshortcuts="Control+K Meta+K">
+    <kbd class="keycap" id="shortcut">Ctrl K</kbd>
+  </label>
+  <button type="button" class="primary-button" id="build-context" aria-haspopup="dialog" title="Review and export your metadata selection"><span data-icon="stack"></span><span class="selection-label">Selection</span><span id="selection-count">0</span></button>
+</header>
+<main class="workspace">
+  <aside class="left-panel" id="left-panel" aria-label="Catalog browse panel">
+    <div class="rail-head"><span>Workspace</span><button type="button" id="close-left" aria-label="Close navigation" data-icon="close"></button></div>
+    <nav class="rail-nav" aria-label="Workspace">
+      <button type="button" data-section="overview"><span data-icon="squares"></span>Overview</button>
+      <button type="button" data-section="all"><span data-icon="files"></span>All records<span class="rail-count" id="total-count"></span></button>
+      <button type="button" data-section="attention"><span data-icon="flag"></span>Needs review<span class="rail-count" id="attention-count"></span></button>
+      <button type="button" data-section="saved"><span data-icon="bookmark"></span>My selection<span class="rail-count" id="saved-count"></span></button>
+    </nav>
+    <div class="rail-head">Collections</div>
+    <nav class="collection-scroll" id="collection-scroll" aria-label="Collections"></nav>
+    <div class="rail-bottom">
+      <div id="pinned-index"></div>
+      <button type="button" id="help-button" aria-haspopup="dialog"><span data-icon="question"></span>Help &amp; shortcuts</button>
+      <div class="snapshot" title="$mode"><span data-icon="clock"></span><div><strong>Catalog snapshot</strong><span>$mode_short</span></div></div>
+    </div>
+  </aside>
+  <div class="panel-resizer" id="left-resizer" role="separator" aria-label="Resize catalog panel" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="480" aria-valuenow="252" tabindex="0" title="Drag or use arrow keys to resize the catalog"></div>
+  <section class="center-panel" aria-label="Catalog workspace">
+    <div class="library" id="library" hidden>
+      <div class="library-inner">
+        <div class="cover" id="cover">
+          <p class="overline" id="cover-label">Workspace overview</p>
+          <h1 tabindex="-1" id="cover-title"></h1>
+          <button type="button" id="guide-button" class="guide-button">Open workspace guide <span data-icon="right"></span></button>
+        </div>
+        <div class="list-heading">
+          <div><h2 id="list-title" tabindex="-1">Records</h2><span id="match-count" role="status"></span></div>
+          <button type="button" class="secondary-button filter-button" id="filter-button" aria-expanded="false" aria-controls="filter-popover"><span data-icon="funnel"></span>Filters<span id="filter-count"></span></button>
+        </div>
+        <div id="filter-popover" hidden>
+          <fieldset><legend>Match any selected filter</legend>
+            <label><input type="checkbox" data-filter="healthy">Current</label>
+            <label><input type="checkbox" data-filter="attention">Needs review</label>
+            <label><input type="checkbox" data-filter="stale">Stale</label>
+            <label><input type="checkbox" data-filter="reviewed">Reviewed</label>
+            <label><input type="checkbox" data-filter="l0">L0 sources</label>
+            <label><input type="checkbox" data-filter="l1">L1 projections</label>
+            <label><input type="checkbox" data-filter="l2">L2 views</label>
+          </fieldset>
+          <div class="filter-line"><label>Relationship <select id="relationship-filter"><option value="">Any type</option></select></label><button type="button" id="reset-filters">Clear filters</button></div>
+        </div>
+        <div class="type-row" aria-label="Record type" role="group">
+          <button type="button" data-type="all">All</button>
+          <button type="button" data-type="original">Originals</button>
+          <button type="button" data-type="mirror">Mirrors</button>
+          <button type="button" data-type="view">Views</button>
+          <button type="button" data-type="other">Other</button>
+        </div>
+        <div id="applied-filters"></div>
+        <div id="list-note"></div>
+        <table class="records" aria-labelledby="list-title">
+          <thead><tr><th scope="col"><button type="button" id="sort-name">Record <span data-icon="sort"></span></button></th><th scope="col">Collection</th><th scope="col">Status</th><th scope="col">Links</th><th scope="col"><span class="sr-only">Selection</span></th></tr></thead>
+          <tbody id="record-list"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden><h3 id="empty-title"></h3><p id="empty-copy"></p><button class="secondary-button" type="button" id="reset-search">Clear search and filters</button></div>
+        <div class="pages" id="pages" hidden>
+          <span id="page-label"></span><button type="button" id="previous-page" class="secondary-button">Previous</button><button type="button" id="next-page" class="secondary-button">Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="center-toolbar" hidden>
+      <button type="button" id="back" class="secondary-button" aria-label="Back to records"><span data-icon="left"></span><span>Records</span></button>
+      <div class="segmented" role="group" aria-label="Record view">
+        <button type="button" data-view="content" aria-label="Document view"><span class="tab-label-long">Document view</span><span class="tab-label-short">Read</span></button>
+        <button type="button" data-view="metadata" aria-label="Document metadata"><span class="tab-label-long">Document metadata</span><span class="tab-label-short">Details</span></button>
+        <button type="button" data-view="map" aria-label="Relationship map"><span class="tab-label-long">Relationship map</span><span class="tab-label-short">Map</span></button>
+        <button type="button" data-view="code" id="code-view-tab" aria-label="Code evidence" hidden>Code</button>
+      </div>
+      <button type="button" class="fit-button" id="fit-button" hidden aria-label="Fit to view"><span data-icon="fit"></span><span>Fit to view</span></button>
+      <button type="button" id="open-right" class="secondary-button" aria-label="Inspect evidence"><span data-icon="inspect"></span><span>Inspect</span></button>
+    </div>
+    <div class="map-view" id="map-view" hidden>
+      <div class="map-controls">
+        <div class="hop-control" role="group" aria-label="Relationship depth">
+          <button type="button" data-hop="1" aria-pressed="true">1 hop</button>
+          <button type="button" data-hop="2" aria-pressed="false">2 hops</button>
+          <button type="button" data-hop="3" aria-pressed="false">3 hops</button>
+        </div>
+        <label class="structure-switch"><input type="checkbox" id="graph-structure">Include structure</label>
+        <span class="map-hint" id="graph-summary" role="status"></span>
+        <button type="button" class="secondary-button" id="switch-graph">List</button>
+      </div>
+      <div class="graph-viewport" id="graph-viewport">
+        <div class="graph-stage-space" id="graph-stage-space"><div class="graph-stage" id="graph-stage"></div></div>
+        <div class="zoom-controls" aria-label="Map zoom">
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-fit" aria-label="Fit graph" data-icon="fit"></button>
+        </div>
+      </div>
+      <div id="graph-list" hidden></div>
+      <div class="legend">
+        <span class="legend-item source"><span data-icon="fileDoc"></span>Original source</span>
+        <span class="legend-item mirror"><span data-icon="fileMd"></span>L1 projection</span>
+        <span class="legend-item"><span data-icon="book"></span>Record / L2 view</span>
+        <span class="legend-item review"><span data-icon="pin"></span>Lifecycle</span>
+      </div>
+    </div>
+    <div class="document-view" id="metadata-view" hidden></div>
+    <div class="document-view" id="document-view"></div>
+    <div class="document-view" id="code-view" hidden></div>
+  </section>
+  <aside class="right-panel" id="right-panel" aria-label="Evidence inspector">
+    <div class="inspector-header"><h2>Evidence Inspector</h2><span class="spacer"></span><button type="button" class="plain-icon-button" id="inspector-close" aria-label="Close inspector" data-icon="close"></button></div>
+    <div class="inspector-scroll" id="inspector-scroll"></div>
+  </aside>
+</main>
+<footer class="status-bar" hidden>
+  <span>Graph scope: <strong id="scope-label"></strong></span>
+  <span class="hidden-count">Hidden nodes: <strong id="hidden-node-count">0</strong></span>
+  <span>Visible: <strong id="graph-node-total">0</strong></span>
+  <span>Selection: <strong id="pack-count">0</strong></span>
+  <span class="authority">Snapshot · Original records remain authoritative</span>
+</footer>
+</div>
+<div class="mobile-backdrop" id="mobile-backdrop"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span data-icon="check"></span><span id="toast-message"></span></div>
+<div class="modal-backdrop" id="pack-modal-backdrop">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title">
+    <div class="modal-header"><span data-icon="stack"></span><h2 id="pack-modal-title">Export selection manifest</h2><span class="spacer"></span><button type="button" class="plain-icon-button" id="pack-modal-close" aria-label="Close selection" data-icon="close"></button></div>
+    <div class="modal-body">
+      <p id="pack-summary"></p>
+      <div class="safety-note"><strong>Paths + metadata only.</strong> This selection is temporary. The manifest excludes document bodies. Check paths and identifiers before sharing. Frozen evidence packs are created in the CLI.</div>
+      <div class="pack-list" id="pack-list"></div><section id="governed-contexts"></section>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="secondary-button" id="pack-modal-cancel">Cancel</button>
+      <button type="button" class="secondary-button" id="download-json"><span data-icon="download"></span>JSON</button>
+      <button type="button" class="primary-button teal" id="download-md"><span data-icon="download"></span>Markdown</button>
+    </div>
+  </section>
+</div>

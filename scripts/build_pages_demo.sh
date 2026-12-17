@@ -14,27 +14,23 @@ if [ -z "$output_dir" ] || [ "$output_dir" = "/" ]; then
 fi
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-demo_source="$repo_root/examples/ontario-electricity-evidence-vault"
 python_bin=${PYTHON:-python3}
 temp_root=$(mktemp -d)
-demo_vault="$temp_root/ontario-electricity-evidence-vault"
+demo_vault="$temp_root/uswds"
 
 cleanup() {
   rm -rf "$temp_root"
 }
 trap cleanup EXIT HUP INT TERM
 
-cp -R "$demo_source" "$demo_vault"
-
-"$python_bin" "$demo_vault/tools/mirrorarc.py" plan
-"$python_bin" "$demo_vault/tools/mirrorarc.py" sync
-"$python_bin" "$demo_vault/tools/mirrorarc.py" status
+# Register the pinned native Markdown and refresh relationships before rendering.
+"$python_bin" "$repo_root/scripts/prepare_uswds_demo.py" "$demo_vault"
 "$python_bin" "$demo_vault/tools/mirrorarc.py" catalog --html --include-content
 "$python_bin" "$demo_vault/tools/lint_vault.py"
 "$python_bin" "$repo_root/scripts/no_data_scan.py" --paths "$demo_vault/CATALOG.html"
 
 grep -q '"document_content_included":true' "$demo_vault/CATALOG.html"
-grep -q 'Five-minute workspace tour' "$demo_vault/CATALOG.html"
+grep -q 'Open workspace guide' "$demo_vault/CATALOG.html"
 
 mkdir -p "$output_dir"
 "$python_bin" "$repo_root/scripts/build_pages_discovery.py" \

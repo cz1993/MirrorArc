@@ -4,32 +4,29 @@ Aimed at a technical founder/owner who knows git. ~15 minutes.
 
 ## Preview the flagship example first
 
-Open the **[hosted Ontario Grid demo](https://cz1993.github.io/MirrorArc/)** and start with the
-pinned `INDEX.md` five-minute tour. It is generated from MirrorArc's provenance-documented public
-example and passes the repository no-data and vault-lint gates before deployment. The hosted build
-also publishes a [crawlable project overview](https://cz1993.github.io/MirrorArc/project/) that
-identifies the canonical GitHub source, plus a
-[crawlable documentation index](https://cz1993.github.io/MirrorArc/documents/),
-[sitemap](https://cz1993.github.io/MirrorArc/sitemap.xml), and
-[agent discovery file](https://cz1993.github.io/MirrorArc/llms.txt); the local catalog command does
-not publish or expose a private vault.
+Open the **[U.S. Web Design System demo](https://cz1993.github.io/MirrorArc/)** and select
+**Open workspace guide**. Follow **Date of birth** to **Memorable date**, then open its
+accessibility tests. Select **Explore relationships** and **List** to inspect who cites a page.
+The snapshot includes 144 source extracts and one guide. Proposed references await review.
 
-To rebuild the same public Ontario Electricity example locally from a source checkout:
+The [documentation index](https://cz1993.github.io/MirrorArc/documents/) also works without
+JavaScript. Each article links to its original, its Markdown and its relationship map.
+
+From a source checkout, build a local copy of the public demo.
 
 ```bash
 python3.11 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
-mirrorarc --root examples/ontario-electricity-evidence-vault sync
-mirrorarc --root examples/ontario-electricity-evidence-vault catalog --html --include-content
-python -m http.server 8000 --directory examples/ontario-electricity-evidence-vault
+site="$(mktemp -d)"
+PYTHON=python scripts/build_pages_demo.sh "$site"
+python -m http.server 8000 --bind 127.0.0.1 --directory "$site"
 ```
 
-Open `http://127.0.0.1:8000/CATALOG.html`. The pinned `INDEX.md` is a five-minute beginner tour.
-Use the resizable catalog panel to browse full filenames, then compare **Relationship map**,
-**Document metadata**, and **Document view**. A content-enabled artifact from any private or
-proprietary vault must remain local. The hosted demo is a narrow public-corpus exception enforced
-by a dedicated build and no-data scan.
+Open [the local portal](http://127.0.0.1:8000/). The build checks the snapshot against its
+[source register](../examples/uswds/sources.json) and scans the output. Use the
+[Ontario example](../examples/README.md) to try Office and repository mirrors.
+Catalogs that embed private or proprietary content must remain local.
 
 ## Prerequisites
 

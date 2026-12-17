@@ -1,0 +1,728 @@
+{
+  "publisher": "U.S. Web Design System",
+  "retrieved": "2026-12-17",
+  "license": "CC0-1.0",
+  "license_url": "https://github.com/uswds/uswds-site/blob/main/LICENSE.md",
+  "documents": {
+    "21_components/accordion.md": {
+      "url": "https://designsystem.digital.gov/components/accordion/",
+      "html_sha256": "29a09fcfe1743ea9e3aff8a8e6a46906d9635621e9e3150e64d4b725689aab9f",
+      "markdown_sha256": "e8cd2269256b137302630635caca78a1a3f3149f17c4a386d95f8e66b271d36d"
+    },
+    "21_components/alert.md": {
+      "url": "https://designsystem.digital.gov/components/alert/",
+      "html_sha256": "7feb6bf4820ced1a48639cef815a5b0715b68982a82c6fcfca6a1c93f4f340bd",
+      "markdown_sha256": "a5957defbc83310201252f82752f490a251e0613787d6cc67d9f49554fbb9933"
+    },
+    "21_components/banner.md": {
+      "url": "https://designsystem.digital.gov/components/banner/",
+      "html_sha256": "6ea98f64bac4964787d975ac30ff78a1090d381ad19adb076320a1ce8180c451",
+      "markdown_sha256": "747599b799910a4820af7dbfcc2571a363f9ecee05e14d81011d57f58d0888c0"
+    },
+    "21_components/breadcrumb.md": {
+      "url": "https://designsystem.digital.gov/components/breadcrumb/",
+      "html_sha256": "1f5ab45471bb789215c808c4090f1fdc3c59f3e49d7a628f8a5a2777e0b455b5",
+      "markdown_sha256": "f919a105432f6e3585423cb40e61cf302d1539344c88e6bcaf2b5639e4d7ae48"
+    },
+    "21_components/button-group.md": {
+      "url": "https://designsystem.digital.gov/components/button-group/",
+      "html_sha256": "5f5fb40ed402dbd97a224d4578722960a9c0a7481a1cc4e69063e36cd8e9e96c",
+      "markdown_sha256": "eec0fbce7c8cb47d16285293c5b09aca3976c28c1c7c7a27eddf799e831d895d"
+    },
+    "21_components/button.md": {
+      "url": "https://designsystem.digital.gov/components/button/",
+      "html_sha256": "db0729665c3a29b74772e65acecf182ac0c31504c939a735719ab3016ddb1ff2",
+      "markdown_sha256": "a0963ead28edd0c1497d933807864cb989a58c890f52545313a2992345890e62"
+    },
+    "21_components/card.md": {
+      "url": "https://designsystem.digital.gov/components/card/",
+      "html_sha256": "ed7b04bc8e6af4b5c8561545fcf703b1b5fe694125157a0d0c78684fbe64f177",
+      "markdown_sha256": "e49163415666079534194c68ddf8b8e0b9565d6b1d6cbcc9eb1f942cc2a5b7f0"
+    },
+    "21_components/character-count.md": {
+      "url": "https://designsystem.digital.gov/components/character-count/",
+      "html_sha256": "8379b769c4584d718fb0f171090ea514de837d55cd21f95d1cef32632102cebf",
+      "markdown_sha256": "f9d07a78e2e3a9e95fb3a63ea8f6d3521d9241dea80aa8d17406d8532b980099"
+    },
+    "21_components/checkbox.md": {
+      "url": "https://designsystem.digital.gov/components/checkbox/",
+      "html_sha256": "8cd44adc07544f8a926d39a44b50e1a0628d561dc6875aeb656a1bea4e69ba6a",
+      "markdown_sha256": "a78a77e8425ef4c00842dcf97bb2727b28d52d94ca842d48da38ae6f2866c10e"
+    },
+    "21_components/collection.md": {
+      "url": "https://designsystem.digital.gov/components/collection/",
+      "html_sha256": "a63a853ff5f62ddb625f031a1f0335dc03e95c19f840b3eb89dd3e0cc0bec942",
+      "markdown_sha256": "8bf8b388c4ee5ec1e77a0dc631ba42a49929021c4769de719bf824b8a00af1dc"
+    },
+    "21_components/combo-box.md": {
+      "url": "https://designsystem.digital.gov/components/combo-box/",
+      "html_sha256": "fd9fe15c2d43ec241281265a7994ed23d2bc24035494fdf366c186dfb7a0f8b3",
+      "markdown_sha256": "3183ecfa894e3388e1efb11530c94918180f64c8c96db37068c64b2146192d5f"
+    },
+    "21_components/data-visualizations.md": {
+      "url": "https://designsystem.digital.gov/components/data-visualizations/",
+      "html_sha256": "5e97c773f286913eebd98a42ad9eec7edf14ed8bc1646983ecd80920587a4e89",
+      "markdown_sha256": "4609ceff97b125644b9d353b7f61ae0cbed5648f04aed5c3745436cb2a74f06d"
+    },
+    "21_components/date-picker.md": {
+      "url": "https://designsystem.digital.gov/components/date-picker/",
+      "html_sha256": "f8408183f6c16ad060995e44d68e579fd769bf91222c9881b91d5c1706b4b78b",
+      "markdown_sha256": "dd0b6c1874f31e5f1467604d3309cb3d46ef0355ea38150afcd92ea5fb46e9df"
+    },
+    "21_components/date-range-picker.md": {
+      "url": "https://designsystem.digital.gov/components/date-range-picker/",
+      "html_sha256": "f01c21d0327a9a58451ee0ee578c35ff97abe0519993f117b49a56309b242576",
+      "markdown_sha256": "96c5765984c0cf1a9ab27e30213d0e639c6b4bbd1d5ae7366b36474a306c088d"
+    },
+    "21_components/file-input.md": {
+      "url": "https://designsystem.digital.gov/components/file-input/",
+      "html_sha256": "6b6dbc8ea273d60f4f6cad3e8ac39c4259498303e8081f6adeb9f746d46a18a1",
+      "markdown_sha256": "d94c5ab3c540beae63d229adb7e03ff5b8051fc48045541c6a8c1571cbdca834"
+    },
+    "21_components/footer.md": {
+      "url": "https://designsystem.digital.gov/components/footer/",
+      "html_sha256": "5bd1b23ad97a19204e6595e8538b40f9cae60997d0c8b744911a7fda02477fed",
+      "markdown_sha256": "76a07c5796b13ab7ef7a23e08db3dadff0461c98000795e0e5293e1f8824f03f"
+    },
+    "21_components/form.md": {
+      "url": "https://designsystem.digital.gov/components/form/",
+      "html_sha256": "d48b887fdedd7f0ae89bcf5f1a649d999d9bc900396b5fdbc9c31ada6e2ef12d",
+      "markdown_sha256": "d962932ecb8ad125b7ee3a16d668316639151099b448b98bf97aebdcfdb6f4f9"
+    },
+    "21_components/header.md": {
+      "url": "https://designsystem.digital.gov/components/header/",
+      "html_sha256": "0f4c6fe614be76121ac19577fc2d530117cc49c3e5f04b5e5d6b777427d1c8a9",
+      "markdown_sha256": "8c76e7329f109e599ad1cdcd75e0795198e023dada8f15c50b06bdbbdf27e008"
+    },
+    "21_components/icon-list.md": {
+      "url": "https://designsystem.digital.gov/components/icon-list/",
+      "html_sha256": "7a972eb9c84a34357eed93fbe67e7f773399ae3c31d4c764c2d7e74a99ac7dee",
+      "markdown_sha256": "b1555eb5813d185e96679f73dd9d40409b7b0073e914372c882795aad3f4ea8d"
+    },
+    "21_components/icon.md": {
+      "url": "https://designsystem.digital.gov/components/icon/",
+      "html_sha256": "fa13faf2641e53bc449a06d74749d255f200284d0cea6cbe23b7f93693875ac4",
+      "markdown_sha256": "66a8beaa468d4c6d3c869c3d4fa965b444af0d01891e44c4b3c8ef91c61427bb"
+    },
+    "21_components/identifier.md": {
+      "url": "https://designsystem.digital.gov/components/identifier/",
+      "html_sha256": "34e4da7dedb65f37732d32121828dd51347fabe5616889d36693ba86f69cf40e",
+      "markdown_sha256": "4d05467617c7b6bdb2333f139f2c5502f86fa7f4febc7af0c4ccaf79fcb8812d"
+    },
+    "21_components/in-page-navigation.md": {
+      "url": "https://designsystem.digital.gov/components/in-page-navigation/",
+      "html_sha256": "d5aa585fe22ffff02672324f270931122fcba1ade7737e62558af59676aa34c4",
+      "markdown_sha256": "a5fda949cedbd48dc9642cbd33849ccbd4b437467444e0563dc85aad716c9fe4"
+    },
+    "21_components/input-mask.md": {
+      "url": "https://designsystem.digital.gov/components/input-mask/",
+      "html_sha256": "f9d266deca50b2408217a17635084f9e08a2e26fa4f99eba8621a9b9b850d38c",
+      "markdown_sha256": "fb85c5df2738d82cb7c129bf9371c97a1af3480fccfc94b737585938c6df37e1"
+    },
+    "21_components/input-prefix-suffix.md": {
+      "url": "https://designsystem.digital.gov/components/input-prefix-suffix/",
+      "html_sha256": "09702b05b8925cf470cf0f9ac9f7f47f0334e8970a10fdc12f504ad5811f71c2",
+      "markdown_sha256": "75d1a5f07cbc84a7e61be6be715306437db76993256e820c7709809d05cb18fd"
+    },
+    "21_components/language-selector.md": {
+      "url": "https://designsystem.digital.gov/components/language-selector/",
+      "html_sha256": "ab5e3b98165ab601af9d3b74533078757b3848d09dc42eae9753299344f7d224",
+      "markdown_sha256": "ccc7babb6553963e7c523fe8d69f98160894f7f2f9f7965fb9450d2b45dc644c"
+    },
+    "21_components/lifecycle.md": {
+      "url": "https://designsystem.digital.gov/components/lifecycle/",
+      "html_sha256": "ac69db45cf84e286913760dc399aca408de945708dac2aebeb4b4453c96e3ba2",
+      "markdown_sha256": "c2ebf9fc24fabd97e9c85e4194375e4b62054cbf11833a71784f7a2c25126b74"
+    },
+    "21_components/link.md": {
+      "url": "https://designsystem.digital.gov/components/link/",
+      "html_sha256": "9885848b91894d5a62a7ee1dd8f78abf54925284ded5fee29a675a6673f37806",
+      "markdown_sha256": "337b13ec7f93a8151041a14cad33c99c931cdb3675bb114f691b828ac762247e"
+    },
+    "21_components/list.md": {
+      "url": "https://designsystem.digital.gov/components/list/",
+      "html_sha256": "3bc295cd400168a08cd00acdeaf8630ba065e4dd7f0d8c5aa67a0ee8aee050fc",
+      "markdown_sha256": "ddd6903ae3a94a3d3651e0c0b959ec6fd0cd1e31393df5310eadd35e288019c5"
+    },
+    "21_components/memorable-date.md": {
+      "url": "https://designsystem.digital.gov/components/memorable-date/",
+      "html_sha256": "68ff45cfdc697da0f4761fc30be3e442b16259fc132ac1a866dfc781bd536f2e",
+      "markdown_sha256": "6fdcdb2f4fcebf9f039ee1b2a44267b3d9572132ca09e4353570d2c90e2e470b"
+    },
+    "21_components/modal.md": {
+      "url": "https://designsystem.digital.gov/components/modal/",
+      "html_sha256": "03e3dc018f7cc7e38aef13c0dd6c59209fc9114274a9bf2800952926300f694c",
+      "markdown_sha256": "00667c3f5edf1763c12cd67f95463914f365dc585d0b730d0245847f77899c2c"
+    },
+    "21_components/overview.md": {
+      "url": "https://designsystem.digital.gov/components/overview/",
+      "html_sha256": "16de3f67f5dff20a905b22280e064e98add4c87a863bf532651b7c50281651a6",
+      "markdown_sha256": "c45b3e12c6a900eda10bbe75aa69f5f325412d5e47f4eaa6c06a0d4fc9b9a219"
+    },
+    "21_components/pagination.md": {
+      "url": "https://designsystem.digital.gov/components/pagination/",
+      "html_sha256": "74a29e389d74de4753caf8633ec7e737cf6f8afde34a20514015c0d230d00a43",
+      "markdown_sha256": "7c689b7cfd6e667c812af2a517619a9c0a6bdf654208d8cb1357213af83ab4c3"
+    },
+    "21_components/process-list.md": {
+      "url": "https://designsystem.digital.gov/components/process-list/",
+      "html_sha256": "e84bb91f0f06017f6d92c71c6f523353b739894c54be283b9b3a34a8713ca0bc",
+      "markdown_sha256": "c6f4256a1a665756ef2050cc63ff9dba0f12dae5772e5c8bba92381809402dd7"
+    },
+    "21_components/prose.md": {
+      "url": "https://designsystem.digital.gov/components/prose/",
+      "html_sha256": "85c898e14762fda1539730ece7693a38bed9d82964d641f21b0100c02d191ae0",
+      "markdown_sha256": "6a2822744dc9b11a74b0eab7f6316a951966f774df05ad2bfb9c18ef85552acf"
+    },
+    "21_components/radio-buttons.md": {
+      "url": "https://designsystem.digital.gov/components/radio-buttons/",
+      "html_sha256": "d56b2b8e042c7113b0c44ad555740f0d744cef39a4f31928b41a14b3c85a9c76",
+      "markdown_sha256": "1c3e58bfe67d6bb3b75d1d7cd5bfd5943dce29465a9c0b2108a0e76f5a72c501"
+    },
+    "21_components/range-slider.md": {
+      "url": "https://designsystem.digital.gov/components/range-slider/",
+      "html_sha256": "90cddd86cab0da3a60235f06742e567edefbde286904bd735aec37a1b9e892e8",
+      "markdown_sha256": "896f56f676d72a2d2d73ce9b7e06b82aed4eb671c0c0919c4c08a02554503e26"
+    },
+    "21_components/search.md": {
+      "url": "https://designsystem.digital.gov/components/search/",
+      "html_sha256": "0d06c00702057af4254018da87571e87cab1faafadc6683ec357136e165e015d",
+      "markdown_sha256": "ed763017b645922c462cc79cc0c1970787b101c564f54d7f5b8e4a4112bf0f8c"
+    },
+    "21_components/select.md": {
+      "url": "https://designsystem.digital.gov/components/select/",
+      "html_sha256": "be9600349ee773a62feed0051d7e191a84996868e1843d9ad895926bcef58062",
+      "markdown_sha256": "270cc36c7a8a4f0a9692620daf223def463eeaf8aacd0c6aa4fcb820e8157151"
+    },
+    "21_components/side-navigation.md": {
+      "url": "https://designsystem.digital.gov/components/side-navigation/",
+      "html_sha256": "88126643899d5dc99dabfd014af5f9d0258cf177d0591f2bd5f5bf5a42f555e1",
+      "markdown_sha256": "d73b4ff03f0f7e097788999ec04b4b1c9e5bb5ede331de0ddb81e9a740331979"
+    },
+    "21_components/site-alert.md": {
+      "url": "https://designsystem.digital.gov/components/site-alert/",
+      "html_sha256": "1a030d6638412e4af1145f0de5cae990eb4397c2ad787b19b3d24d2469013a3e",
+      "markdown_sha256": "58ee7dca5addbd72e327ddf2f86857c6c650e40f6a6755e06c4938f7192df79a"
+    },
+    "21_components/status.md": {
+      "url": "https://designsystem.digital.gov/components/status/",
+      "html_sha256": "548a13f94614bb02dc546de7411fa861f0a5b39fd46af41c0184d913048e38e5",
+      "markdown_sha256": "bf618839bb3af590f18d6c7ba8a7e3246c9d7bef9ec24df1e6a5b8c6a3dba62a"
+    },
+    "21_components/step-indicator.md": {
+      "url": "https://designsystem.digital.gov/components/step-indicator/",
+      "html_sha256": "2f09afb3bde7af93960ad8ea130653dc81a4b7bca9fc9afb04acdbe92e561d38",
+      "markdown_sha256": "f611b8112bf8cad6227405d78f6d82835f4eabcf346afa1f1d5061b86477e7e9"
+    },
+    "21_components/summary-box.md": {
+      "url": "https://designsystem.digital.gov/components/summary-box/",
+      "html_sha256": "5e2e990c33f20602f543db0ab97388508d497172aab88c3f873a3dcc2e2d09ae",
+      "markdown_sha256": "9598d7de6678c5c71abce2e3ae1f60a3fd3fa064a3e7c6a6bae3cb5f4f8335dc"
+    },
+    "21_components/table.md": {
+      "url": "https://designsystem.digital.gov/components/table/",
+      "html_sha256": "4a07ed4e5c8fa36036cdddc94519b8304fd5139ae7c30a7e54a8840cd1dfb710",
+      "markdown_sha256": "a6c81c0b0539e7f5c0f9a2101a473f46adab0dad2a0d64b9bd74c1936c8a54d4"
+    },
+    "21_components/tag.md": {
+      "url": "https://designsystem.digital.gov/components/tag/",
+      "html_sha256": "c4cc8da89841bf442d1d27060b6c13c81fe0115b5dc1108a9077d2c1958acf27",
+      "markdown_sha256": "33390ba99f229cf62ee4c4905a30809204de5a4f8e4e774526b898e831ada659"
+    },
+    "21_components/text-input.md": {
+      "url": "https://designsystem.digital.gov/components/text-input/",
+      "html_sha256": "f46a438c0bdedbee53ad5290e5a687f8cd1f3c1c06a24ce0fbe8df9da3108410",
+      "markdown_sha256": "d8d64540527c587c1a7aa02593140dc95904c637b4ec4b9f787951b31aaeb4dd"
+    },
+    "21_components/time-picker.md": {
+      "url": "https://designsystem.digital.gov/components/time-picker/",
+      "html_sha256": "a181555fa3e754e68381dce731153b511f9c5c64650da17c8d27d694ceee1fb3",
+      "markdown_sha256": "2e262963992a0da211d8971498dcd88898109f61c1e1aa7f72286dd7df9b1fb0"
+    },
+    "21_components/tooltip.md": {
+      "url": "https://designsystem.digital.gov/components/tooltip/",
+      "html_sha256": "f445ff951446802841edfc02335711a8bd0c249a3a13745bd842c023c04b1f58",
+      "markdown_sha256": "9ab05b445bca0b01eb6214dea074990e8d807954ac799b978a425bcf42dcd718"
+    },
+    "21_components/typography.md": {
+      "url": "https://designsystem.digital.gov/components/typography/",
+      "html_sha256": "e48a7bf20297aa1e1057c2453607f109a24082196020ac38ebfd0a2cbd452f78",
+      "markdown_sha256": "24dc29686f3e70c46301083e65cf92626ad39c02305daf43c6ae1a537a8d8b99"
+    },
+    "21_components/validation.md": {
+      "url": "https://designsystem.digital.gov/components/validation/",
+      "html_sha256": "ead04e2ce10390d7777d7e052090db256cd3d294163129f470c82dd9d830af1f",
+      "markdown_sha256": "0621ef36e41af634a2e51d030976e167e19444a6fb79fbed8997d49c900cc58c"
+    },
+    "22_accessibility-tests/accordion-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/accordion/accessibility-tests/",
+      "html_sha256": "2bb19eda08f48fb43728c0630d2eecafbb26170172a38731401ef2992fb792ff",
+      "markdown_sha256": "2486af3fdcd48af6e4696cf251fba1c26c2e1c3f8aa179ebda1550ad2bfaeebe"
+    },
+    "22_accessibility-tests/alert-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/alert/accessibility-tests/",
+      "html_sha256": "786b62dd90fac02e561f6913ba053f27c7227d54feda19eb4303a782db278c4a",
+      "markdown_sha256": "22166e50ad664d0d5d214a2244783dbe2ca52fa4602664b33705eaa183c18e8c"
+    },
+    "22_accessibility-tests/banner-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/banner/accessibility-tests/",
+      "html_sha256": "38f6caee371b7fc60cc6a12619f79b07b204714ddaadcbc52ece228a24cdb435",
+      "markdown_sha256": "1961ded590d4fcf2b8efe7c4b4fd7229868521e98c98babaaf6405f674b5f914"
+    },
+    "22_accessibility-tests/breadcrumb-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/breadcrumb/accessibility-tests/",
+      "html_sha256": "9e086e292e549d0ff627badf824ea37df3876cf2e49bf095cff3371437f5533a",
+      "markdown_sha256": "0dff7dc3732b3c598eed718177f6d95a46a0a20727868f5670eeafec65157e78"
+    },
+    "22_accessibility-tests/button-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/button/accessibility-tests/",
+      "html_sha256": "a0f19ef0779c1cd9c0134c871defaf435443d53a5b4d17f3b79849ff7f616ea1",
+      "markdown_sha256": "e719ce6eff311bc87b60f61359859588f8377737e78d4d767926036de54ab004"
+    },
+    "22_accessibility-tests/button-group-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/button-group/accessibility-tests/",
+      "html_sha256": "79fd647f7378372baf72ff4bc3703d8094ff04e4345bd88c517972487d6fa08b",
+      "markdown_sha256": "2ed4c69b7e666a688e11326051a944955297205569fddd45b8b4be84e6ae0618"
+    },
+    "22_accessibility-tests/card-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/card/accessibility-tests/",
+      "html_sha256": "8e81e8bc182dae049a86a41bb62679f27725bab534206c506269a2fe2ae7b716",
+      "markdown_sha256": "b9bcb50ff08f533528a0f5915849afee89a01d2303473d3a94fe32d2e2351e8a"
+    },
+    "22_accessibility-tests/character-count-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/character-count/accessibility-tests/",
+      "html_sha256": "d0a772cf5342516ebac30b63f31fe4d6ca6da65c07c41e2d0b051ed7b25f5ada",
+      "markdown_sha256": "4e66158658a57e7ca6a262b7468cdf5a793421b461f83fe0d7d0de3b6a415f7a"
+    },
+    "22_accessibility-tests/checkbox-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/checkbox/accessibility-tests/",
+      "html_sha256": "af9f1c461af445b772a4e9462bc8f61fad0623e50654946b42d72664a02d4dc6",
+      "markdown_sha256": "9ae7a7ba85b3ee53ae1adab39b709c8e0442c430836f1ca78257634714c858d2"
+    },
+    "22_accessibility-tests/collection-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/collection/accessibility-tests/",
+      "html_sha256": "ad67fee6b288a9330c21319defe39d4d11c78ef66649fb2cbc048dde5d14905a",
+      "markdown_sha256": "a94648d9189554cb7603189fe230f2ba85e1e1bc68938cc9ef9b710e077f986f"
+    },
+    "22_accessibility-tests/combo-box-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/combo-box/accessibility-tests/",
+      "html_sha256": "f97d57a83addbe569a3c044a111557a3e6b6886ca057341f453778c8383fc010",
+      "markdown_sha256": "d5aaad905b58b91c1cd40ce911a2480dabaea1da8d5b8d0030fb0a0184ee7602"
+    },
+    "22_accessibility-tests/date-picker-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/date-picker/accessibility-tests/",
+      "html_sha256": "4f07e1bf0392cedaa2457e4bf0ffd1ea0ab89e4d4fac572d911ce4f52b24d04a",
+      "markdown_sha256": "95393eb5ce0a2d665e1c5a703ab00f73e9ab970fb1b2759ddc068004512f3cd5"
+    },
+    "22_accessibility-tests/date-range-picker-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/date-range-picker/accessibility-tests/",
+      "html_sha256": "92bfcfdd1695b7f36e32aaad83691572357ee232ab966baffb13b8f86f49acad",
+      "markdown_sha256": "bae38b35f46d5ed9ec01e25f106e4e37c76e82bd1ac594ff320c8e59afa6b608"
+    },
+    "22_accessibility-tests/file-input-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/file-input/accessibility-tests/",
+      "html_sha256": "e9d7ac2e0b20da7a01ffd5997f59db84ab1f89eadbdd50a2d117f5ad0468622c",
+      "markdown_sha256": "fa53e9c0b09045a03d903d9cb2a803ff37f6f17f76fad6c8ccde25aab332dee8"
+    },
+    "22_accessibility-tests/footer-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/footer/accessibility-tests/",
+      "html_sha256": "a6395df316fddcf63035e9f06cca854ee140f84cecdca67b446d634c10800b34",
+      "markdown_sha256": "a172315056181e0765e4a0c70e214f7bfb0d365c8ffca6b486b1ba2bb300d53e"
+    },
+    "22_accessibility-tests/header-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/header/accessibility-tests/",
+      "html_sha256": "3da5967f48f4fbb89a20803adf14ec93f51dde6a3969c405818381da09f53cae",
+      "markdown_sha256": "f5907e6997f304709978c3418cc78792624a7f9ab4553a1778a5bdf608417bd7"
+    },
+    "22_accessibility-tests/icon-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/icon/accessibility-tests/",
+      "html_sha256": "413e3b3a76e03d4706c6c2e825442d0b0a21c5a63887a22e0ca9c24f5c2f04a4",
+      "markdown_sha256": "43c5b7d2c008d37bba779206b919a31bb72fe01db51ef7bb84142a692ef58f17"
+    },
+    "22_accessibility-tests/icon-list-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/icon-list/accessibility-tests/",
+      "html_sha256": "f9ea68017fa8fe8d0f0a6a643220562a7687ee7caf8deb1e3ef6d3f78738f9a9",
+      "markdown_sha256": "c5a75d8eceb3cf81b7b41aa306ef32903eab233ea79d656a64e2a1644afc0809"
+    },
+    "22_accessibility-tests/identifier-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/identifier/accessibility-tests/",
+      "html_sha256": "852bc4eecf0b61346566e8cf2c6f6b51caa7a9a54c3b8cdffc5745aa3266d2f3",
+      "markdown_sha256": "5d480e2ecfdd3e3025c409768134a20c3aebabf6de21bba32a16ca2599967233"
+    },
+    "22_accessibility-tests/in-page-navigation-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/in-page-navigation/accessibility-tests/",
+      "html_sha256": "81eaaf5c2ea39d52233413bc26f4077e2e1bae67c5b1cd0d15aaa189bcb46cd2",
+      "markdown_sha256": "200ea7285bc2989cb47bdfdb4e5e3264e574213cef0a160d3a14cae19a0eaf70"
+    },
+    "22_accessibility-tests/input-mask-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/input-mask/accessibility-tests/",
+      "html_sha256": "c6d8c10df41957057c32544720663633aa63b4dea54fa2ec93b5826835e5b8f7",
+      "markdown_sha256": "20a74fc666bd5ba41eb8db87b41552fb2917c9b2befaec799828416928281b1e"
+    },
+    "22_accessibility-tests/input-prefix-suffix-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/input-prefix-suffix/accessibility-tests/",
+      "html_sha256": "5c3208d01cb580468d68450bbfe0e45490955a2cf211e63c73c401a3c1be857c",
+      "markdown_sha256": "9053c170be432174a75e90f2de8675116e814f18cc45594b2ee21b23c0698d2f"
+    },
+    "22_accessibility-tests/language-selector-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/language-selector/accessibility-tests/",
+      "html_sha256": "1d51d944ffcf75a9dd8ca56860762b840cca4d1eec262b97d2711f1474cd48a9",
+      "markdown_sha256": "5bacf970a7b612e32947b866164a00ac6df141446b41be87a5e86e488b9596bf"
+    },
+    "22_accessibility-tests/link-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/link/accessibility-tests/",
+      "html_sha256": "f1ac9ab36598e7967c1e400bd0bfcc75e77b8c7d2763009c77535835b47869b5",
+      "markdown_sha256": "c9e0268021a4a92a255a440f3bbf30187478b1c68d4da6ee4d5deda002913cbc"
+    },
+    "22_accessibility-tests/list-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/list/accessibility-tests/",
+      "html_sha256": "9965d1f0b728a9d3d07b3ba4bfad19c6eefa32f9c203ea85dd95f9592dfbd424",
+      "markdown_sha256": "87baaa4f0fdcbe383f6e27e8d4a0896bff87d22ad148b3f8ca5e238e8d373d2b"
+    },
+    "22_accessibility-tests/memorable-date-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/memorable-date/accessibility-tests/",
+      "html_sha256": "d96bb52abc6ec6912d322d02236abc77fdca7ce52f279d5f524e97405b10064a",
+      "markdown_sha256": "37327e58424f9b49823002604c59a64ab6e06ff5f319ea0611f4a08f8dde1b5a"
+    },
+    "22_accessibility-tests/modal-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/modal/accessibility-tests/",
+      "html_sha256": "a83b7b369a7b98c7c6e1afe76b14149c932578a8d978f5aa12868c439cc644d1",
+      "markdown_sha256": "dca6f200a7d8c263462aa79e73b1ec99b1f69af5d890d445f961516adff7cf0a"
+    },
+    "22_accessibility-tests/pagination-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/pagination/accessibility-tests/",
+      "html_sha256": "bb7382bee70dd2f1d8e2e7c71f01255e52f13a7ddb5f62e7eb4eaa3fc524dfa4",
+      "markdown_sha256": "8dee7eeddc0913824d96a634a110adc869f025a89a020d387db99f4ce0aa4aac"
+    },
+    "22_accessibility-tests/process-list-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/process-list/accessibility-tests/",
+      "html_sha256": "c6d04813bf1e9e4d0796b7b32b5230bf1711bf61411e24eab9e10850b8687b10",
+      "markdown_sha256": "10dfde8012619b4ef3f7dd69d87f96511d74bf995c439d31933a4b1edb83ae24"
+    },
+    "22_accessibility-tests/prose-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/prose/accessibility-tests/",
+      "html_sha256": "96e4cc9adeabef8c1d94e925bf4b7aff1cce643a67591dbf5bc7044802da8b5b",
+      "markdown_sha256": "286326f6e0a661d68104924329ddeeffde0487cd09cf332d5ff122b7a7fbe6b1"
+    },
+    "22_accessibility-tests/radio-buttons-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/radio-buttons/accessibility-tests/",
+      "html_sha256": "f4229e9998e0081c324556748718be77a20f913b7d9fc947c1b909484a35f163",
+      "markdown_sha256": "8bf642415de7d04a5506135a9469f126bfa98bdbf0d1d9021203b30bdf077899"
+    },
+    "22_accessibility-tests/range-slider-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/range-slider/accessibility-tests/",
+      "html_sha256": "ebe9fc6684158cbb996d0983fc5c7a32ce6736401b647d62f1f2aeb70371bd35",
+      "markdown_sha256": "18bae117fa5f68aa5077044ec7c672780ccaa18fdb8324cb38462993f30c1fff"
+    },
+    "22_accessibility-tests/search-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/search/accessibility-tests/",
+      "html_sha256": "f9cf61162244b579e8cdb621814fbea792931e206293da40dd000d3408fdef37",
+      "markdown_sha256": "96b1097199b3031f7993f580ba2aadef7b101af1271ee87bb71bd6a692ce8947"
+    },
+    "22_accessibility-tests/select-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/select/accessibility-tests/",
+      "html_sha256": "9c14d89cdebc05aff20d40d12a275941eaa8cdb437bc00a38c7598bd9482f680",
+      "markdown_sha256": "a97d98811983ede448216d637d31e92f14983ea195fab0dc783f41b7b13c200f"
+    },
+    "22_accessibility-tests/side-navigation-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/side-navigation/accessibility-tests/",
+      "html_sha256": "0b24a97b779ca8df4950e256bf10e788c473bd4d3ae5d26b8a4e6a5cf870eb70",
+      "markdown_sha256": "4e6bc3e318f9b4540a92fb2d7a7bd77f3ccbb85f6fecec4fffd2b1d8749ced8a"
+    },
+    "22_accessibility-tests/site-alert-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/site-alert/accessibility-tests/",
+      "html_sha256": "56238fe9bd542c4ca66ffadd08e65fe3712ed8df5b2a0bdc7d9a704beaeef41c",
+      "markdown_sha256": "921fbe2e681b8965573b05a5af1a22172f2064ef9dabb3114c55402b1c795122"
+    },
+    "22_accessibility-tests/step-indicator-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/step-indicator/accessibility-tests/",
+      "html_sha256": "d36f57a2a0e91dcd29b334dd1cb15a8896626102d21ff52e625a8506ac6ab432",
+      "markdown_sha256": "d9d75d727fc439c175a03e015328bf0710e91a53f1802cd11fca8e295b86b837"
+    },
+    "22_accessibility-tests/summary-box-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/summary-box/accessibility-tests/",
+      "html_sha256": "125cb4a4129bc9f30a953b0f090a12559d6447ee98cd416d72b3cd9918d268ef",
+      "markdown_sha256": "d143821fd549b68688b8d45d13335f77239f59da031842a3e2b6a5eb86a64030"
+    },
+    "22_accessibility-tests/table-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/table/accessibility-tests/",
+      "html_sha256": "5c425ce7c933da025622ccc144525ea5a737450b0d589b4782eb11221c325cb6",
+      "markdown_sha256": "d103953db324d7813eb0c0e94639175e5767a1dd0b8064bed5ddeca4651f3e10"
+    },
+    "22_accessibility-tests/tag-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/tag/accessibility-tests/",
+      "html_sha256": "a00adb3f4b30cc96d6e5bff3eeba965938d63f0c76ad2f8a1318a1e6725e2849",
+      "markdown_sha256": "8a6187685c936dc8ef6f63ac13eb3470b1301b6cf4ad6581880eee50bfbe38a8"
+    },
+    "22_accessibility-tests/text-input-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/text-input/accessibility-tests/",
+      "html_sha256": "39d409e2a15626a0eb8cc542e978eaf7339283f64c2d22ecffe79bf407b75155",
+      "markdown_sha256": "71bb7e45f87e5c6e964165db3c0b766ca713c093a573f3f6774c40cb27f6ee5f"
+    },
+    "22_accessibility-tests/time-picker-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/time-picker/accessibility-tests/",
+      "html_sha256": "829bbb2f918e49a3bb4699cefa81aae40eabea7fcb3b81669a1f1032ddc1e600",
+      "markdown_sha256": "c96b84d6552e9d6ba9c5f75d1ae2deaaf2344597108bba867f838d72f6d42b78"
+    },
+    "22_accessibility-tests/tooltip-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/tooltip/accessibility-tests/",
+      "html_sha256": "b970d9e0acb3afb3dfee3fbf126254abd8c5f12d2af4446008de64a42bf40e06",
+      "markdown_sha256": "11fde2f6d0f7e847ec35f123576ff84f215c619eba50b867bf20308612c05a54"
+    },
+    "22_accessibility-tests/typography-accessibility-tests.md": {
+      "url": "https://designsystem.digital.gov/components/typography/accessibility-tests/",
+      "html_sha256": "6bec1daa35b1af1cbb26fd859ed378a95bc45a959e3a83d584ebccf10f7e4f3a",
+      "markdown_sha256": "ebaccd0fa48a99e35a743c0e1e4974e7af24bf2283f566cd5ce80870fe6c2516"
+    },
+    "23_patterns/complete-a-complex-form-establish-trust.md": {
+      "url": "https://designsystem.digital.gov/patterns/complete-a-complex-form/establish-trust/",
+      "html_sha256": "80c991af2564ca4000c683891d712913611c90ad8e6569c21ce2ec01b5393e27",
+      "markdown_sha256": "5657255299d1185165a85c47562808656f2f593bcd7a5f8d517770927974fca7"
+    },
+    "23_patterns/complete-a-complex-form-keep-a-record.md": {
+      "url": "https://designsystem.digital.gov/patterns/complete-a-complex-form/keep-a-record/",
+      "html_sha256": "f6c6a2c074cd08bee09d723fc9b74dcc7b598759126bc72d57eb246a5c8078f1",
+      "markdown_sha256": "34f230f2ff6d41f3925e45bf4141ff551c85df73ff111b79c9b9b8fc717f3f55"
+    },
+    "23_patterns/complete-a-complex-form-progress-easily.md": {
+      "url": "https://designsystem.digital.gov/patterns/complete-a-complex-form/progress-easily/",
+      "html_sha256": "b59c181354ae8790b0713c211d6a7fdd80e2dec4df2788b97bbc4db5b54da8fc",
+      "markdown_sha256": "40aa69b061daba20a50146b0ca9b49482d3b3963a20a0e112b1f30fcd203f2fd"
+    },
+    "23_patterns/complete-a-complex-form.md": {
+      "url": "https://designsystem.digital.gov/patterns/complete-a-complex-form/",
+      "html_sha256": "846f2495cef0e30b21a255cfa0b73c42c4359350920b0343cbf21576b2a1260d",
+      "markdown_sha256": "9bb5f859455ac1610ae89987d3effc25409492526cb2ab39a3f05a230f22d95b"
+    },
+    "23_patterns/create-a-user-profile-contact-preferences.md": {
+      "url": "https://designsystem.digital.gov/patterns/create-a-user-profile/contact-preferences/",
+      "html_sha256": "6f9e11260119143cf535ae810dc54f48bfd58c6eaf27a3b7289e5aecd9ad091e",
+      "markdown_sha256": "1091fa9eb95dbfc48e924d6a9c0da66533bb04e059aee0086a0781968a8266b0"
+    },
+    "23_patterns/create-a-user-profile-date-of-birth.md": {
+      "url": "https://designsystem.digital.gov/patterns/create-a-user-profile/date-of-birth/",
+      "html_sha256": "9e5e52667491e66fe8bcae34e265ad55d365e356bd18c222acc145fcb20983db",
+      "markdown_sha256": "9188e705e5eb8a731d5df59fc53b1f8e769a9c01a0a49c3fddc4c3df14acf5f5"
+    },
+    "23_patterns/create-a-user-profile.md": {
+      "url": "https://designsystem.digital.gov/patterns/create-a-user-profile/",
+      "html_sha256": "210a37e7254d4c3680db31336bab6283021a045b019ade9be4b468d7f337a157",
+      "markdown_sha256": "40048d33cfb45a6c6ceda2bf8f632767c1422a391603bdd28c9e5e7ad485c137"
+    },
+    "23_patterns/intro.md": {
+      "url": "https://designsystem.digital.gov/patterns/intro/",
+      "html_sha256": "6732e0704382336cfb57e5cd91125d7776d2cb0d924b4b828c9806e981d513ba",
+      "markdown_sha256": "509bc1d2c1864c239bc859d1ecece0ce81ef4100fcc8dda3ffb6329917668bff"
+    },
+    "23_patterns/select-a-language-language-preferences.md": {
+      "url": "https://designsystem.digital.gov/patterns/select-a-language/language-preferences/",
+      "html_sha256": "0990b26554df83efe605c8db5d86e5f2f58ad16c3a5952783c2962c33f3803a3",
+      "markdown_sha256": "cf97520590760dbe93e5783fa82ddf947ec65ee823b665d1f0b1e46159b4e3a5"
+    },
+    "23_patterns/select-a-language-selected-content.md": {
+      "url": "https://designsystem.digital.gov/patterns/select-a-language/selected-content/",
+      "html_sha256": "6aa17e2b5c3ea67277214725588f152f56ba68cfad8443941dc37502ec273bff",
+      "markdown_sha256": "c77e4b3cd28e5a646afba63fd11b5cde682f1453098414d6cb09f485c1fbf611"
+    },
+    "23_patterns/select-a-language-three-or-more-languages.md": {
+      "url": "https://designsystem.digital.gov/patterns/select-a-language/three-or-more-languages/",
+      "html_sha256": "38f57c43d23742fc721db7ab4fd0385963913a039fc3da36ed396acd37214894",
+      "markdown_sha256": "3369202b215d2574bb454ff98b55c98862bc42f8cfc6a1d56a437d331c194908"
+    },
+    "23_patterns/select-a-language-two-languages.md": {
+      "url": "https://designsystem.digital.gov/patterns/select-a-language/two-languages/",
+      "html_sha256": "82edfbdd74db26c550c1fbd466d32e9b9bba70245f0bf01a9eb445f3055b52bc",
+      "markdown_sha256": "ba03f70a20a6941ae07415c1a9092b021f6648a82f465c49b02b2717a22d22d1"
+    },
+    "23_patterns/select-a-language.md": {
+      "url": "https://designsystem.digital.gov/patterns/select-a-language/",
+      "html_sha256": "0c897495883e936796256cfcdb05b5b756e95adc733a6368bdbcabcd7f04057c",
+      "markdown_sha256": "856e3b5a89680d46fd687ae3e7b2208b57aa33d1070dbf2e23d56cd4b20f6425"
+    },
+    "24_design-tokens/color-overview.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/color/overview/",
+      "html_sha256": "bea3e5fec2950029183ebbb0ebad6ae1f965da0358fac143e778497dae8cc237",
+      "markdown_sha256": "b787e71945c2f88dee6502a5c72f77be8ee6a4b9270a1f7454a333d89e8bfc7c"
+    },
+    "24_design-tokens/color-state-tokens.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/color/state-tokens/",
+      "html_sha256": "94e87d312b465113e1c0a0c42e38ebd95d7e2958205c154239eb472475bbc46e",
+      "markdown_sha256": "449ce7f0382a49d3bfe001076037cccd1a6e4818a9477aaf03d138f412ce3297"
+    },
+    "24_design-tokens/color-system-palette-adjust.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/color/system-palette-adjust/",
+      "html_sha256": "c0eb4daf774575ba250a41b61b317778072cfde432e4486523360d3759f0d4ed",
+      "markdown_sha256": "49e78a5d6f6472316d384c632041bb500739d6a9af121d16c1983f25a3e675d8"
+    },
+    "24_design-tokens/color-system-tokens.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/color/system-tokens/",
+      "html_sha256": "eed6213d01c6a2b8a7f31904f31d28c7731d31f70c3d91466d0e2107977393a5",
+      "markdown_sha256": "f4ef8176fcf7e345c03d2ee1ba7ae9739cdd998244c6a6d8bc2f6f4ae1a5294f"
+    },
+    "24_design-tokens/color-theme-tokens.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/color/theme-tokens/",
+      "html_sha256": "161a9f22901e15aef312e35521a92657286d71b84fbbb788dbfbb892d108ee4d",
+      "markdown_sha256": "e95b4bc19b79011f08547c41e4d96806ef56e13209246e60f260e13c57d5c7b6"
+    },
+    "24_design-tokens/flex.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/flex/",
+      "html_sha256": "c550a24f3bc6380f90fcf49901d83d3c5cc1b159b3c2cfa3d96de6f399cdd06c",
+      "markdown_sha256": "c753afc638801699f3bbb56f853dd111793b2a7b6254cb6bc86e134f11daf4fa"
+    },
+    "24_design-tokens/opacity.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/opacity/",
+      "html_sha256": "1b4caa329ef8b174f6e18df8631c897ae82ef4a8bc1d70e6570197bf2d72ce7b",
+      "markdown_sha256": "168483d4f673a537c5cc6353f9326649536e7a0dcda6b3c169b382cb6b167252"
+    },
+    "24_design-tokens/order.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/order/",
+      "html_sha256": "222c3a1f666cefec3c035d570f2f78f9a58f1fcbb3acd52750c1a1606a793b90",
+      "markdown_sha256": "b300f0f70a7982772ceb48ffd45ed060896a5765a135f341bedc1528a3bbfdfc"
+    },
+    "24_design-tokens/shadow.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/shadow/",
+      "html_sha256": "f410176c57999d113d0552dd22022d48831487e7f481743c490f73904bde9c52",
+      "markdown_sha256": "f2578f64ef703e4302e86c3508003e068f20c59de35f747fca4f4a8e3edf3365"
+    },
+    "24_design-tokens/spacing-units.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/spacing-units/",
+      "html_sha256": "e81a384834436e641684b11cb66e0233cd2603810159e8ef81bd3984b3acd618",
+      "markdown_sha256": "6449c774c2fd6be596fb1d713a218bf6d85e2fbb64d04d1b199a48b6099a3f80"
+    },
+    "24_design-tokens/typesetting-font-family.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/font-family/",
+      "html_sha256": "a3c028ccd6e90244326899d4debc1849be1ea7a9dfd8eb104bd10d40353cd387",
+      "markdown_sha256": "77bd5f544ce7ad9429d8add011189f39d72203c844e4738d00483a41490cd099"
+    },
+    "24_design-tokens/typesetting-font-size.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/font-size/",
+      "html_sha256": "1caa8c6010453b6d380cb5f7bf0520e05e221236e5e172e39557e0511c92467e",
+      "markdown_sha256": "76312083a2e5faeb8204294da2944542a7c71495cff0e115c785294d0f913555"
+    },
+    "24_design-tokens/typesetting-font-weight.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/font-weight/",
+      "html_sha256": "19fe1c9798a278248a74c276387da072ff3752fad2e5db415c14e4aa4910beb0",
+      "markdown_sha256": "53e8dcd99672d5d47de5b85f3b3d30d51a5293aa80c7d1631ec5fca390d33d87"
+    },
+    "24_design-tokens/typesetting-font.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/font/",
+      "html_sha256": "0de87d96ffb6d360c92ae8af08f284792424e859bb57c30e8a4b1468527da107",
+      "markdown_sha256": "cdbcad758a814a13eb2047383790beabac97b5db575628f2f1ff13bd0f42062d"
+    },
+    "24_design-tokens/typesetting-letterspacing.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/letterspacing/",
+      "html_sha256": "b9fef87a61887f9f687fdabd6d327b216d926a0865be279d8482764ed26541b8",
+      "markdown_sha256": "74eee78cd7cfa085647fcb624665a1c000b88f77bacb0e40430e2e8f30b83739"
+    },
+    "24_design-tokens/typesetting-line-height.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/line-height/",
+      "html_sha256": "8fa70ae980e18193243cf66b2757b8ec9a0c7c5c4659484b9420e791ad39c44d",
+      "markdown_sha256": "94debd6dbe939379a342dabd6e9971af069f0cd19936ca6587742624148d8e35"
+    },
+    "24_design-tokens/typesetting-measure.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/measure/",
+      "html_sha256": "2eeca9bcf7893bcf9db8ed46ae8069b7db286604a1ed3b3c82b91ba93af20bda",
+      "markdown_sha256": "86afbd887007bd20f3ddad54c22891b85881b54a5c01919d9ed60f21cc08ad75"
+    },
+    "24_design-tokens/typesetting-overview.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/typesetting/overview/",
+      "html_sha256": "e8c7a4a806d7ae03385ab7555a3dbe217b90aaf99f4ee0a0351db4b0ef7d5478",
+      "markdown_sha256": "b925ba630f5dc3add2fff36413d00ae29735f6aa1d0165f6a68a1e5f67728e13"
+    },
+    "24_design-tokens/z-index.md": {
+      "url": "https://designsystem.digital.gov/design-tokens/z-index/",
+      "html_sha256": "d5d5c86a0cf64dd7000256b47aa65b027fab418ef4b6919986ccbd9423972c84",
+      "markdown_sha256": "427b1d0c74e73691adb5e3f477b69d6d985b4f47277c7330b3ad432816a567fe"
+    },
+    "25_utilities/border.md": {
+      "url": "https://designsystem.digital.gov/utilities/border/",
+      "html_sha256": "5e33b8615eb044280c056ba9e496617931adf1a11ed64507c0da239757012a97",
+      "markdown_sha256": "9dd251afea821a1da7a99d2b396bf5e9e78579270c5c1d7dd648173a4dbad880"
+    },
+    "25_utilities/clearfix.md": {
+      "url": "https://designsystem.digital.gov/utilities/clearfix/",
+      "html_sha256": "2f31c87e18acb1862c17b2ff1ed3eef3e944d6719896ff0c2f4bfc2a93d51921",
+      "markdown_sha256": "f0e291c47a574d0559822321431fa079ba91613323cb50bd75a3d6d8be18914c"
+    },
+    "25_utilities/color.md": {
+      "url": "https://designsystem.digital.gov/utilities/color/",
+      "html_sha256": "25dc8de14d27763fe035825890853b9c0454062441c49f9e53be2f300a208c1f",
+      "markdown_sha256": "c853c7cba53ae2e0444a3cc93f138609d62d771982bc2a285441a7f5d8f89461"
+    },
+    "25_utilities/display.md": {
+      "url": "https://designsystem.digital.gov/utilities/display/",
+      "html_sha256": "1f8083361306fa02c677221b2c84bd6d828192bfd8c34332d4a3f75493866775",
+      "markdown_sha256": "e6b7ae4dcbcda87ada503417622d9a0d15e59c8af4d09cc3e08963d01af20d11"
+    },
+    "25_utilities/flex.md": {
+      "url": "https://designsystem.digital.gov/utilities/flex/",
+      "html_sha256": "7b2b5cc9e1da22f29a8a200349d95a345a113bfd601bc8b660d00bafa8967c4a",
+      "markdown_sha256": "2c03328f1dcd5056991652e3d6c7e8fa97dfa881d015af57cbce9ad8c7c87e35"
+    },
+    "25_utilities/float.md": {
+      "url": "https://designsystem.digital.gov/utilities/float/",
+      "html_sha256": "6b4d924ed53432e95b53a40324ded56040d9a728aa648e916899f55af7c2b5eb",
+      "markdown_sha256": "ffbe4914db4fb019cc9285918458446ea0699884739d10bb6f3b86bce2ff6c53"
+    },
+    "25_utilities/font-size-and-family.md": {
+      "url": "https://designsystem.digital.gov/utilities/font-size-and-family/",
+      "html_sha256": "fe43f3e418da820643cdbd1b9b83b0d348a18f717b7638cebb111b9ed220d454",
+      "markdown_sha256": "21913bd9a36e8aa488581f206eb46a9528b293da5f1a42fc5b9c279adbbd95dc"
+    },
+    "25_utilities/height-and-width.md": {
+      "url": "https://designsystem.digital.gov/utilities/height-and-width/",
+      "html_sha256": "5e9eedda8e12cb1743ed9e65198684569731a4cd927ef3fe9e67acb7ac8de6d5",
+      "markdown_sha256": "a51b6fd0b2f3f6e4d495f2718bdde8ba91389686a30251be45e761dd4bc1195d"
+    },
+    "25_utilities/layout-grid.md": {
+      "url": "https://designsystem.digital.gov/utilities/layout-grid/",
+      "html_sha256": "24b34ce5b32f86ce59edac6197629567415e106f7e634e393d10953da1afae3b",
+      "markdown_sha256": "76da76158bd3f5c4b4a44d4200558d332247b57fdf6618df7b3d72203335cbd4"
+    },
+    "25_utilities/list-reset.md": {
+      "url": "https://designsystem.digital.gov/utilities/list-reset/",
+      "html_sha256": "f9be5b015467f504ce2d115fc0530aa7d9b3a5030c3edaee3210b39827a1c8c4",
+      "markdown_sha256": "03976b7acdc6d54b96846f5feaed49b8365db244917764acf43739709e2ed035"
+    },
+    "25_utilities/margin-and-padding.md": {
+      "url": "https://designsystem.digital.gov/utilities/margin-and-padding/",
+      "html_sha256": "c5c34d1820ed2d58ff00857f9be71f4d3071b388abecdb3a7932205d7d56c0de",
+      "markdown_sha256": "73acb673def02f63c00b3d2f237964e8f74f3a5f3ea195efb48380f9d655811f"
+    },
+    "25_utilities/outline.md": {
+      "url": "https://designsystem.digital.gov/utilities/outline/",
+      "html_sha256": "65e7afdd5733368b5308d5bd9744871d4861209468b483ca3b22693138eccf4d",
+      "markdown_sha256": "2f853380fb0032b5267f41abf71c1cf2e8f96fc36bb53d4f2f8c245c06d58e68"
+    },
+    "25_utilities/paragraph-styles.md": {
+      "url": "https://designsystem.digital.gov/utilities/paragraph-styles/",
+      "html_sha256": "51b5ec69bce89b6ca7b2cebd557a0626aea9d6bee5a225eade47ba4eca8eb73a",
+      "markdown_sha256": "b25ec7785f01c36ec36e8a249f37ba5add3abcaeb2de1d57aa343a44a52701b3"
+    },
+    "25_utilities/shadow.md": {
+      "url": "https://designsystem.digital.gov/utilities/shadow/",
+      "html_sha256": "d8cc7c6e541db20db8ce9c58ab9752b2f3f7a24e0e2e6534c4066cc9d1133094",
+      "markdown_sha256": "569d3f15a01f2b49234ee01e7583eceaa96ef14365d769120bdd43e8ee5419ed"
+    },
+    "25_utilities/text-styles.md": {
+      "url": "https://designsystem.digital.gov/utilities/text-styles/",
+      "html_sha256": "e55b9e66912200ccd703b42814d526779d1db5d388de9f02533d27f5d79c5af2",
+      "markdown_sha256": "d219c8cb7e5d233b98448e434742514a543d661d9135700cbc261d8a02d8c06b"
+    },
+    "26_guidance/accessibility.md": {
+      "url": "https://designsystem.digital.gov/documentation/accessibility/",
+      "html_sha256": "86c02c38ddd494c87d62ac20612a1cf8d50f6ba2585a8b720349eb78415d012c",
+      "markdown_sha256": "0fe778bf83ed4050482656182880fc72b302d98070c0c5a80e7efd8d1d57de4b"
+    },
+    "26_guidance/getting-started-for-designers.md": {
+      "url": "https://designsystem.digital.gov/documentation/getting-started-for-designers/",
+      "html_sha256": "df6d0d472e5f2da7d5a61d9393ede79796790c394ff5dc75bc9201aa88f3e1b7",
+      "markdown_sha256": "18297388abed31a96cc89db730d24900a7d110edcb7af5fad187abf9d118e491"
+    },
+    "26_guidance/settings.md": {
+      "url": "https://designsystem.digital.gov/documentation/settings/",
+      "html_sha256": "ef61e383110812c32df2baa5496d6c5596d8b33dcce9db8b80adfe8b316d34bf",
+      "markdown_sha256": "f16835e048819fd4c4253078e9e54e7cec931cb2acc32755ac0e35704d7bf8e7"
+    }
+  }
+}

@@ -34,8 +34,12 @@ def test_pages_deploy_path_enforces_repository_and_artifact_scans_in_order() -> 
     assert full_scan in workflow
     assert workflow.index(full_scan) < workflow.index(install) < workflow.index(build_demo)
 
-    assert "examples/ontario-electricity-evidence-vault" in build
-    assert "catalog --html --include-content" in build
+    assert '"examples/uswds/**"' in workflow
+    assert '"scripts/prepare_uswds_demo.py"' in workflow
+    assert "ontario-electricity-evidence-vault" not in workflow + build
+    assert build.index("prepare_uswds_demo.py") < build.index("catalog --html --include-content")
+    prepare = (ROOT / "scripts" / "prepare_uswds_demo.py").read_text(encoding="utf-8")
+    assert prepare.index("refresh(root)") < prepare.index("add_references(root, paths)")
     assert 'scripts/no_data_scan.py" --paths "$demo_vault/CATALOG.html"' in build
     assert build.index("catalog --html --include-content") < build.index(
         'scripts/no_data_scan.py" --paths "$demo_vault/CATALOG.html"'
@@ -48,7 +52,7 @@ def test_pages_deploy_path_enforces_repository_and_artifact_scans_in_order() -> 
         'find "$output_dir" -type f -print0'
     )
     assert '"document_content_included":true' in build
-    assert "Five-minute workspace tour" in build
+    assert "Open workspace guide" in build
     assert 'data-prerendered="INDEX.md"' in build
     assert '"$output_dir/project/index.html"' in build
     assert '"@type":"SoftwareSourceCode"' in build

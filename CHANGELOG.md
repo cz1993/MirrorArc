@@ -3,6 +3,15 @@
 All notable changes to MirrorArc are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); Python package prereleases use PEP 440.
 
+## Unreleased — Public demo
+
+- Make USWDS the GitHub Pages flagship with 144 CC0 text extracts, six collections, a guided
+  form-design decision and 278 proposed references. Rebuild from pinned hashes and verify
+  the public output offline. Retain Ontario for local Office and repository examples.
+- Update the portable Catalog with a searchable record list, workspace guide, keyboard
+  navigation and a list alternative to the map. Public articles link to the matching graph,
+  source and Markdown. Catalog exports remain metadata-only by default.
+
 ## Unreleased — Trustworthy Context
 
 - Add the optional PageIndex answer-first presentation contract: direct answer, cited reason and

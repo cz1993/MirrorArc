@@ -1,6 +1,29 @@
-# Ontario Electricity Example Data Provenance
+# Example data provenance
 
-This register is the release boundary for MirrorArc's committed flagship example. The corpus uses
+## U.S. Web Design System (USWDS)
+
+The public flagship uses 144 English-language documentation extracts collected on 2026-12-17
+from the [USWDS site](https://designsystem.digital.gov/sitemap.xml). The agency's
+[site license](https://github.com/uswds/uswds-site/blob/main/LICENSE.md) places the project in
+the U.S. public domain and applies the worldwide [CC0 dedication](uswds/LICENSE.md).
+This independent demo has no government affiliation or endorsement.
+
+The [source register](uswds/sources.json) maps every included path to its original URL, the
+SHA-256 of the downloaded HTML bytes and the SHA-256 of the final UTF-8 Markdown. The snapshot
+contains 50 component pages, 44 accessibility checklists, 13 patterns, 19 design token pages,
+15 utilities and 3 guidance pages. Main article text was converted to Markdown, navigation,
+code blocks, form previews, contact blocks, images and external embeds were removed, and trailing
+whitespace was normalized. Local links use the destination page path. References in tables
+appear below each table so link labels cannot split columns. The original HTML is not bundled.
+
+MirrorArc authored the [workspace guide](uswds/INDEX.md). Only the guide and registered extracts
+enter the public catalog. Each distinct directed reference is proposed with one matching line.
+The Markdown and hashes are pinned together. Review the original URL, credit and reuse terms,
+update both checksums, and rerun the full Pages build before changing a snapshot entry.
+
+## Ontario Electricity Example Data Provenance
+
+The Ontario example remains a local fixture for mixed-format workflows. The corpus uses
 only public material with a documented reuse basis, independently authored files, or synthetic
 fixtures. It was assembled independently from the official sources listed below and contains no
 company data, personal data, secrets, credentials, forward-looking model output, or live operating

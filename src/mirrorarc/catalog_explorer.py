@@ -3,7 +3,11 @@
 """Self-contained HTML renderer for the MirrorArc metadata catalog explorer."""
 from __future__ import annotations
 
+import base64
 import json
+from html import escape
+from pathlib import Path
+from string import Template
 from typing import Any
 
 
@@ -24,6 +28,11 @@ def _script_json(value: object) -> str:
         .replace("\u2029", "\\u2029")
     )
 
+
+_ASSETS = Path(__file__).with_name("catalog_assets")
+_WORKSPACE = Template((_ASSETS / "workspace.html").read_text(encoding="utf-8"))
+_MARK = (_ASSETS / "mark.svg").read_text(encoding="utf-8")
+_HELP = (_ASSETS / "help.html").read_text(encoding="utf-8")
 
 EXPLORER_CSS = r"""
 :root {
@@ -51,7 +60,7 @@ EXPLORER_CSS = r"""
   --danger: #b9443e;
   --shadow-sm: 0 1px 2px rgba(26, 48, 69, 0.07);
   --shadow-md: 0 10px 30px rgba(31, 48, 69, 0.12);
-  --catalog-width: 280px;
+  --catalog-width: 252px;
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -96,52 +105,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   border: 0;
 }
 
-.app-shell {
-  display: grid;
-  grid-template-rows: 58px minmax(0, 1fr) 30px;
-  width: 100vw;
-  height: 100vh;
-  min-width: 320px;
-  overflow: hidden;
-  background: var(--canvas);
-}
-.app-header {
-  display: grid;
-  grid-template-columns: 248px minmax(260px, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  min-width: 0;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow: var(--shadow-sm);
-  z-index: 30;
-}
-.brand-cluster { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.brand {
-  font-family: Outfit, Inter, ui-sans-serif, sans-serif;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--navy);
-  white-space: nowrap;
-}
-.profile-chip {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  max-width: 170px;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
-  cursor: default;
-}
-.profile-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .global-search { position: relative; width: min(540px, 100%); justify-self: center; }
 .global-search .icon {
   position: absolute;
@@ -173,9 +136,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   color: var(--faint);
   font-size: 10px;
 }
-.header-actions { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.sync-state { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
-.sync-state .icon { color: var(--teal); }
 .icon-button {
   display: inline-flex;
   align-items: center;
@@ -213,18 +173,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .secondary-button { border: 1px solid var(--line); background: #fff; color: var(--ink); }
 .secondary-button:hover { background: var(--panel-soft); }
 
-.workspace {
-  display: grid;
-  grid-template-columns: var(--catalog-width) 6px minmax(360px, 1fr) 320px;
-  min-height: 0;
-  overflow: clip;
-}
-.left-panel, .right-panel, .center-panel { min-width: 0; min-height: 0; }
-.left-panel {
-  display: grid;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
-  background: #fff;
-}
 .panel-resizer {
   position: relative;
   z-index: 12;
@@ -252,158 +200,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   background: var(--teal);
 }
 .panel-resizer:focus-visible { outline: 2px solid var(--blue); outline-offset: -1px; }
-.panel-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 4px;
-  padding: 14px 12px 10px;
-}
-.tab-button, .segmented button, .hop-control button {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.tab-button {
-  height: 32px;
-  border-radius: 5px;
-  font-weight: 600;
-}
-.tab-button[aria-selected="true"] { background: var(--panel-soft); color: var(--ink); }
-.filter-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: #fff;
-  color: var(--muted);
-  cursor: pointer;
-}
-.filter-button.active { border-color: #a9d9d2; background: var(--teal-soft); color: var(--teal-dark); }
-.sidebar-search { position: relative; margin: 0 12px 10px; }
-.sidebar-search .icon {
-  position: absolute;
-  left: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--faint);
-}
-.sidebar-search input {
-  width: 100%;
-  height: 31px;
-  padding: 0 9px 0 31px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--panel-soft);
-  color: var(--ink);
-}
-.filter-popover {
-  display: none;
-  margin: -3px 12px 10px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: var(--shadow-md);
-}
-.filter-popover.open { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.filter-choice { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
-.filter-choice input { accent-color: var(--teal); }
-.relationship-filter-label { grid-column: 1 / -1; justify-content: space-between; }
-.relationship-filter-label select { min-width: 130px; max-width: 180px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
-.pinned-index { margin: 0 8px 9px; padding: 0 0 9px; border-bottom: 1px solid var(--line); }
-.pinned-index-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 6px 6px;
-  color: var(--teal-dark);
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-.index-entry {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 16px;
-  align-items: center;
-  width: 100%;
-  min-height: 52px;
-  gap: 8px;
-  padding: 8px 9px;
-  border: 1px solid #b8dcd7;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #f3fbf8 0%, #edf7f5 100%);
-  color: var(--ink);
-  text-align: left;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-}
-.index-entry:hover { border-color: var(--teal); box-shadow: 0 5px 14px rgba(0, 143, 131, 0.12); }
-.index-entry.selected { border: 2px solid var(--teal); padding: 7px 8px; }
-.index-entry .icon { color: var(--teal); }
-.index-entry-copy { min-width: 0; }
-.index-entry-title { display: block; color: var(--navy); font-size: 12px; font-weight: 750; overflow-wrap: anywhere; }
-.index-entry-subtitle { display: block; margin-top: 1px; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
-.collection-scroll { overflow: auto; padding: 0 8px 14px; scrollbar-width: thin; }
-.collection { margin-bottom: 5px; }
-.collection-header {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 7px;
-  padding: 7px 5px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-weight: 650;
-  text-align: left;
-  cursor: pointer;
-}
-.collection-header .caret { transition: transform 140ms ease; }
-.collection.collapsed .collection-header .caret { transform: rotate(-90deg); }
-.collection-count { margin-left: auto; color: var(--faint); font-size: 11px; font-weight: 500; }
-.collection-items { display: grid; gap: 2px; }
-.collection.collapsed .collection-items { display: none; }
-.entity-row {
-  display: grid;
-  grid-template-columns: 19px minmax(0, 1fr) 16px;
-  align-items: start;
-  width: 100%;
-  gap: 7px;
-  min-height: 34px;
-  padding: 5px 6px 5px 24px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--muted);
-  text-align: left;
-  cursor: pointer;
-}
-.entity-row:hover { background: var(--panel-soft); color: var(--ink); }
-.entity-row.selected { border-color: #b7ded9; background: var(--teal-soft); color: var(--teal-dark); }
-.entity-row .row-label { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; white-space: normal; }
-.entity-row > .icon { margin-top: 2px; }
-.entity-row .status-icon { color: var(--teal); }
-.entity-row.attention .status-icon { color: var(--orange); }
-.sidebar-empty { padding: 22px 14px; color: var(--muted); text-align: center; }
-.add-collection {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 14px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: #fff;
-  color: var(--faint);
-  cursor: pointer;
-}
-.add-collection:hover { color: var(--ink); }
-
 .center-panel {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -430,7 +226,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   background: var(--panel-soft);
 }
 .segmented button { padding: 0 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.segmented button[aria-selected="true"] { background: var(--teal); color: #fff; }
+.segmented button[aria-pressed="true"] { background: var(--teal); color: #fff; }
 .tab-label-short { display: none; }
 .toolbar-spacer { flex: 1; }
 .fit-button {
@@ -854,94 +650,15 @@ pre.code-command { display: block; white-space: pre-wrap; overflow-wrap: anywher
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 15px 20px; border-top: 1px solid var(--line); }
 .mobile-backdrop { display: none; }
 
-@media (max-width: 1120px) {
-  .workspace { grid-template-columns: var(--catalog-width) 6px minmax(340px, 1fr); }
-  .app-header { grid-template-columns: 220px minmax(220px, 1fr) auto; }
-  .profile-chip { max-width: 145px; }
-  .sync-state span { display: none; }
-  .right-panel {
-    position: fixed;
-    top: 58px;
-    right: 0;
-    bottom: 30px;
-    z-index: 70;
-    width: min(360px, calc(100vw - 42px));
-    font-size: 12px;
-    box-shadow: var(--shadow-md);
-    transform: translateX(105%);
-    transition: transform 180ms ease;
-  }
-  .right-panel.open { transform: translateX(0); }
-  #open-right { display: inline-flex; align-items: center; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--muted); cursor: pointer; }
-  .mobile-backdrop { position: fixed; inset: 58px 0 30px; z-index: 65; background: rgba(21, 38, 53, 0.32); }
-  .mobile-backdrop.open { display: block; }
-  .segmented { width: min(100%, 300px); }
-  .segmented button { padding-inline: 7px; }
-  .tab-label-long { display: none; }
-  .tab-label-short { display: inline; }
-}
-
-@media (max-width: 820px) {
-  .app-shell { grid-template-rows: 54px minmax(0, 1fr) 28px; }
-  .app-header { grid-template-columns: auto 1fr auto; gap: 10px; padding: 0 12px; }
-  .profile-chip, .global-search, .sync-state, .help-button { display: none; }
-  .header-actions { justify-self: end; gap: 8px; }
-  .header-actions .primary-button { width: 36px; padding: 0; font-size: 0; }
-  .header-actions .primary-button .icon { width: 18px; height: 18px; }
-  .workspace { grid-template-columns: minmax(0, 1fr); }
-  .panel-resizer { display: none; }
-  .left-panel, .right-panel {
-    position: fixed;
-    top: 54px;
-    bottom: 28px;
-    z-index: 70;
-    width: min(330px, calc(100vw - 38px));
-    box-shadow: var(--shadow-md);
-    transition: transform 180ms ease;
-  }
-  .left-panel { left: 0; transform: translateX(-105%); }
-  .right-panel { right: 0; transform: translateX(105%); }
-  .left-panel.open, .right-panel.open { transform: translateX(0); }
-  .mobile-backdrop { position: fixed; inset: 54px 0 28px; z-index: 65; background: rgba(21, 38, 53, 0.32); }
-  .mobile-backdrop.open { display: block; }
-  .mobile-panel-button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--muted); cursor: pointer; }
-  .center-toolbar { padding: 8px 10px; gap: 7px; }
-  .segmented { width: min(100%, 360px); }
-  .fit-button span { display: none; }
-  .map-controls { padding-inline: 10px; }
-  .map-hint { display: none; }
-  .legend { justify-content: flex-start; overflow-x: auto; }
-  .document-view { padding: 14px; }
-  .document-sheet { padding: 30px 24px 42px; }
-  .document-sheet h1 { font-size: 26px; }
-  .metadata-grid { grid-template-columns: 1fr; }
-  .code-kpis { grid-template-columns: 1fr; }
-  .code-section { padding: 14px; }
-  .code-command { align-items: stretch; flex-direction: column; }
-  .status-bar { gap: 8px; padding-inline: 10px; }
-  .status-bar .authority { display: none; }
-}
-
-@media (max-width: 480px) {
-  .brand { font-size: 18px; }
-  .center-toolbar { flex-wrap: wrap; min-height: 82px; }
-  .segmented { order: 1; width: 100%; }
-  .mobile-panel-button { order: 2; }
-  .toolbar-spacer { display: none; }
-  .fit-button { order: 2; margin-left: auto; }
-  .map-controls { gap: 8px; }
-  .hop-control { grid-template-columns: repeat(3, 47px); }
-  .map-view { grid-template-rows: 48px minmax(0, 1fr) 48px; }
-  .legend { gap: 12px; }
-  .legend-item.review { display: none; }
-  .status-bar .separator, .status-bar .hidden-count { display: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
 """
 
+
+EXPLORER_CSS += (_ASSETS / "workspace.css").read_text(encoding="utf-8").replace(
+    "__COVER__", base64.b64encode((_ASSETS / "reflection.jpg").read_bytes()).decode("ascii")
+)
 
 EXPLORER_JS = r"""
 (() => {
@@ -954,26 +671,7 @@ EXPLORER_JS = r"""
   const data = JSON.parse(document.getElementById("mirrorarc-catalog-data").textContent);
   const projectionData = data.knowledge_projection && typeof data.knowledge_projection === "object" ? data.knowledge_projection : {};
   const codeData = data.code_intelligence && typeof data.code_intelligence === "object" ? data.code_intelligence : {repositories: []};
-  const iconPaths = {
-    fileMd: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v72a8,8,0,0,0,16,0V40h88V88a8,8,0,0,0,8,8h48V224a8,8,0,0,0,16,0V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM144,144H128a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h16a36,36,0,0,0,0-72Zm0,56h-8V160h8a20,20,0,0,1,0,40Zm-40-48v56a8,8,0,0,1-16,0V177.38L74.55,196.59a8,8,0,0,1-13.1,0L48,177.38V208a8,8,0,0,1-16,0V152a8,8,0,0,1,14.55-4.59L68,178.05l21.45-30.64A8,8,0,0,1,104,152Z",
-    fileDoc: "M52,144H36a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8H52a36,36,0,0,0,0-72Zm0,56H44V160h8a20,20,0,0,1,0,40Zm169.53-4.91a8,8,0,0,1,.25,11.31A30.06,30.06,0,0,1,200,216c-17.65,0-32-16.15-32-36s14.35-36,32-36a30.06,30.06,0,0,1,21.78,9.6,8,8,0,0,1-11.56,11.06A14.24,14.24,0,0,0,200,160c-8.82,0-16,9-16,20s7.18,20,16,20a14.24,14.24,0,0,0,10.22-4.66A8,8,0,0,1,221.53,195.09ZM128,144c-17.65,0-32,16.15-32,36s14.35,36,32,36,32-16.15,32-36S145.65,144,128,144Zm0,56c-8.82,0-16-9-16-20s7.18-20,16-20,16,9,16,20S136.82,200,128,200ZM48,120a8,8,0,0,0,8-8V40h88V88a8,8,0,0,0,8,8h48v16a8,8,0,0,0,16,0V88a8,8,0,0,0-2.34-5.66l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v72A8,8,0,0,0,48,120ZM160,51.31,188.69,80H160Z",
-    folder: "M216,72H130.67L102.93,51.2a16.12,16.12,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V200a16,16,0,0,0,16,16H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72Zm0,128H40V64H93.33L123.2,86.4A8,8,0,0,0,128,88h88Z",
-    search: "M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z",
-    filter: "M200,136a8,8,0,0,1-8,8H64a8,8,0,0,1,0-16H192A8,8,0,0,1,200,136Zm32-56H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16Zm-80,96H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Z",
-    fit: "M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z",
-    check: "M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
-    warning: "M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z",
-    stack: "M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z",
-    graph: "M200,152a31.84,31.84,0,0,0-19.53,6.68l-23.11-18A31.65,31.65,0,0,0,160,128c0-.74,0-1.48-.08-2.21l13.23-4.41A32,32,0,1,0,168,104c0,.74,0,1.48.08,2.21l-13.23,4.41A32,32,0,0,0,128,96a32.59,32.59,0,0,0-5.27.44L115.89,81A32,32,0,1,0,96,88a32.59,32.59,0,0,0,5.27-.44l6.84,15.4a31.92,31.92,0,0,0-8.57,39.64L73.83,165.44a32.06,32.06,0,1,0,10.63,12l25.71-22.84a31.91,31.91,0,0,0,37.36-1.24l23.11,18A31.65,31.65,0,0,0,168,184a32,32,0,1,0,32-32Zm0-64a16,16,0,1,1-16,16A16,16,0,0,1,200,88ZM80,56A16,16,0,1,1,96,72,16,16,0,0,1,80,56ZM56,208a16,16,0,1,1,16-16A16,16,0,0,1,56,208Zm56-80a16,16,0,1,1,16,16A16,16,0,0,1,112,128Zm88,72a16,16,0,1,1,16-16A16,16,0,0,1,200,200Z",
-    plus: "M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z",
-    close: "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
-    download: "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z",
-    caret: "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
-    book: "M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z",
-    pin: "M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z",
-    copy: "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"
-  };
-
+  const iconPaths = """ + (_ASSETS / "icons.json").read_text(encoding="utf-8") + r""";
   const icon = (name, className = "") => `<svg class="icon ${className}" viewBox="0 0 256 256" aria-hidden="true"><path d="${iconPaths[name] || iconPaths.fileMd}"></path></svg>`;
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
   const documentContent = data.document_content && typeof data.document_content === "object" ? data.document_content : {};
@@ -1116,7 +814,13 @@ EXPLORER_JS = r"""
     const name = String(path || "Untitled").split("/").pop() || "Untitled";
     return name.replace(/\.mirror\.md$/i, ".mirror.md");
   };
-  const hrefForPath = (path) => "./" + String(path || "").split("/").map(encodeURIComponent).join("/");
+  const publicRoutes = document.getElementById("public-routes");
+  const published = publicRoutes && new Map(Object.entries(JSON.parse(publicRoutes.textContent)));
+  const hrefForPath = (path) => {
+    if (!path) return "";
+    if (published) return published.get(path) || "";
+    return "./" + String(path).split("/").map(encodeURIComponent).join("/");
+  };
   const normalizeState = (value) => String(value || "unknown").toLowerCase().replace(/_/g, " ");
   const isHealthy = (node) => !node.attention;
   const kindLabel = {
@@ -1124,6 +828,7 @@ EXPLORER_JS = r"""
     unmanaged: "Unmanaged source",
     mirror: "Generated mirror",
     curated: "Authoritative Markdown",
+    native: "Original data file",
     machine: "Machine-owned note",
     repo: "Repository",
     "repo-note": "Repository mirror",
@@ -1139,6 +844,7 @@ EXPLORER_JS = r"""
     unmanaged: "fileDoc",
     mirror: "fileMd",
     curated: "fileMd",
+    native: "original",
     machine: "fileMd",
     repo: "graph",
     "repo-note": "fileMd",
@@ -1172,28 +878,32 @@ EXPLORER_JS = r"""
     if (complete.path && !pathToNode.has(complete.path)) pathToNode.set(complete.path, complete.id);
     return complete;
   };
+  // Replace each fallback catalog link with its first ledger entry. Preserve
+  // distinct decisions for the same endpoints, including different methods.
+  const fallbackLinks = new Map();
   const addEdge = (source, target, relation, details = {}) => {
     if (!source || !target || source === target) return;
-    const key = `${source}|${target}|${relation}`;
-    const existing = baseEdges.find((edge) => edge.key === key || (edge.relation === relation && edge.source === target && edge.target === source));
-    if (existing) {
-      if (Array.isArray(details.evidence) && details.evidence.length) existing.evidence = details.evidence;
-      existing.relationshipState = details.state || existing.relationshipState;
-      existing.relationshipId = details.relationship_id || existing.relationshipId;
-      existing.relationshipMethod = details.method || existing.relationshipMethod;
-      existing.relationshipReviews = details.reviews || existing.relationshipReviews;
-      existing.invalidationReason = details.invalidation_reason || existing.invalidationReason;
-      return;
-    }
-    baseEdges.push({
-      key, source, target, relation,
+    const key = JSON.stringify([source, target, relation]);
+    const existing = fallbackLinks.get(key);
+    const edge = {
+      source, target, relation,
       evidence: details.evidence || [],
       relationshipState: details.state || "accepted",
       relationshipId: details.relationship_id || "",
       relationshipMethod: details.method || "deterministic",
       relationshipReviews: details.reviews || [],
+      relationshipHash: details.relationship_hash,
       invalidationReason: details.invalidation_reason || ""
-    });
+    };
+    if (existing) {
+      if (edge.relationshipId) {
+        Object.assign(existing, edge);
+        fallbackLinks.delete(key);
+      }
+    } else {
+      if (!edge.relationshipId) fallbackLinks.set(key, edge);
+      baseEdges.push(edge);
+    }
   };
 
   const domains = Array.isArray(data.domains) ? data.domains : [];
@@ -1217,6 +927,8 @@ EXPLORER_JS = r"""
     purpose: "Evidence outside a configured profile domain."
   });
 
+  const registeredMirrors = new Set((projectionData.artifacts || [])
+    .filter((artifact) => artifact.artifact_kind === "projection").map((artifact) => artifact.path));
   (data.source_items || []).forEach((item, index) => {
     const stable = item.source_id || `${item.source || "source"}-${index}`;
     const sourceId = `source:${stable}`;
@@ -1267,8 +979,9 @@ EXPLORER_JS = r"""
         ,layer: "L1"
         ,authority: "derived"
       });
-      addEdge(sourceId, mirrorId, "MIRRORS");
+      addEdge(mirrorId, sourceId, "MIRRORS");
       addEdge(mirrorId, `domain:${item.domain || "unclassified"}`, "IN_DOMAIN");
+      if (registeredMirrors.has(item.mirror)) return;
       const reviewId = `review:${stable}`;
       addNode({
         id: reviewId,
@@ -1377,7 +1090,7 @@ EXPLORER_JS = r"""
         ,layer: "L1"
         ,authority: "derived"
       });
-      addEdge(repoId, noteId, "MIRRORS");
+      addEdge(noteId, repoId, "MIRRORS");
       addEdge(noteId, `domain:${domain}`, "IN_DOMAIN");
     }
   });
@@ -1453,6 +1166,7 @@ EXPLORER_JS = r"""
       node.layer = artifact.layer || node.layer;
       node.authority = artifact.authority || node.authority;
       node.artifactKind = artifact.artifact_kind;
+      if (artifact.artifact_kind === "knowledge-view") node.kind = "view";
       node.artifactMetadata = artifact.metadata || {};
       node.state = artifact.lifecycle_state || node.state;
       if (artifact.artifact_kind === "code-evidence") node.codeRecord = codeByRepo.get(artifact.metadata?.repo_id) || null;
@@ -1477,21 +1191,25 @@ EXPLORER_JS = r"""
     );
   });
 
-  const packNode = addNode({
-    id: "pack:review",
-    kind: "pack",
-    title: "Review context pack",
-    subtitle: "Metadata-only export",
-    domain: "context",
-    state: "local",
-    purpose: "A bounded local export of selected paths and evidence metadata."
-  });
-
+  for (const node of nodes) {
+    if (node.artifactKind === "native-source" && !/\.md$/i.test(node.path)) {
+      node.kind = "native";
+      node.format = node.path.split(".").pop();
+    }
+    if (node.kind === "view" && node.sourceId) node.title += ` · ${node.sourceId.slice(-8)}`;
+    if (/^(stale|failed|source missing|missing|invalidated|unmanaged|error|conflict|review required)$/.test(normalizeState(node.state))) node.attention = true;
+  }
   const state = {
-    selectedId: pathToNode.get("INDEX.md") || (nodes.find((node) => node.kind === "mirror") || nodes.find((node) => !["domain", "review", "pack"].includes(node.kind)) || nodes[0] || packNode).id,
+    selectedId: null,
     view: "content",
-    hops: 2,
-    sidebarTab: "browse",
+    hops: 1,
+    graphList: window.innerWidth <= 820,
+    screen: "library",
+    section: "overview",
+    recordType: "all",
+    domain: "",
+    page: 0,
+    sort: 0,
     search: "",
     filters: new Set(),
     context: new Set(),
@@ -1499,8 +1217,7 @@ EXPLORER_JS = r"""
     manualScale: false,
     graphWidth: 760,
     graphHeight: 720,
-    catalogWidth: 280,
-    collapsed: new Set(["L1"]),
+    catalogWidth: 252,
     relationshipFilter: ""
   };
 
@@ -1521,20 +1238,20 @@ EXPLORER_JS = r"""
   const codeView = $("#code-view");
   const mapView = $("#map-view");
 
-  const currentEdges = () => {
-    const edges = baseEdges.slice();
-    state.context.forEach((id) => edges.push({key: `${id}|pack:review|IN_CONTEXT`, source: id, target: "pack:review", relation: "IN_CONTEXT"}));
-    return edges;
-  };
 
-  const relatedFor = (id) => currentEdges().filter((edge) => edge.source === id || edge.target === id).map((edge) => ({
+  const relatedFor = (id) => baseEdges.filter((edge) => edge.source === id || edge.target === id).map((edge) => ({
     edge,
     node: nodeById.get(edge.source === id ? edge.target : edge.source)
   })).filter((item) => item.node);
 
   const visibleGraph = () => {
     if (!nodeById.has(state.selectedId)) return {nodes: [], edges: []};
-    const edges = currentEdges();
+    const structure = new Set(["IN_PROFILE", "IN_DOMAIN", "LIFECYCLE", "HAS_LIFECYCLE"]);
+    const adjacent = baseEdges.filter((edge) => edge.source === state.selectedId || edge.target === state.selectedId);
+    const hasStructuralChoice = adjacent.some((edge) => !structure.has(edge.relation)) &&
+      adjacent.some((edge) => structure.has(edge.relation));
+    const edges = hasStructuralChoice && !$("#graph-structure").checked
+      ? baseEdges.filter((edge) => !structure.has(edge.relation)) : baseEdges;
     const adjacency = new Map();
     edges.forEach((edge) => {
       if (!adjacency.has(edge.source)) adjacency.set(edge.source, []);
@@ -1559,10 +1276,10 @@ EXPLORER_JS = r"""
     if (visibleNodes.length > 18) visibleNodes = visibleNodes.slice(0, 18);
     const ids = new Set(visibleNodes.map((node) => node.id));
     const visibleEdges = edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target));
-    return {nodes: visibleNodes, edges: visibleEdges};
+    return {nodes: visibleNodes, edges: visibleEdges, reachable: distance.size, hasStructuralChoice};
   };
 
-  const rankFor = (node) => ({source: 0, unmanaged: 0, repo: 0, mirror: 1, "repo-note": 1, code: 2, curated: 2, machine: 2, view: 3, domain: 4, profile: 4, review: 5, pack: 6}[node.kind] ?? 2);
+  const rankFor = (node) => ({source: 0, native: 0, unmanaged: 0, repo: 0, mirror: 1, "repo-note": 1, code: 2, curated: 2, machine: 2, view: 3, domain: 4, profile: 4, review: 5, pack: 6}[node.kind] ?? 2);
   const NODE_WIDTH = 214;
   const NODE_HEIGHT = 88;
   const NODE_GAP = 46;
@@ -1583,21 +1300,25 @@ EXPLORER_JS = r"""
       }
     });
     const maxColumnSize = Math.max(1, ...Array.from(columns.values()).map((column) => column.length));
-    state.graphHeight = Math.max(720, 156 + maxColumnSize * NODE_HEIGHT + Math.max(0, maxColumnSize - 1) * NODE_GAP);
+    state.graphHeight = Math.max(320, 220 + maxColumnSize * NODE_HEIGHT + Math.max(0, maxColumnSize - 1) * NODE_GAP);
     const positions = new Map();
-    columns.forEach((column, rank) => {
+    [...columns.keys()].sort((a, b) => a - b).forEach((key, rank) => {
+      const column = columns.get(key);
       const columnHeight = column.length * NODE_HEIGHT + Math.max(0, column.length - 1) * NODE_GAP;
-      const startY = Math.max(92, (state.graphHeight - columnHeight) / 2);
+      const startY = Math.max(36, (state.graphHeight - columnHeight) / 2);
       column.forEach((node, index) => positions.set(node.id, {x: 40 + rank * COLUMN_STEP, y: startY + index * (NODE_HEIGHT + NODE_GAP), rank}));
     });
     return {positions, columns};
   };
 
+""" + (_ASSETS / "graph-list.js").read_text(encoding="utf-8") + r"""
   const renderGraph = () => {
     const graph = visibleGraph();
+    renderGraphList(graph);
+    $("#hidden-node-count").textContent = String(Math.max(0, nodes.length - graph.nodes.length) + Number(data.hidden_counts?.total || 0));
+    if (state.graphList) return;
     const {positions, columns} = layoutGraph(graph);
-    const maxRank = columns.size ? Math.max(...columns.keys()) : 0;
-    state.graphWidth = Math.max(800, 80 + maxRank * COLUMN_STEP + NODE_WIDTH + 40);
+    state.graphWidth = 92 + Math.max(0, columns.size - 1) * COLUMN_STEP + NODE_WIDTH;
     graphStage.style.width = `${state.graphWidth}px`;
     graphStage.style.height = `${state.graphHeight}px`;
     graphStage.replaceChildren();
@@ -1605,7 +1326,7 @@ EXPLORER_JS = r"""
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "edge-layer");
     svg.setAttribute("viewBox", `0 0 ${state.graphWidth} ${state.graphHeight}`);
-    svg.innerHTML = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7e91a3"></path></marker><marker id="arrow-focus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#008f83"></path></marker></defs>`;
+    svg.innerHTML = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7e91a3"></path></marker><marker id="arrow-focus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#36447a"></path></marker></defs>`;
 
     const edgeLayouts = graph.edges.map((edge, index) => ({edge, index, from: positions.get(edge.source), to: positions.get(edge.target)})).filter((item) => item.from && item.to);
     const sideGroups = new Map();
@@ -1650,11 +1371,13 @@ EXPLORER_JS = r"""
       const laneX = (x1 + x2) / 2 + (laneIndex - (laneItems.length - 1) / 2) * laneStep;
       const longEdgeIndex = longEdges.indexOf(item);
       const isLongEdge = longEdgeIndex >= 0;
-      const corridorOffset = Math.floor(longEdgeIndex / 2) * 14;
-      const corridorY = longEdgeIndex % 2 === 0 ? 50 + corridorOffset : state.graphHeight - 50 - corridorOffset;
+      const corridorOffset = Math.floor(longEdgeIndex / 2) * 27;
+      const corridorY = longEdgeIndex % 2 === 0 ? 36 + corridorOffset : state.graphHeight - 36 - corridorOffset;
       const sourceStubX = x1 + (forward ? 36 : -36);
       const targetStubX = x2 + (forward ? -36 : 36);
-      const pathData = isLongEdge
+      const pathData = from.x === to.x
+        ? `M ${x1} ${y1} h ${22 + (laneIndex % 4) * 6} V ${y2} H ${to.x + NODE_WIDTH}`
+        : isLongEdge
         ? `M ${x1} ${y1} H ${sourceStubX} V ${corridorY} H ${targetStubX} V ${y2} H ${x2}`
         : `M ${x1} ${y1} H ${laneX} V ${y2} H ${x2}`;
       const focused = edge.source === state.selectedId || edge.target === state.selectedId;
@@ -1665,12 +1388,13 @@ EXPLORER_JS = r"""
       path.dataset.source = edge.source;
       path.dataset.target = edge.target;
       svg.appendChild(path);
-      if (focused && !relationLabels.has(edge.relation)) {
+      if (focused && from.x !== to.x && !relationLabels.has(edge.relation) && (isLongEdge || edge.relation.length < 16)) {
         relationLabels.add(edge.relation);
         const labelWidth = Math.max(54, edge.relation.length * 6.2 + 14);
-        const labelCenterX = isLongEdge ? (sourceStubX + targetStubX) / 2 : (x1 + laneX) / 2;
+        const labelCenterX = (x1 + x2) / 2;
         const labelX = labelCenterX - labelWidth / 2;
-        const labelY = (isLongEdge ? corridorY : y1) - 22;
+        const labelY = isLongEdge ? corridorY - 22 :
+          (laneItems.length > 1 && laneIndex % 2 ? y1 + 6 : y1 - 24);
         const labelGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
         labelGroup.setAttribute("class", "edge-label-group");
         labelGroup.innerHTML = `<rect class="edge-label-bg" x="${labelX}" y="${labelY}" width="${labelWidth}" height="18" rx="4"></rect><text class="edge-label" x="${labelX + labelWidth / 2}" y="${labelY + 12.5}" text-anchor="middle">${escapeHtml(edge.relation)}</text>`;
@@ -1679,19 +1403,20 @@ EXPLORER_JS = r"""
     });
     graphStage.appendChild(svg);
 
-    const groupLabels = {0: "L0 sources", 1: "L1 projections", 2: "Governed records", 3: "L2 views", 4: "Profile", 5: "Review", 6: "Context"};
+    const groupLabels = {0: "L0 sources", 1: "L1 projections", 2: "Workspace records", 3: "L2 views", 4: "Profile", 5: "Review", 6: "Context"};
     const groupClasses = {0: "domain-source", 1: "domain-mirror", 2: "domain-curated", 3: "domain-curated", 4: "domain-governance", 5: "domain-curated", 6: "domain-governance"};
-    columns.forEach((column, rank) => {
+    [...columns.keys()].sort((a, b) => a - b).forEach((key, rank) => {
+      const column = columns.get(key);
       const coords = column.map((node) => positions.get(node.id));
       const minY = Math.min(...coords.map((pos) => pos.y)) - 46;
       const maxY = Math.max(...coords.map((pos) => pos.y)) + NODE_HEIGHT + 22;
       const group = document.createElement("div");
-      group.className = `graph-group ${groupClasses[rank] || ""}`;
+      group.className = `graph-group ${groupClasses[key] || ""}`;
       group.style.left = `${coords[0].x - 12}px`;
       group.style.top = `${Math.max(30, minY)}px`;
       group.style.width = `${NODE_WIDTH + 24}px`;
       group.style.height = `${Math.max(132, maxY - Math.max(30, minY))}px`;
-      group.innerHTML = `<span class="graph-group-label">${escapeHtml(groupLabels[rank] || "Evidence")}</span>`;
+      group.innerHTML = `<span class="graph-group-label">${escapeHtml(groupLabels[key] || "Evidence")}</span>`;
       graphStage.appendChild(group);
     });
 
@@ -1720,125 +1445,55 @@ EXPLORER_JS = r"""
       graphStage.appendChild(empty);
     }
     applyScale();
-    const hidden = Math.max(0, nodes.length - graph.nodes.length);
-    $("#hidden-node-count").textContent = String(hidden + Number(data.hidden_counts?.total || 0));
+    if (!state.manualScale) requestAnimationFrame(fitGraph);
   };
 
   const indexNodeId = pathToNode.get("INDEX.md");
   const sidebarNodes = () => nodes.filter((node) => !["domain", "review", "pack", "profile"].includes(node.kind) && node.id !== indexNodeId);
   const matchesFilters = (node) => {
-    if (state.relationshipFilter && !currentEdges().some((edge) => edge.relation === state.relationshipFilter && (edge.source === node.id || edge.target === node.id))) return false;
+    if (state.relationshipFilter && !baseEdges.some((edge) => edge.relation === state.relationshipFilter && (edge.source === node.id || edge.target === node.id))) return false;
     if (!state.filters.size) return true;
     if (state.filters.has("attention") && node.attention) return true;
-    if (state.filters.has("healthy") && !node.attention) return true;
-    if (state.filters.has("sources") && ["source", "unmanaged", "repo"].includes(node.kind)) return true;
-    if (state.filters.has("notes") && ["mirror", "curated", "machine", "repo-note", "code", "view"].includes(node.kind)) return true;
+    if (state.filters.has("healthy") && statusLabel(node) === "Current") return true;
     if (state.filters.has("l0") && node.layer === "L0") return true;
     if (state.filters.has("l1") && node.layer === "L1") return true;
     if (state.filters.has("l2") && node.layer === "L2") return true;
     if (state.filters.has("stale") && normalizeState(node.state).includes("stale")) return true;
-    if (state.filters.has("reviewed") && normalizeState(node.state).includes("reviewed")) return true;
+    if (state.filters.has("reviewed") && normalizeState(node.state) === "reviewed") return true;
     return false;
   };
-  const renderPinnedIndex = () => {
-    if (!pinnedIndex) return;
-    const indexNode = indexNodeId ? nodeById.get(indexNodeId) : null;
-    pinnedIndex.replaceChildren();
-    if (!indexNode) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `index-entry${indexNode.id === state.selectedId ? " selected" : ""}`;
-    button.dataset.nodeId = indexNode.id;
-    button.setAttribute("aria-label", `Start here: INDEX.md, ${indexNode.title}`);
-    button.title = indexNode.title;
-    button.innerHTML = `${icon("book", "large")}<span class="index-entry-copy"><span class="index-entry-title">INDEX.md</span><span class="index-entry-subtitle">Five-minute workspace tour</span></span>${icon("caret", "small")}`;
-    button.addEventListener("click", () => selectNode(indexNode.id));
-    pinnedIndex.innerHTML = `<div class="pinned-index-label">${icon("stack", "small")}Beginner guide</div>`;
-    pinnedIndex.appendChild(button);
-  };
-  const renderSidebar = () => {
-    renderPinnedIndex();
-    const term = state.search.trim().toLowerCase();
-    let items = sidebarNodes().filter((node) => {
-      if (state.sidebarTab === "saved" && !state.context.has(node.id)) return false;
-      if (term && !`${node.title} ${node.path} ${node.domain} ${node.state}`.toLowerCase().includes(term)) return false;
-      return matchesFilters(node);
-    });
-    const groups = new Map();
-    items.forEach((node) => {
-      const key = `${node.domain || "unclassified"}|${node.layer || "unlayered"}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(node);
-    });
-    collectionScroll.replaceChildren();
-    if (!items.length) {
-      const empty = document.createElement("div");
-      empty.className = "sidebar-empty";
-      empty.textContent = state.sidebarTab === "saved" ? "No evidence has been added to this context pack." : "No catalog items match this view.";
-      collectionScroll.appendChild(empty);
-      return;
-    }
-    Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b)).forEach(([groupKey, groupItems]) => {
-      const [domain, layer] = groupKey.split("|");
-      const section = document.createElement("section");
-      section.className = `collection${state.collapsed.has(layer) || state.collapsed.has(groupKey) ? " collapsed" : ""}`;
-      const header = document.createElement("button");
-      header.type = "button";
-      header.className = "collection-header";
-      header.setAttribute("aria-expanded", String(!(state.collapsed.has(layer) || state.collapsed.has(groupKey))));
-      header.innerHTML = `${icon("caret", "small caret")}${icon("folder", "small")}<span>${escapeHtml(domain)} · ${escapeHtml(layer)}</span><span class="collection-count">${groupItems.length}</span>`;
-      header.addEventListener("click", () => {
-        if (state.collapsed.has(layer)) state.collapsed.delete(layer);
-        else state.collapsed.has(groupKey) ? state.collapsed.delete(groupKey) : state.collapsed.add(groupKey);
-        renderSidebar();
-      });
-      section.appendChild(header);
-      const list = document.createElement("div");
-      list.className = "collection-items";
-      groupItems.sort((a, b) => a.title.localeCompare(b.title)).forEach((node) => {
-        const row = document.createElement("button");
-        row.type = "button";
-        row.className = `entity-row${node.id === state.selectedId ? " selected" : ""}${node.attention ? " attention" : ""}`;
-        row.dataset.nodeId = node.id;
-        row.title = node.title;
-        row.innerHTML = `${icon(kindIcon[node.kind] || "fileMd", "small")}<span class="row-label">${escapeHtml(node.title)}</span>${icon(node.attention ? "warning" : "check", "small status-icon")}`;
-        row.addEventListener("click", () => selectNode(node.id));
-        list.appendChild(row);
-      });
-      section.appendChild(list);
-      collectionScroll.appendChild(section);
-    });
-  };
-
+""" + (_ASSETS / "library.js").read_text(encoding="utf-8") + r"""
   const provenanceMarkup = (node) => {
     const paths = Array.isArray(node.provenance) && node.provenance.length ? node.provenance : [node.path || node.authoritativePath].filter(Boolean);
     return paths.map((path, index) => {
-      const content = node.path && path === node.path ? `<a href="${escapeHtml(hrefForPath(path))}">${escapeHtml(path)}</a>` : escapeHtml(path);
+      const content = hrefForPath(path) && path === node.path ? `<a href="${escapeHtml(hrefForPath(path))}">${escapeHtml(path)}</a>` : escapeHtml(path);
       return index === 0 ? `<div>${content}</div>` : `<span>${content}</span>`;
     }).join("") || "<div>No file path recorded.</div>";
   };
 
   const renderInspector = () => {
-    const node = nodeById.get(state.selectedId) || packNode;
-    const related = relatedFor(node.id).slice(0, 8);
+    const node = nodeById.get(state.selectedId);
+    const related = relatedFor(node.id);
     const healthy = isHealthy(node);
     const inContext = state.context.has(node.id);
     const governance = related.map(({edge, node: other}) => {
       const reviews = Array.isArray(edge.relationshipReviews) ? edge.relationshipReviews : [];
-      const latest = reviews.length ? reviews[reviews.length - 1] : null;
-      const decision = latest
-        ? `Reviewed by ${latest.reviewer || "unknown"}: ${latest.verdict || edge.relationshipState}${latest.note ? ` — ${latest.note}` : ""}`
+      const latest = reviews.filter((review) => edge.relationshipHash && review.relationship_hash === edge.relationshipHash &&
+        (edge.relationshipState === "invalidated" || review.verdict === edge.relationshipState))
+        .sort((a, b) => String(b.reviewed_at).localeCompare(String(a.reviewed_at)))[0];
+      const decision = !edge.relationshipId ? "Shown for navigation only." : latest
+        ? `${edge.relationshipState === "invalidated" ? "Historical decision. " : ""}Reviewed by ${latest.reviewer || "unknown"}: ${latest.verdict || edge.relationshipState}${latest.note ? ` — ${latest.note}` : ""}`
         : edge.relationshipMethod !== "deterministic"
           ? "Awaiting an explicit human review decision."
           : "Deterministic relationship; no semantic review required.";
       const invalidation = edge.invalidationReason ? ` Invalidation: ${edge.invalidationReason}` : "";
-      return `<div class="relationship-decision"><div class="relationship-decision-head"><strong>${escapeHtml(`${edge.relation} → ${other.title}`)}</strong><span class="relationship-decision-state">${escapeHtml(edge.relationshipState || "accepted")}</span></div><div class="relationship-decision-meta">${escapeHtml(`${edge.relationshipMethod || "deterministic"}. ${decision}${invalidation}`)}</div></div>`;
+      return `<div class="relationship-decision"><div class="relationship-decision-head"><strong>${escapeHtml(`${edge.relation} ${edge.source === node.id ? "→" : "←"} ${other.title}`)}</strong><span class="relationship-decision-state">${escapeHtml(edge.relationshipId ? edge.relationshipState : "catalog link")}</span></div><div class="relationship-decision-meta">${escapeHtml(`${edge.relationshipMethod || "deterministic"}. ${decision}${invalidation}`)}</div></div>`;
     }).join("");
     inspectorScroll.innerHTML = `
       <section class="inspector-identity">
         ${icon(kindIcon[node.kind] || "fileMd", "large identity-icon")}
         <div><div class="identity-title">${escapeHtml(node.title)}</div><div class="identity-subtitle">${escapeHtml(kindLabel[node.kind] || node.subtitle)}</div></div>
-        <span class="status-pill${healthy ? "" : " attention"}">${icon(healthy ? "check" : "warning", "small")}${escapeHtml(healthy ? "Current" : "Attention")}</span>
+        <span class="status-pill${healthy ? "" : " attention"}">${icon(healthy ? "check" : "warning", "small")}${escapeHtml(statusLabel(node))}</span>
       </section>
       <section class="inspector-section">
         <div class="inspector-section-title">Lifecycle<span class="spacer"></span>${icon(healthy ? "check" : "warning", "small")}<span>${escapeHtml(normalizeState(node.state))}</span></div>
@@ -1848,10 +1503,10 @@ EXPLORER_JS = r"""
         <div class="inspector-section-body"><div class="provenance-path">${provenanceMarkup(node)}</div></div>
       </section>
       <section class="inspector-section">
-        <div class="inspector-section-title">Authoritative source</div>
+        <div class="inspector-section-title">Source and authority</div>
         <div class="inspector-section-body">
           <div class="inspector-row"><span>Record</span><strong>${escapeHtml(node.authoritativePath || "Profile metadata")}</strong></div>
-          <div class="inspector-row"><span>Authority</span><strong>${escapeHtml(["mirror", "repo-note", "machine", "code"].includes(node.kind) ? "Derived projection" : node.kind === "curated" ? "Human governed" : "Original / profile")}</strong></div>
+          <div class="inspector-row"><span>Authority</span><strong>${escapeHtml(node.authority || "Not recorded")}</strong></div>
         </div>
       </section>
       <section class="inspector-section">
@@ -1869,7 +1524,7 @@ EXPLORER_JS = r"""
       </section>
       <section class="inspector-section">
         <div class="inspector-section-title">Related evidence (${related.length})</div>
-        <div class="inspector-section-body"><div class="relationship-list">${related.length ? related.map(({edge, node: other}) => `<button type="button" class="relationship-row" data-related-id="${escapeHtml(other.id)}">${icon(kindIcon[other.kind] || "fileMd", "small")}<span class="rel-title">${escapeHtml(other.title)}</span><span><span class="rel-kind">${escapeHtml(edge.relation)}</span><br><span class="rel-state">${escapeHtml(edge.relationshipState || "accepted")}</span></span></button>`).join("") : `<div class="inspector-row"><span>No direct relationships in this portable catalog.</span></div>`}</div></div>
+        <div class="inspector-section-body"><div class="relationship-list">${related.length ? related.map(({edge, node: other}) => `<button type="button" class="relationship-row" data-related-id="${escapeHtml(other.id)}">${icon(kindIcon[other.kind] || "fileMd", "small")}<span class="rel-title">${escapeHtml(other.title)}</span><span><span class="rel-kind">${edge.source === node.id ? "Outgoing" : "Incoming"} · ${escapeHtml(edge.relation)}</span><br><span class="rel-state">${escapeHtml(edge.relationshipId ? edge.relationshipState : "catalog link")}</span></span></button>`).join("") : `<div class="inspector-row"><span>No direct relationships in this portable catalog.</span></div>`}</div></div>
       </section>
       <section class="inspector-section">
         <div class="inspector-section-title">Relationship governance</div>
@@ -1880,16 +1535,16 @@ EXPLORER_JS = r"""
         <div class="inspector-section-body">${related.flatMap(({edge}) => edge.evidence || []).slice(0, 8).map((anchor) => `<div class="inspector-row"><span>${escapeHtml(anchor.selector_type || "anchor")} · ${escapeHtml(anchor.selector_value || "")}</span><strong>${escapeHtml(anchor.excerpt ? `${anchor.excerpt.slice(0, 120)}${anchor.excerpt.length > 120 ? "…" : ""}` : "hash-bound")}</strong></div>`).join("") || `<div class="inspector-row"><span>No bounded evidence anchors are recorded.</span></div>`}</div>
       </section>
       <section class="inspector-section">
-        <div class="inspector-section-title">Context pack impact</div>
+        <div class="inspector-section-title">Browser selection</div>
         <div class="inspector-section-body">
           <div class="inspector-row"><span>Selected records</span><strong>${state.context.size}</strong></div>
           <div class="inspector-row"><span>Payload</span><strong>Paths + metadata only</strong></div>
-          <div class="safety-note">Context-pack downloads remain metadata-only even when this local explorer includes rendered Markdown bodies.</div>
+          <div class="safety-note">Selections last until the tab reloads. Use the CLI to freeze an evidence pack.</div>
         </div>
       </section>
       <div class="inspector-actions">
-        <button type="button" class="primary-button teal" id="context-toggle">${icon(inContext ? "check" : "plus", "small")}${inContext ? "Added to context pack" : "Add to context pack"}</button>
-        ${node.path ? `<a class="secondary-button" href="${escapeHtml(hrefForPath(node.path))}">Open evidence ${icon("fit", "small")}</a>` : ""}
+        <button type="button" class="primary-button teal" id="context-toggle">${icon(inContext ? "check" : "plus", "small")}${inContext ? "Remove from selection" : "Add to selection"}</button>
+        ${hrefForPath(node.path) ? `<a class="secondary-button" href="${escapeHtml(hrefForPath(node.path))}">Open evidence ${icon("fit", "small")}</a>` : ""}
       </div>`;
     inspectorScroll.querySelectorAll("[data-related-id]").forEach((button) => button.addEventListener("click", () => selectNode(button.dataset.relatedId)));
     const contextToggle = $("#context-toggle");
@@ -1914,35 +1569,44 @@ EXPLORER_JS = r"""
     return `<section aria-label="PDF page evidence"><h2>PDF page evidence · PageIndex</h2><p><strong>${escapeHtml(item.freshness_state)}</strong> · ${escapeHtml(item.method || item.reason || "Index not ready")}</p><p>These are derived navigation and physical PDF page references. They do not certify that a claim is correct.</p>${answers ? `<h3>Answer review</h3><p>Model-generated candidates are not approved conclusions. This Catalog is a saved snapshot; regenerate it to check freshness.</p>${answers}` : "<p>No answer candidate is available. Indexing alone does not generate an answer.</p>"}${item.answer_history_bounded ? "<p>Only a bounded selection of five candidates is shown; more history may exist.</p>" : ""}${item.answer_history_unavailable ? "<p>Answer history could not be safely read.</p>" : ""}<details><summary>Document navigation and page previews</summary>${item.source_hash ? `<p class="doc-path">Source SHA-256: ${escapeHtml(item.source_hash)}</p>` : ""}${tree ? `<ol>${tree}</ol>` : ""}${pages || `<p>${emptyPages}</p>`}${item.omitted_pages ? `<p>${escapeHtml(String(item.omitted_pages))} pages omitted from this bounded preview.</p>` : ""}</details><details><summary>Local next action</summary><p>This passive page does not run commands or call a model.</p><pre class="doc-path">${escapeHtml(item.next_command || "")}</pre></details></section>`;
   };
 
+  const readableMirror = (node) => relatedFor(node.id).find(({edge, node: other}) =>
+    edge.relation === "MIRRORS" && edge.target === node.id && edge.relationshipState === "accepted" &&
+    other.layer === "L1" && contentForPath(other.path)
+  )?.node;
   const renderMetadata = () => {
-    const node = nodeById.get(state.selectedId) || packNode;
+    const node = nodeById.get(state.selectedId);
     const related = relatedFor(node.id);
     const healthy = isHealthy(node);
-    const authority = ["mirror", "repo-note", "machine", "code"].includes(node.kind)
-      ? "This record is a derived projection. Its original source remains authoritative and must be used for source-of-truth decisions."
-      : node.kind === "curated"
-        ? "This note is human-governed knowledge. It should remain traceable to source-backed evidence and review state."
-        : "This record represents original or profile-owned evidence. MirrorArc does not modify the authoritative source."
+    const mirror = readableMirror(node);
+    const authority = node.kind === "view" ? "This view brings several records together. Check the linked sources before relying on its conclusions."
+      : node.layer === "L1" ? "This readable copy comes from an original record. Use the original to settle a discrepancy."
+      : node.authority === "authoritative" ? "This is an original record. Use it to check values and resolve discrepancies with a mirror or view."
+      : node.purpose || "Check the recorded authority and linked evidence before relying on this record.";
+    const review = normalizeState(node.state) === "stale"
+      ? "This record is stale. Check its dependencies and regenerate it before use."
+      : node.invalidatedLink ? "A supporting link is no longer current. Check its evidence and review history in the inspector."
+      : node.attention ? "Review the lifecycle status, warnings and errors in the inspector before use." : "";
     metadataView.innerHTML = `<article class="document-sheet">
       <p class="doc-eyebrow">Document metadata · ${escapeHtml(kindLabel[node.kind] || "Evidence")}</p>
       <h1>${escapeHtml(node.title)}</h1>
-      <div class="doc-meta"><span class="status-pill${healthy ? "" : " attention"}">${icon(healthy ? "check" : "warning", "small")}${escapeHtml(normalizeState(node.state))}</span><span class="status-pill">${escapeHtml(node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "metadata")}</span></div>
+      <div class="doc-meta"><span class="status-pill${healthy ? "" : " attention"}">${icon(healthy ? "check" : "warning", "small")}${escapeHtml(statusLabel(node))}</span><span class="status-pill">${escapeHtml(node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "metadata")}</span></div>
       ${pdfEvidence(node)}
-      <div class="doc-callout">This view explains provenance, authority, lifecycle, and graph relationships. Use Document view for the rendered Markdown body when this local explorer was generated with content enabled.</div>
-      <div class="doc-actions"><button type="button" class="secondary-button" data-open-view="content">${icon("book", "small")}Document view</button><button type="button" class="secondary-button" data-open-view="map">${icon("graph", "small")}Relationship map</button></div>
-      <h2>Why this record exists</h2>
-      <p>${escapeHtml(node.purpose || `${kindLabel[node.kind] || "This evidence record"} helps reviewers orient to the governed workspace and trace its lifecycle without replacing the original source.`)}</p>
-      <h2>Authority boundary</h2>
+      ${review ? `<p class="safety-note">${escapeHtml(review)}</p>` : ""}
       <p>${escapeHtml(authority)}</p>
+      <div class="doc-actions">
+        ${mirror ? `<button type="button" class="primary-button" data-mirror>${icon("book")}Read mirror</button>` : ""}
+        ${contentForPath(node.path) ? `<button type="button" class="primary-button" data-open-view="content">${icon("book")}Read document</button>` : ""}
+        <button type="button" class="secondary-button" data-open-view="map">${icon("graph")}Explore relationships</button>
+      </div>
       <div class="metadata-grid">
         <div class="metadata-card"><span>Catalog path</span><strong class="doc-path">${escapeHtml(node.path || "No file path")}</strong></div>
-        <div class="metadata-card"><span>Authoritative record</span><strong class="doc-path">${escapeHtml(node.authoritativePath || "Profile metadata")}</strong></div>
+        <div class="metadata-card"><span>Source path</span><strong class="doc-path">${escapeHtml(node.authoritativePath || "Profile metadata")}</strong></div>
         <div class="metadata-card"><span>Stable identity</span><strong>${escapeHtml(node.sourceId || "Not recorded")}</strong></div>
         <div class="metadata-card"><span>Lifecycle contract</span><strong class="doc-path">${escapeHtml(node.lifecycleContract || "Profile / catalog contract")}</strong></div>
       </div>
       <h2>Relationships</h2>
-      ${related.length ? `<ul>${related.map(({edge, node: other}) => `<li><strong>${escapeHtml(edge.relation)}</strong> · ${escapeHtml(other.title)} <span class="doc-path">${escapeHtml(other.path || other.domain || "")}</span></li>`).join("")}</ul>` : "<p>No direct relationship is recorded for this item in the portable catalog.</p>"}
-      <h2>Prompt-safety boundary</h2>
+      ${related.length ? related.map(({edge, node: other}) => `<div class="graph-link"><small>${edge.source === node.id ? "Outgoing" : "Incoming"} · ${escapeHtml(edge.relation)} · ${escapeHtml(edge.relationshipId ? edge.relationshipState : "catalog link")}</small><button type="button" data-target="${escapeHtml(other.id)}">${icon(kindIcon[other.kind] || "fileMd")}<span>${escapeHtml(other.title)}</span>${icon("right", "small")}</button></div>`).join("") : "<p>No direct links in this snapshot.</p>"}
+      <h2>Reading untrusted content</h2>
       <ul>${(data.prompt_safety || []).slice(0, 4).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
     </article>`;
     metadataView.querySelectorAll("[data-frozen-page]").forEach((link) => link.addEventListener("click", (event) => {
@@ -1957,6 +1621,8 @@ EXPLORER_JS = r"""
         evidence.scrollIntoView({block: "nearest"});
       }
     }));
+    metadataView.querySelector("[data-mirror]")?.addEventListener("click", () => selectNode(mirror.id));
+    metadataView.querySelectorAll("[data-target]").forEach((button) => button.addEventListener("click", () => selectNode(button.dataset.target)));
     metadataView.querySelectorAll("[data-open-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.openView)));
   };
 
@@ -1975,9 +1641,9 @@ EXPLORER_JS = r"""
   };
 
   const renderContent = () => {
-    const node = nodeById.get(state.selectedId) || packNode;
+    const node = nodeById.get(state.selectedId);
     const content = contentForPath(node.path);
-    const relatedWithContent = relatedFor(node.id).map((item) => item.node).find((item) => contentForPath(item.path));
+    const relatedWithContent = readableMirror(node);
     let body = "";
     if (content) {
       const markdownLines = stripFrontmatter(content.text).split("\n");
@@ -1998,8 +1664,8 @@ EXPLORER_JS = r"""
     documentView.innerHTML = `<article class="document-sheet">
       <p class="doc-eyebrow">Document view · ${escapeHtml(node.path || kindLabel[node.kind] || "Evidence")}</p>
       <h1>${escapeHtml(node.title)}</h1>
-      <div class="doc-meta"><span class="status-pill">${escapeHtml(node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "markdown")}</span></div>
-      <div class="doc-actions"><button type="button" class="primary-button teal" data-open-view="map">${icon("graph", "small")}Explore relationships</button><button type="button" class="secondary-button" data-open-view="metadata">Document metadata</button>${node.path ? `<a class="secondary-button" href="${escapeHtml(hrefForPath(node.path))}">Open file ${icon("fit", "small")}</a>` : ""}</div>
+      <div class="doc-meta"><span class="status-pill${node.attention ? " attention" : ""}">${escapeHtml(statusLabel(node))}</span><span class="status-pill">${escapeHtml(node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "markdown")}</span></div>
+      <div class="doc-actions"><button type="button" class="primary-button teal" data-open-view="map">${icon("graph", "small")}Explore relationships</button><button type="button" class="secondary-button" data-open-view="metadata">Check provenance</button>${hrefForPath(node.path) ? `<a class="secondary-button" href="${escapeHtml(hrefForPath(node.path))}">Open file ${icon("fit", "small")}</a>` : ""}</div>
       ${body}
     </article>`;
     documentView.querySelectorAll("[data-open-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.openView)));
@@ -2043,7 +1709,7 @@ EXPLORER_JS = r"""
   };
 
   const renderCode = () => {
-    const node = nodeById.get(state.selectedId) || packNode;
+    const node = nodeById.get(state.selectedId);
     const record = codeRecordForNode(node);
     if (!record) {
       codeView.innerHTML = `<article class="document-sheet"><div class="content-unavailable">${icon("graph", "large")}<h2>Code evidence is available for repositories</h2><p>Select a governed repository or repository mirror to inspect revision-bound analysis.</p></div></article>`;
@@ -2101,66 +1767,10 @@ EXPLORER_JS = r"""
     const selected = nodeById.get(state.selectedId);
     $("#scope-label").textContent = `${state.hops} hop${state.hops === 1 ? "" : "s"} from ${selected ? selected.title : "selection"}`;
     $("#pack-count").textContent = String(state.context.size);
-    $("#saved-count").textContent = state.context.size ? `Saved ${state.context.size}` : "Saved";
     $("#graph-node-total").textContent = String(graph.nodes.length);
   };
 
-  const render = () => {
-    const selected = nodeById.get(state.selectedId) || packNode;
-    const canShowCode = codeEligible(selected);
-    $("#code-view-tab").hidden = !canShowCode;
-    if (!canShowCode && state.view === "code") state.view = "content";
-    renderSidebar();
-    renderInspector();
-    if (state.view === "map") renderGraph();
-    if (state.view === "metadata") renderMetadata();
-    if (state.view === "content") renderContent();
-    if (state.view === "code") renderCode();
-    $$('[data-view]').forEach((button) => button.setAttribute("aria-selected", String(button.dataset.view === state.view)));
-    mapView.hidden = state.view !== "map";
-    metadataView.hidden = state.view !== "metadata";
-    documentView.hidden = state.view !== "content";
-    codeView.hidden = state.view !== "code";
-    renderStatus();
-  };
-
-  const selectNode = (id) => {
-    if (!nodeById.has(id)) return;
-    state.selectedId = id;
-    render();
-    closeMobilePanels();
-  };
-
-  const toggleContext = (id) => {
-    if (!nodeById.has(id) || id === "pack:review") return;
-    if (state.context.has(id)) {
-      state.context.delete(id);
-      showToast("Removed from the local context pack.");
-    } else {
-      state.context.add(id);
-      showToast("Added to the local context pack.");
-    }
-    render();
-  };
-
-  const setView = (view) => {
-    const selected = nodeById.get(state.selectedId) || packNode;
-    if (view === "code" && !codeEligible(selected)) return;
-    state.view = view;
-    $$("[data-view]").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.view === view)));
-    mapView.hidden = view !== "map";
-    metadataView.hidden = view !== "metadata";
-    documentView.hidden = view !== "content";
-    codeView.hidden = view !== "code";
-    $("#fit-button").hidden = view !== "map";
-    if (view === "map") {
-      renderGraph();
-      requestAnimationFrame(fitGraph);
-    } else if (view === "metadata") renderMetadata();
-    else if (view === "code") renderCode();
-    else renderContent();
-  };
-
+""" + (_ASSETS / "navigation.js").read_text(encoding="utf-8") + r"""
   const applyScale = () => {
     graphStage.style.transform = `scale(${state.scale})`;
     graphStageSpace.style.width = `${state.graphWidth * state.scale}px`;
@@ -2168,13 +1778,13 @@ EXPLORER_JS = r"""
   };
   const fitGraph = () => {
     if (!graphViewport || graphViewport.clientWidth === 0) return;
-    state.scale = Math.max(0.52, Math.min(1, (graphViewport.clientWidth - 24) / state.graphWidth, (graphViewport.clientHeight - 20) / state.graphHeight));
+    state.scale = Math.max(0.04, Math.min(1, (graphViewport.clientWidth - 24) / state.graphWidth, (graphViewport.clientHeight - 20) / state.graphHeight));
     state.manualScale = false;
     applyScale();
-    graphViewport.scrollTo({left: 0, top: 0, behavior: "smooth"});
+    graphViewport.scrollTo(0, 0);
   };
   const zoom = (delta) => {
-    state.scale = Math.max(0.45, Math.min(1.35, state.scale + delta));
+    state.scale = Math.max(0.04, Math.min(1.5, state.scale + delta));
     state.manualScale = true;
     applyScale();
   };
@@ -2183,7 +1793,7 @@ EXPLORER_JS = r"""
   const setCatalogWidth = (value, {persist = true} = {}) => {
     if (window.innerWidth <= 820) return;
     const limits = catalogWidthLimits();
-    state.catalogWidth = Math.round(Math.max(limits.min, Math.min(limits.max, Number(value) || 280)));
+    state.catalogWidth = Math.round(Math.max(limits.min, Math.min(limits.max, Number(value) || 252)));
     document.documentElement.style.setProperty("--catalog-width", `${state.catalogWidth}px`);
     if (leftResizer) {
       leftResizer.setAttribute("aria-valuemin", String(limits.min));
@@ -2244,15 +1854,25 @@ EXPLORER_JS = r"""
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
   };
 
+  const closeMobilePanels = () => {
+    const opener = leftPanel.classList.contains("open") ? $("#open-left") : rightPanel.classList.contains("open") ? $("#open-right") : null;
+    for (const panel of [leftPanel, rightPanel]) {
+      panel.classList.remove("open");
+      panel.inert = false;
+    }
+    $(".app-header").inert = $(".center-panel").inert = leftResizer.inert = false;
+    mobileBackdrop.classList.remove("open");
+    if (opener) opener.focus();
+  };
   const openMobilePanel = (which) => {
     closeMobilePanels();
-    (which === "left" ? leftPanel : rightPanel).classList.add("open");
+    const left = which === "left";
+    const panel = left ? leftPanel : rightPanel;
+    (left ? rightPanel : leftPanel).inert = true;
+    $(".app-header").inert = $(".center-panel").inert = leftResizer.inert = true;
+    panel.classList.add("open");
     mobileBackdrop.classList.add("open");
-  };
-  const closeMobilePanels = () => {
-    leftPanel.classList.remove("open");
-    rightPanel.classList.remove("open");
-    mobileBackdrop.classList.remove("open");
+    (left ? $("#close-left") : $("#inspector-close")).focus();
   };
 
   const contextPayload = () => Array.from(state.context).map((id) => nodeById.get(id)).filter(Boolean).map((node) => ({
@@ -2270,7 +1890,8 @@ EXPLORER_JS = r"""
     errors: node.errors || 0,
     relationships: relatedFor(node.id).map(({edge, node: other}) => ({
       relation: edge.relation,
-      state: edge.relationshipState || "accepted",
+      direction: edge.source === node.id ? "outgoing" : "incoming",
+      state: edge.relationshipId ? edge.relationshipState : "catalog link",
       target: other.path || other.title,
       evidence_anchors: (edge.evidence || []).map((anchor) => ({selector_type: anchor.selector_type, selector_value: anchor.selector_value, source_hash: anchor.source_hash}))
     }))
@@ -2278,7 +1899,7 @@ EXPLORER_JS = r"""
   const contextMarkdown = () => {
     const items = contextPayload();
     return [
-      "# MirrorArc Context Pack",
+      "# MirrorArc Selection Manifest",
       "",
       "> Metadata-only export from CATALOG.html. Source and mirror bodies are excluded.",
       "",
@@ -2292,7 +1913,7 @@ EXPLORER_JS = r"""
         `- Lifecycle: ${item.lifecycle_state || "unknown"}`,
         `- Layer / authority: ${item.layer || "unlayered"} / ${item.authority || "not recorded"}`,
         `- Warnings / errors: ${item.warnings} / ${item.errors}`,
-        ...(item.relationships.length ? ["- Relationships:", ...item.relationships.map((rel) => `  - ${rel.relation}: ${rel.target}`)] : []),
+        ...(item.relationships.length ? ["- Relationships:", ...item.relationships.map((rel) => `  - ${rel.relation} (${rel.direction}): ${rel.target}`)] : []),
         ""
       ])
     ].join("\n");
@@ -2311,7 +1932,9 @@ EXPLORER_JS = r"""
   const renderPackModal = () => {
     const items = contextPayload();
     const list = $("#pack-list");
-    list.innerHTML = items.length ? items.map((item) => `<div class="pack-item">${icon("fileMd", "small")}<strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.kind)}</span></div>`).join("") : `<div class="sidebar-empty">Select evidence, then add it to the context pack.</div>`;
+    const ids = Array.from(state.context);
+    list.innerHTML = items.length ? items.map((item, index) => `<div class="pack-item">${icon("fileMd", "small")}<strong>${escapeHtml(item.title)}</strong><button type="button" class="plain-icon-button" data-remove="${index}" aria-label="Remove ${escapeHtml(item.title)}">${icon("close")}</button></div>`).join("") : "<p>Use the plus beside a record to add it here.</p>";
+    list.querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => toggleContext(ids[Number(button.dataset.remove)])));
     const governed = (projectionData.context_definitions || []).map((definition) => `<div class="safety-note"><strong>${escapeHtml(definition.name)}</strong><p>Task: ${escapeHtml(definition.selection?.query || definition.purpose)} · Dynamic definition; resolve to inspect current selection, ranking, spans and exclusions.</p><pre class="code-command">${escapeHtml(definition.resolve_command || "")}</pre><p>Create an allowed frozen export after inspecting the evidence:</p><pre class="code-command">${escapeHtml(definition.freeze_command || "")}</pre></div>`).join("");
     const packs = (projectionData.context_packs || []).map((pack) => `<div class="safety-note"><strong>Frozen evidence · ${escapeHtml(pack.freshness_state)}</strong><p>${escapeHtml(String(pack.included_count))} included / ${escapeHtml(String(pack.selection_count))} selected · ${escapeHtml(pack.sensitivity)} · ${escapeHtml(String((pack.omissions || []).length))} omissions</p><span class="doc-path">${escapeHtml(pack.output_path)}</span></div>`).join("");
     $("#governed-contexts").innerHTML = `<h3>Governed task context</h3>${governed || "<p>No saved task yet. Choose a query in the CLI, inspect its evidence, then export an allowed frozen pack.</p>"}${packs}`;
@@ -2321,13 +1944,14 @@ EXPLORER_JS = r"""
   };
   const openPackModal = () => {
     renderPackModal();
+    shell.inert = true;
     $("#pack-modal-backdrop").classList.add("open");
     $("#pack-modal-close").focus();
   };
   const closePackModal = () => {
     const wasOpen = $("#pack-modal-backdrop").classList.contains("open");
     $("#pack-modal-backdrop").classList.remove("open");
-    if (wasOpen) $("#build-context").focus();
+    if (wasOpen) { shell.inert = false; $("#build-context").focus(); }
   };
 
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
@@ -2337,54 +1961,28 @@ EXPLORER_JS = r"""
     renderGraph();
     renderStatus();
   }));
-  $$("[data-sidebar-tab]").forEach((button) => button.addEventListener("click", () => {
-    state.sidebarTab = button.dataset.sidebarTab;
-    $$("[data-sidebar-tab]").forEach((item) => item.setAttribute("aria-selected", String(item.dataset.sidebarTab === state.sidebarTab)));
-    renderSidebar();
-  }));
-  $("#filter-button").addEventListener("click", () => {
-    $("#filter-popover").classList.toggle("open");
-    $("#filter-button").classList.toggle("active", $("#filter-popover").classList.contains("open"));
-  });
-  $$("[data-filter]").forEach((input) => input.addEventListener("change", () => {
-    input.checked ? state.filters.add(input.dataset.filter) : state.filters.delete(input.dataset.filter);
-    renderSidebar();
-  }));
-  const relationshipFilter = $("#relationship-filter");
-  if (relationshipFilter) {
-    Array.from(new Set(baseEdges.map((edge) => edge.relation))).sort().forEach((relation) => {
-      const option = document.createElement("option");
-      option.value = relation;
-      option.textContent = relation;
-      relationshipFilter.appendChild(option);
-    });
-    relationshipFilter.addEventListener("change", () => {
-      state.relationshipFilter = relationshipFilter.value;
-      renderSidebar();
-    });
-  }
-  const syncSearch = (value) => {
-    state.search = value;
-    $("#global-search-input").value = value;
-    $("#sidebar-search-input").value = value;
-    renderSidebar();
-  };
-  $("#global-search-input").addEventListener("input", (event) => syncSearch(event.target.value));
-  $("#sidebar-search-input").addEventListener("input", (event) => syncSearch(event.target.value));
+  $("#help-button").addEventListener("click", () => $("#help-dialog").showModal());
   document.addEventListener("keydown", (event) => {
+    if ($("#help-dialog").open) return;
     if (event.key === "Tab" && $("#pack-modal-backdrop").classList.contains("open")) {
       const controls = Array.from($("#pack-modal-backdrop").querySelectorAll("button:not(:disabled), a[href], input, [tabindex='0']"));
       const first = controls[0], last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
+    if ($("#pack-modal-backdrop").classList.contains("open")) {
+      if (event.key === "Escape") closePackModal();
+      return;
+    }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
+      closeMobilePanels();
       $("#global-search-input").focus();
     }
     if (event.key === "Escape") {
-      closeMobilePanels();
-      closePackModal();
+      if (mobileBackdrop.classList.contains("open")) closeMobilePanels();
+      else if (state.screen === "reader") showLibrary(true);
+      else if (!$("#filter-popover").hidden) { setFiltersOpen(false); $("#filter-button").focus(); }
     }
   });
   $("#fit-button").addEventListener("click", fitGraph);
@@ -2392,8 +1990,20 @@ EXPLORER_JS = r"""
   $("#zoom-out").addEventListener("click", () => zoom(-0.1));
   $("#zoom-fit").addEventListener("click", fitGraph);
   $("#open-left").addEventListener("click", () => openMobilePanel("left"));
-  $("#open-right").addEventListener("click", () => openMobilePanel("right"));
-  $("#inspector-close").addEventListener("click", closeMobilePanels);
+  $("#close-left").addEventListener("click", closeMobilePanels);
+  const toggleInspector = () => {
+    if (window.innerWidth <= 1120) {
+      if (rightPanel.classList.contains("open")) closeMobilePanels();
+      else openMobilePanel("right");
+    } else {
+      const hidden = shell.classList.toggle("inspector-hidden");
+      $("#open-right").focus();
+      if (!hidden) $("#inspector-close").focus();
+      if (!mapView.hidden) requestAnimationFrame(fitGraph);
+    }
+  };
+  $("#open-right").addEventListener("click", toggleInspector);
+  $("#inspector-close").addEventListener("click", toggleInspector);
   mobileBackdrop.addEventListener("click", closeMobilePanels);
   $("#build-context").addEventListener("click", openPackModal);
   $("#pack-modal-close").addEventListener("click", closePackModal);
@@ -2401,17 +2011,21 @@ EXPLORER_JS = r"""
   $("#pack-modal-backdrop").addEventListener("click", (event) => {
     if (event.target.id === "pack-modal-backdrop") closePackModal();
   });
-  $("#download-md").addEventListener("click", () => download("mirrorarc-context-pack.md", contextMarkdown(), "text/markdown;charset=utf-8"));
-  $("#download-json").addEventListener("click", () => download("mirrorarc-context-pack.json", JSON.stringify({generated_by: "MirrorArc CATALOG.html", metadata_only: true, items: contextPayload()}, null, 2), "application/json;charset=utf-8"));
-  $("#add-collection").addEventListener("click", () => showToast("Collections come from the active MirrorArc profile contract."));
-  $("#help-button").addEventListener("click", () => showToast("Select an item to trace provenance, inspect lifecycle metadata, or add it to a local context pack."));
+  $("#download-md").addEventListener("click", () => download("mirrorarc-selection.md", contextMarkdown(), "text/markdown;charset=utf-8"));
+  $("#download-json").addEventListener("click", () => download("mirrorarc-selection.json", JSON.stringify({generated_by: "MirrorArc CATALOG.html", metadata_only: true, items: contextPayload()}, null, 2), "application/json;charset=utf-8"));
   window.addEventListener("resize", () => {
+    if ((window.innerWidth > 820 && leftPanel.classList.contains("open")) || (window.innerWidth > 1120 && rightPanel.classList.contains("open"))) closeMobilePanels();
     setCatalogWidth(state.catalogWidth, {persist: false});
     if (!state.manualScale && state.view === "map") fitGraph();
   });
 
-  render();
-  setView("content");
+  // A public document can open its own graph. Local catalogs ignore URL fragments.
+  const mapPath = published && new URLSearchParams(location.hash.slice(1)).get("map");
+  if (mapPath && published.has(mapPath) && pathToNode.has(mapPath)) {
+    selectNode(pathToNode.get(mapPath), "map");
+  } else {
+    render();
+  }
 })();
 """
 
@@ -2478,44 +2092,16 @@ def render_catalog_explorer(
             "<title>MirrorArc Catalog Explorer</title>\n",
             "<style>",
             EXPLORER_CSS,
-            "</style>\n</head>\n<body>\n",
-            '<div class="app-shell">\n',
-            '<header class="app-header">',
-            '<div class="brand-cluster"><span class="brand">MirrorArc</span>',
-            '<div class="profile-chip" title="Active profile"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"></path></svg><span>',
-            profile_name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"),
-            '</span></div></div>',
-            '<label class="global-search"><span class="sr-only">Search catalog</span><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg><input id="global-search-input" type="search" placeholder="Search documents, notes, relationships…" autocomplete="off"><span class="keycap">⌘K</span></label>',
-            '<div class="header-actions"><div class="sync-state" title="Content-inclusive catalogs are for local review and may contain sensitive workspace content."><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"></path></svg><span>',
-            content_mode_label,
-            '</span></div>',
-            '<button type="button" class="icon-button help-button" id="help-button" aria-label="Explorer help">?</button>',
-            '<button type="button" class="primary-button" id="build-context"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"></path></svg>Build context pack</button></div>',
-            "</header>\n",
-            '<main class="workspace">',
-            '<aside class="left-panel" id="left-panel" aria-label="Catalog browse panel">',
-            '<div class="panel-tabs" role="tablist" aria-label="Catalog navigation"><button type="button" class="tab-button" data-sidebar-tab="browse" aria-selected="true">Browse</button><button type="button" class="tab-button" data-sidebar-tab="saved" aria-selected="false"><span id="saved-count">Saved</span></button><button type="button" class="filter-button" id="filter-button"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M200,136a8,8,0,0,1-8,8H64a8,8,0,0,1,0-16H192A8,8,0,0,1,200,136Zm32-56H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16Zm-80,96H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Z"></path></svg>Filters</button></div>',
-            '<label class="sidebar-search"><span class="sr-only">Filter this vault</span><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg><input id="sidebar-search-input" type="search" placeholder="Filter this vault" autocomplete="off"></label>',
-            '<div class="filter-popover" id="filter-popover"><label class="filter-choice"><input type="checkbox" data-filter="healthy">Current</label><label class="filter-choice"><input type="checkbox" data-filter="attention">Attention</label><label class="filter-choice"><input type="checkbox" data-filter="sources">Sources</label><label class="filter-choice"><input type="checkbox" data-filter="notes">Notes/views</label><label class="filter-choice"><input type="checkbox" data-filter="l0">L0 sources</label><label class="filter-choice"><input type="checkbox" data-filter="l1">L1 projections</label><label class="filter-choice"><input type="checkbox" data-filter="l2">L2 views</label><label class="filter-choice"><input type="checkbox" data-filter="stale">Stale</label><label class="filter-choice"><input type="checkbox" data-filter="reviewed">Reviewed</label><label class="filter-choice relationship-filter-label">Relationship<select id="relationship-filter"><option value="">Any type</option></select></label></div>',
-            '<div class="pinned-index" id="pinned-index" aria-label="Start here"></div>',
-            '<div class="collection-scroll" id="collection-scroll"></div>',
-            '<button type="button" class="add-collection" id="add-collection"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>Add collection</button>',
-            "</aside>",
-            '<div class="panel-resizer" id="left-resizer" role="separator" aria-label="Resize catalog panel" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="480" aria-valuenow="280" tabindex="0" title="Drag or use arrow keys to resize the catalog"></div>',
-            '<section class="center-panel" aria-label="Catalog workspace">',
-            '<div class="center-toolbar"><button type="button" class="mobile-panel-button" id="open-left">Browse</button><div class="segmented" role="tablist" aria-label="Center view"><button type="button" data-view="map" aria-label="Relationship map" aria-selected="false"><span class="tab-label-long">Relationship map</span><span class="tab-label-short">Map</span></button><button type="button" data-view="metadata" aria-label="Document metadata" aria-selected="false"><span class="tab-label-long">Document metadata</span><span class="tab-label-short">Metadata</span></button><button type="button" data-view="content" aria-label="Document view" aria-selected="true"><span class="tab-label-long">Document view</span><span class="tab-label-short">Document</span></button><button type="button" data-view="code" id="code-view-tab" aria-label="Code evidence" aria-selected="false" hidden>Code</button></div><span class="toolbar-spacer"></span><button type="button" class="fit-button" id="fit-button" hidden><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"></path></svg><span>Fit to view</span></button><button type="button" class="mobile-panel-button" id="open-right">Inspect</button></div>',
-            '<div class="map-view" id="map-view" hidden><div class="map-controls"><strong>Focus</strong><div class="hop-control" aria-label="Relationship depth"><button type="button" data-hop="1" aria-pressed="false">1 hop</button><button type="button" data-hop="2" aria-pressed="true">2 hops</button><button type="button" data-hop="3" aria-pressed="false">3 hops</button></div><span class="map-hint">Select any entity to inspect its evidence</span></div><div class="graph-viewport" id="graph-viewport"><div class="graph-stage-space" id="graph-stage-space"><div class="graph-stage" id="graph-stage"></div></div><div class="zoom-controls" aria-label="Map zoom"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-fit" aria-label="Fit graph"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"></path></svg></button></div></div><div class="legend"><span class="legend-item source"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M52,144H36a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8H52a36,36,0,0,0,0-72Zm0,56H44V160h8a20,20,0,0,1,0,40Z"></path></svg>Original source</span><span class="legend-item mirror"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v72a8,8,0,0,0,16,0V40h88V88a8,8,0,0,0,8,8h48V224a8,8,0,0,0,16,0V88A8,8,0,0,0,213.66,82.34Z"></path></svg>L1 projection</span><span class="legend-item"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v72a8,8,0,0,0,16,0V40h88V88a8,8,0,0,0,8,8h48V224a8,8,0,0,0,16,0V88A8,8,0,0,0,213.66,82.34Z"></path></svg>Governed record / L2 view</span><span class="legend-item review"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224Z"></path></svg>Lifecycle review</span><span class="legend-item pack"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172Z"></path></svg>Context pack</span></div></div>',
-            '<div class="document-view" id="metadata-view" hidden></div>',
-            '<div class="document-view" id="document-view"></div>',
-            '<div class="document-view" id="code-view" hidden></div>',
-            "</section>",
-            '<aside class="right-panel" id="right-panel" aria-label="Evidence inspector"><div class="inspector-header"><h2>Evidence Inspector</h2><span class="spacer"></span><button type="button" class="plain-icon-button" aria-label="Pin inspector"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224Z"></path></svg></button><button type="button" class="plain-icon-button" id="inspector-close" aria-label="Close inspector"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button></div><div class="inspector-scroll" id="inspector-scroll"></div></aside>',
-            "</main>",
-            '<footer class="status-bar"><span>Graph scope: <strong id="scope-label">2 hops</strong></span><span class="separator">|</span><span class="hidden-count">Hidden nodes: <strong id="hidden-node-count">0</strong></span><span class="separator">|</span><span>Visible: <strong id="graph-node-total">0</strong></span><span class="separator">|</span><span>Context pack: <strong id="pack-count">0</strong></span><span class="authority">Derived, rebuildable view · original records remain authoritative</span></footer>',
-            "</div>",
-            '<div class="mobile-backdrop" id="mobile-backdrop"></div>',
-            '<div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"></path></svg><span id="toast-message"></span></div>',
-            '<div class="modal-backdrop" id="pack-modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title"><div class="modal-header"><svg class="icon large" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172Z"></path></svg><h2 id="pack-modal-title">Export selection manifest</h2><span class="spacer"></span><button type="button" class="plain-icon-button" id="pack-modal-close" aria-label="Close context pack"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button></div><div class="modal-body"><p id="pack-summary"></p><div class="safety-note">This portable export contains catalog paths and metadata only. It never copies source text, mirror bodies, secrets, or review-note content.</div><div class="pack-list" id="pack-list"></div><section id="governed-contexts"></section></div><div class="modal-actions"><button type="button" class="secondary-button" id="pack-modal-cancel">Cancel</button><button type="button" class="secondary-button" id="download-json"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Z"></path></svg>JSON</button><button type="button" class="primary-button teal" id="download-md"><svg class="icon small" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Z"></path></svg>Markdown</button></div></section></div>',
+            "</style>\n",
+            "<noscript><style>.left-panel,.right-panel,.app-header,.panel-resizer{display:none}"
+            ".app-shell,.workspace,.center-panel{display:block;height:100%}"
+            ".document-view{height:100%}</style></noscript></head>\n<body>\n",
+            '<noscript>Interactive controls require JavaScript. See INDEX.md for the workspace guide.</noscript>',
+            _WORKSPACE.substitute(
+                mark=_MARK, profile=escape(profile_name), mode=content_mode_label,
+                mode_short="Includes document text" if payload["document_content_included"] else "Metadata only",
+            ),
+            _HELP,
             '<script type="application/json" id="mirrorarc-catalog-data">',
             data_json,
             "</script>\n<script>",

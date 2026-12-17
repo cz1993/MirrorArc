@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 
 import yaml
 
@@ -23,14 +23,15 @@ CATALOG_DATA_RE = re.compile(
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 WIKI_LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-SITE_TITLE = "MirrorArc Ontario Electricity Evidence Workspace"
+SITE_TITLE = "MirrorArc | U.S. Web Design System demo"
+CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 PROJECT_DESCRIPTION = (
     "MirrorArc is an open-source, local-first Python toolkit for governed AI documentation, "
     "source-preserving Markdown mirrors, knowledge graphs, provenance, and durable agent context."
 )
 SITE_DESCRIPTION = (
-    "Explore MirrorArc, an open-source AI documentation and knowledge graph toolkit, through a "
-    "public Ontario electricity workspace connecting sources, Markdown mirrors, and agent context."
+    "Explore 144 linked U.S. Web Design System pages in MirrorArc. Follow a design decision "
+    "from a form pattern to a component, its accessibility tests and the original guidance."
 )
 REPOSITORY_URL = "https://github.com/cz1993/MirrorArc"
 
@@ -85,6 +86,9 @@ def _slugify(value: str) -> str:
 
 def _plain_text(markdown: str) -> str:
     _, body = _frontmatter(markdown)
+    # Start summaries with the actual guidance, omitting the repeated attribution line.
+    body = re.sub(r"^> \[USWDS original\].*$", "", body, flags=re.MULTILINE)
+    body = re.sub(r"^\s*# [^\n]+", "", body, count=1)
     text = re.sub(r"```.*?```", " ", body, flags=re.DOTALL)
     text = WIKI_LINK_RE.sub(lambda match: match.group(2) or match.group(1), text)
     text = MARKDOWN_LINK_RE.sub(lambda match: match.group(1), text)
@@ -366,9 +370,53 @@ def _without_leading_title(markdown: str, title: str) -> str:
     return "\n".join(lines)
 
 
+MARK = (Path(__file__).resolve().parents[1] / "src/mirrorarc/catalog_assets/mark.svg").read_text(encoding="utf-8")
 STATIC_CSS = """
-:root{color-scheme:light;--canvas:#fbfcfa;--panel:#fff;--ink:#213248;--muted:#6d7b8c;--line:#dce2e7;--navy:#0f3048;--teal:#007f75;--soft:#e4f5f1;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-size:16px;line-height:1.65}a{color:var(--teal)}header{border-bottom:1px solid var(--line);background:var(--panel)}.topbar{width:min(1120px,calc(100% - 32px));margin:auto;min-height:64px;display:flex;align-items:center;gap:20px}.brand{font-size:22px;font-weight:750;color:var(--navy);text-decoration:none}.spacer{flex:1}.topbar nav{display:flex;gap:16px}.topbar nav a{text-decoration:none;font-weight:650}.page{width:min(900px,calc(100% - 32px));margin:42px auto 72px}.eyebrow{color:var(--teal);font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}.lede{font-size:19px;color:var(--muted)}h1,h2,h3,h4{color:var(--navy);line-height:1.2}h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.035em}h2{margin-top:2em;font-size:28px}h3{margin-top:1.65em}code,pre{font-family:"SFMono-Regular",Consolas,monospace}code{background:#eef2f4;padding:.1em .35em;border-radius:4px}pre{overflow:auto;padding:18px;border:1px solid var(--line);border-radius:8px;background:#f3f6f7}blockquote{margin:24px 0;padding:14px 18px;border-left:4px solid var(--teal);background:var(--soft)}table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}th,td{padding:9px 12px;border:1px solid var(--line);text-align:left}.meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 28px}.chip{padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 36px}.button{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--navy);border-radius:6px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700}.button.secondary{background:#fff;color:var(--navy);border-color:var(--line)}.notice{margin:28px 0;padding:16px 18px;border:1px solid #b9e2d8;border-radius:8px;background:var(--soft)}.document-list{list-style:none;padding:0}.document-list li{margin:0;padding:18px 0;border-bottom:1px solid var(--line)}.document-list a{font-size:18px;font-weight:720;text-decoration:none}.document-list p{margin:5px 0;color:var(--muted)}footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}@media(max-width:620px){.topbar{align-items:flex-start;flex-wrap:wrap;padding:14px 0}.topbar nav{width:100%}.page{margin-top:28px}h1{font-size:36px}}
+:root{color-scheme:light;--canvas:#faf9f6;--panel:#fff;--ink:#20253f;--muted:#60657a;--line:#dce2e7;--navy:#1c2240;--teal:#36447a;--soft:#edf0fa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-size:16px;line-height:1.65}
+a{color:var(--teal)}
+header{background:var(--navy)}
+.topbar{width:min(1120px,calc(100% - 32px));margin:auto;min-height:64px;display:flex;align-items:center;gap:20px}
+.brand-mark{width:36px;height:36px;color:#ff744a}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-.7px;font-weight:680;color:white;text-decoration:none}
+.spacer{flex:1}
+.topbar nav{display:flex;gap:8px 20px;flex-wrap:wrap}
+.topbar nav a{color:white;font-size:14px;text-decoration:none;font-weight:550;padding:8px 0}
+.topbar a:hover,.document-list a:hover{text-decoration:underline;text-underline-offset:4px}
+.page{width:min(900px,calc(100% - 32px));margin:42px auto 72px}
+.eyebrow{color:var(--teal);font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
+.lede{font-size:19px;color:var(--muted)}
+h1,h2,h3,h4{color:var(--navy);line-height:1.2}
+h1{font:500 clamp(34px,6vw,58px)/1.1 Georgia,serif;letter-spacing:-.043em;overflow-wrap:anywhere}
+.page{overflow-wrap:anywhere}
+.eyebrow{color:#a6391c}
+a:focus-visible{outline:3px solid #e46239;outline-offset:4px}
+h2{margin-top:2em;font-size:28px}
+h3{margin-top:1.65em}
+code,pre{font-family:"SFMono-Regular",Consolas,monospace}
+code{background:#eef2f4;padding:.1em .35em;border-radius:4px}
+pre{overflow:auto;padding:18px;border:1px solid var(--line);border-radius:8px;background:#f3f6f7}
+blockquote{margin:24px 0;padding:14px 18px;border-left:4px solid var(--teal);background:var(--soft)}
+table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+th,td{padding:9px 12px;border:1px solid var(--line);text-align:left}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 28px}
+.chip{padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 36px}
+.button{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--navy);border-radius:6px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700}
+.button.secondary{background:#fff;color:var(--navy);border-color:var(--line)}
+.notice{margin:28px 0;padding:16px 18px;border:1px solid #d4d9e8;border-radius:8px;background:var(--soft)}
+.document-list{list-style:none;padding:0}
+.document-list li{margin:0;padding:18px 0;border-bottom:1px solid var(--line)}
+.document-list a{font-size:18px;font-weight:720;text-decoration:none}
+.document-list p{margin:5px 0;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:620px){.topbar{align-items:flex-start;flex-wrap:wrap;padding:14px 0}
+.topbar nav{width:100%}
+.page{margin-top:28px}
+h1{font-size:36px}
+}
 """
 
 
@@ -384,7 +432,7 @@ def _meta_tags(*, title: str, description: str, canonical: str, page_type: str) 
             f'<meta name="description" content="{escape(values["description"], quote=True)}">\n',
             '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">\n',
             f'<link rel="canonical" href="{escape(values["canonical"], quote=True)}">\n',
-            '<meta name="theme-color" content="#0f3048">\n',
+            '<meta name="theme-color" content="#1c2240">\n',
             f'<meta property="og:type" content="{escape(values["type"], quote=True)}">\n',
             f'<meta property="og:site_name" content="MirrorArc">\n',
             f'<meta property="og:title" content="{escape(values["title"], quote=True)}">\n',
@@ -415,6 +463,9 @@ def _static_document_page(
         "author": {"@type": "Organization", "name": str(metadata.get("owner") or "MirrorArc Example")},
         "license": f"{REPOSITORY_URL}/blob/main/LICENSE",
     }
+    if metadata.get("license") == "CC0-1.0":
+        structured["license"] = CC0_URL
+        structured["isBasedOn"] = metadata["source_url"]
     updated = _date_text(metadata.get("updated"))
     created = _date_text(metadata.get("created"))
     if updated:
@@ -444,7 +495,7 @@ def _static_document_page(
             f"<title>{escape(title)}</title>\n",
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
-            '<header><div class="topbar"><a class="brand" href="../../">MirrorArc</a><span class="spacer"></span><nav>',
+            '<header><div class="topbar"><a class="brand" href="../../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
             '<a href="../../project/">Project</a><a href="../">Documentation</a><a href="../../">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
             '<main class="page"><p class="eyebrow">Public evidence document</p>',
@@ -452,13 +503,13 @@ def _static_document_page(
             '<div class="meta">',
             "".join(f'<span class="chip">{escape(chip)}</span>' for chip in chips),
             f'<span class="chip">{escape(document.path)}</span></div>',
-            '<div class="actions"><a class="button" href="../../">Explore relationships</a>',
+            f'<div class="actions"><a class="button" href="../../#map={quote(document.path)}">Explore relationships</a>',
             f'<a class="button secondary" href="{escape(_raw_document_url(base_url, document), quote=True)}">Read Markdown</a></div>',
             '<article class="markdown-body">',
             body,
             truncation,
             "</article>",
-            '<footer>Public MirrorArc demonstration corpus. Original records remain authoritative; generated mirrors are derived and rebuildable.</footer>',
+            f'<footer>Independent MirrorArc demo. USWDS text extracts are provided under <a href="{CC0_URL}">CC0</a>. The guide is by MirrorArc. No government endorsement is implied.</footer>',
             "</main>\n</body>\n</html>\n",
         ]
     )
@@ -467,8 +518,8 @@ def _static_document_page(
 def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> str:
     canonical = urljoin(base_url, "documents/")
     description = (
-        "Browse the crawlable documentation index for the MirrorArc Ontario electricity evidence "
-        "workspace, including sources, contracts, analysis, governance, and runbooks."
+        "Browse U.S. Web Design System components, accessibility tests, patterns, design tokens, "
+        "utilities and guidance. Open a document to read it, check its source or explore related records."
     )
     items = "".join(
         f'<li><a href="{escape(_document_url(base_url, document), quote=True)}">{escape(document.title)}</a>'
@@ -478,7 +529,7 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> 
     structured = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        "name": "MirrorArc public documentation index",
+        "name": "MirrorArc | USWDS documentation index",
         "description": description,
         "url": canonical,
         "hasPart": [
@@ -492,18 +543,18 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> 
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
             _meta_tags(
-                title="MirrorArc public documentation index",
+                title="MirrorArc | USWDS documentation index",
                 description=description,
                 canonical=canonical,
                 page_type="website",
             ),
-            "<title>MirrorArc public documentation index</title>\n",
+            "<title>MirrorArc | USWDS documentation index</title>\n",
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
-            '<header><div class="topbar"><a class="brand" href="../">MirrorArc</a><span class="spacer"></span><nav>',
+            '<header><div class="topbar"><a class="brand" href="../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
             '<a href="../project/">Project</a><a href="../">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
-            '<main class="page"><p class="eyebrow">Crawlable public corpus</p>',
+            '<main class="page"><p class="eyebrow">U.S. Web Design System</p>',
             '<h1>Documentation index</h1>',
             f'<p class="lede">{escape(description)}</p>',
             f'<p>{len(documents)} public Markdown records are available as semantic HTML and raw Markdown.</p>',
@@ -553,7 +604,7 @@ def _project_page(base_url: str) -> str:
             f"<title>{escape(title)}</title>\n",
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
-            '<header><div class="topbar"><a class="brand" href="../">MirrorArc</a><span class="spacer"></span><nav>',
+            '<header><div class="topbar"><a class="brand" href="../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
             '<a href="../documents/">Documentation</a><a href="../">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
             '<main class="page"><p class="eyebrow">Open-source project</p>',
@@ -564,6 +615,9 @@ def _project_page(base_url: str) -> str:
             '<a class="button secondary" href="../">Explore the live demo</a></div>',
             '<h2>What MirrorArc does</h2>',
             '<p>MirrorArc turns changing Office files, PDFs, GitHub repositories, datasets, and Markdown notes into a linked, source-backed knowledge workspace. Originals stay authoritative while deterministic Markdown mirrors remain refreshable and inspectable.</p>',
+            '<h2>Try the U.S. Web Design System demo</h2>',
+            '<p>Should a birthday field use a calendar? Start with the <a href="../documents/23-patterns-create-a-user-profile-date-of-birth/">date of birth pattern</a>. Follow its references to a component and its test checklist. Check the links awaiting review against the source text.</p>',
+            f'<p>This independent demo adapts public <a href="https://designsystem.digital.gov/">USWDS</a> text under <a href="{CC0_URL}">CC0</a>. See the <a href="{REPOSITORY_URL}/blob/main/examples/DATA_PROVENANCE.md">source register and reuse notes</a>.</p>',
             '<h2>Why it is different</h2>',
             '<ul><li><strong>Mirror layer:</strong> connects original records to generated Markdown without replacing the source.</li><li><strong>Governance:</strong> keeps provenance, licensing, retention, PII, and publication boundaries visible.</li><li><strong>Anti-proliferation:</strong> consolidates and updates documentation before creating more files.</li><li><strong>Agent-ready context:</strong> preserves durable, inspectable context without adding a vector database.</li></ul>',
             '<h2>Get started</h2>',
@@ -581,14 +635,14 @@ def _homepage(
     aliases: dict[str, DiscoveryDocument],
     base_url: str,
 ) -> str:
-    title = "MirrorArc: Open-Source AI Documentation | Ontario Grid Demo"
+    title = SITE_TITLE
     structured = {
         "@context": "https://schema.org",
         "@graph": [
             {
                 "@type": "WebSite",
                 "name": "MirrorArc",
-                "alternateName": "MirrorArc Ontario Electricity Evidence Workspace",
+                "alternateName": SITE_TITLE,
                 "url": base_url,
                 "description": SITE_DESCRIPTION,
                 "sameAs": REPOSITORY_URL,
@@ -633,7 +687,7 @@ def _homepage(
     prerendered = "".join(
         [
             '<div class="document-view" id="document-view" data-prerendered="INDEX.md">',
-            '<article class="document-sheet"><p class="doc-eyebrow">Public beginner tour · INDEX.md</p>',
+            '<article class="document-sheet"><p class="doc-eyebrow">U.S. Web Design System · Workspace guide</p>',
             f"<h1>{escape(index_document.title)}</h1>",
             '<div class="doc-meta"><span class="status-pill">public example</span><span class="status-pill">crawlable HTML</span></div>',
             '<div class="doc-actions">',
@@ -648,6 +702,8 @@ def _homepage(
     placeholder = '<div class="document-view" id="document-view"></div>'
     if placeholder not in html:
         raise ValueError("catalog HTML is missing the expected document-view placeholder")
+    routes = {doc.path: f"./documents/{doc.slug}/" for doc in aliases.values()}
+    prerendered += f'<script id="public-routes" type="application/json">{_json_for_script(routes)}</script>'
     return html.replace(placeholder, prerendered, 1)
 
 
@@ -712,6 +768,8 @@ def build_discovery_site(
                 "html_url": url,
                 "markdown_url": _raw_document_url(base_url, document),
                 "truncated": document.truncated,
+                "source_url": document.metadata.get("source_url", ""),
+                "license": document.metadata.get("license", "AGPL-3.0"),
             }
         )
 
@@ -734,7 +792,7 @@ def build_discovery_site(
     llms_lines = [
         "# MirrorArc\n\n",
         f"> {SITE_DESCRIPTION}\n\n",
-        "MirrorArc is a local-first, governed documentation layer for humans and AI agents. This hosted surface contains only the provenance-documented public Ontario electricity example.\n\n",
+        "This independent MirrorArc demo links U.S. Web Design System (USWDS) documentation and accessibility tests. The source extracts are CC0. Links marked proposed await review.\n\n",
         "## Start here\n\n",
         f"- [Interactive portal]({base_url}): relationship map, document view, metadata, and context packs\n",
         f"- [Project overview]({urljoin(base_url, 'project/')}): purpose, differentiators, installation, and source repository\n",
