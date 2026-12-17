@@ -31,6 +31,9 @@ def test_portable_catalog_has_single_search_and_offline_assets():
     html = render_catalog_explorer({}, [], [])
     controls = Controls()
     controls.feed(html)
+    assert "Copyright (c) 2020 Phosphor Icons" in html
+    assert "Permission is hereby granted, free of charge" in html
+    assert "CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." in html
     assert not controls.external_assets
     assert controls.search == ["global-search-input"]
     assert controls.ids["global-search-input"]["aria-keyshortcuts"] == "Control+K Meta+K"

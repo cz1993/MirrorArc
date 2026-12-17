@@ -47,6 +47,11 @@ def test_uswds_pages_site_preserves_sources_and_proposed_line_evidence(tmp_path:
     sources = json.loads((SOURCES / "sources.json").read_text())["documents"]
     assert set(sources) == {p.relative_to(SOURCES).as_posix() for p in SOURCES.glob("*/*.md")}
     home = (site / "index.html").read_text()
+    # The shared brand SVG carries the icon license into every standalone copy.
+    notice = (ROOT / "NOTICE").read_text().split("Phosphor Icons\nCopyright", 1)[1]
+    license_text = "Copyright" + notice.split("\n\nInspired by", 1)[0]
+    for page in site.rglob("*.html"):
+        assert license_text in page.read_text(), page
     assert "Ontario" not in home and "U.S. Web Design System" in home
     assert "Does a birthday field need a calendar?" in home
     assert str(tmp_path) not in home
