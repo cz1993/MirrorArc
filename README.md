@@ -6,7 +6,7 @@
 
 **Preserve sources. Minimize derived documents. Generate knowledge views when they are needed.**
 
-**[Open the live Ontario Grid demo portal →](https://cz1993.github.io/MirrorArc/)**
+**[Explore the U.S. Web Design System demo →](https://cz1993.github.io/MirrorArc/)**
 
 MirrorArc is an open-source, local-first Python toolkit that turns changing Office files, PDFs,
 GitHub repositories, datasets, and Markdown into a governed knowledge-projection system. It keeps
@@ -14,7 +14,11 @@ original records authoritative, creates deterministic Markdown projections for o
 maintains source-backed relationships, and renders human or agent context without adding a vector
 database or an AI-generated wiki.
 
-![MirrorArc beginner landing page showing the Ontario Electricity evidence tutorial](docs/assets/mirrorarc-index-tutorial.jpg)
+**Try a design decision.** Should you ask for a birthday with a calendar? Follow the
+[pattern](https://cz1993.github.io/MirrorArc/documents/23-patterns-create-a-user-profile-date-of-birth/)
+to its [component](https://cz1993.github.io/MirrorArc/documents/21-components-memorable-date/)
+and [accessibility checklist](https://cz1993.github.io/MirrorArc/documents/22-accessibility-tests-memorable-date-accessibility-tests/).
+Find the check that depends on your own implementation.
 
 ## Why MirrorArc exists
 
@@ -37,50 +41,23 @@ The product principle is:
 | Source changes leave summaries and agent context stale. | **Dependency-aware refresh:** changed sources invalidate only affected projections, relationships, views, reviews, and context. |
 | Sensitive or stale material enters an opaque index. | **Visible governance:** authority, licensing, PII boundaries, lifecycle, freshness, and publication gates remain explicit. |
 
-## See the connected evidence
+## Flagship demo · U.S. Web Design System
 
-The self-contained Catalog Explorer provides a relationship map, a provenance and lifecycle
-inspector, and a rendered document view. When a governed repository is selected, an optional Code
-view adds revision-bound source evidence, call paths, impact, and affected-test candidates. The
-catalog panel is resizable, long filenames wrap instead of disappearing, and `INDEX.md` is pinned
-as the beginner guide.
+[Open the public workspace](https://cz1993.github.io/MirrorArc/) and choose **Open workspace guide**.
+The [snapshot](examples/uswds/) connects 144 Markdown extracts across components, accessibility
+tests, patterns, design tokens, utilities and guidance. Search with **⌘ K** or **Ctrl K**.
+Choose **Explore relationships** on a record, then **List** to check which pages cite it.
+The 278 proposed references come from links in the published text. A proposal still needs review.
 
-![MirrorArc relationship map connecting an original Word document and its generated Markdown mirror](docs/assets/mirrorarc-relationship-map.jpg)
+This independent demonstration adapts [USWDS](https://designsystem.digital.gov/) text under its
+[CC0 dedication](examples/uswds/LICENSE.md). Each page links to its source. It uses native text
+directly. See [provenance and exclusions](examples/DATA_PROVENANCE.md) for the snapshot boundary.
 
-![MirrorArc metadata view showing provenance, authority, lifecycle state, and source-to-mirror relationships](docs/assets/mirrorarc-document-metadata.jpg)
-
-## Flagship demo: Ontario electricity evidence workspace
-
-[`examples/ontario-electricity-evidence-vault/`](examples/ontario-electricity-evidence-vault/) is the
-flagship clean-room data-product example, built from OGL Ontario data, metadata-only public
-references, independently authored Word/Excel artifacts, and a synthetic repository fixture. The
-current snapshot demonstrates the implemented L1, lifecycle, catalog, and portal foundation. Its
-large hand-authored Markdown layer predates the knowledge-projection architecture and is now a
-migration fixture rather than the target output.
-
-The local implementation supports source-addressed L1, evidence relationships, reviewed L2 views,
-dynamic/frozen context, and dependency invalidation. The checked-in example remains deliberately
-small. Historical stress tests are recorded separately; current batch proof is documented in the
-Trustworthy Context handoff when available.
-
-The committed snapshot is an independently assembled educational corpus, not live grid data,
-forecasting, alerts, or an affiliated Ontario energy product.
-
-**[Launch the hosted demo](https://cz1993.github.io/MirrorArc/)** and start with the pinned
-`INDEX.md` five-minute tour. GitHub Pages rebuilds this content-enabled portal only from the
-provenance-documented public example and blocks deployment unless both the repository-wide
-provenance/no-data gate and the generated-artifact scan pass alongside vault lint.
-
-The hosted project is progressively discoverable: the
-[`project overview`](https://cz1993.github.io/MirrorArc/project/) identifies MirrorArc's purpose,
-differentiators, installation path, licence, and canonical GitHub source in semantic HTML. The
-demo's initial HTML contains the rendered beginner tour, while
-[`documents/`](https://cz1993.github.io/MirrorArc/documents/) provides one semantic, no-JavaScript
-page per public record. Search and agent discovery surfaces include
-[`sitemap.xml`](https://cz1993.github.io/MirrorArc/sitemap.xml),
-[`robots.txt`](https://cz1993.github.io/MirrorArc/robots.txt),
-[`llms.txt`](https://cz1993.github.io/MirrorArc/llms.txt), raw public Markdown, and a metadata-only
-[`catalog.json`](https://cz1993.github.io/MirrorArc/catalog.json).
+The [documentation index](https://cz1993.github.io/MirrorArc/documents/) works without JavaScript.
+The [project overview](https://cz1993.github.io/MirrorArc/project/),
+[sitemap](https://cz1993.github.io/MirrorArc/sitemap.xml),
+[llms.txt](https://cz1993.github.io/MirrorArc/llms.txt) and
+[catalog.json](https://cz1993.github.io/MirrorArc/catalog.json) provide public discovery routes.
 
 ## Try the demo locally
 
@@ -90,19 +67,35 @@ cd MirrorArc
 python3.11 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
-
-mirrorarc --root examples/ontario-electricity-evidence-vault sync
-mirrorarc --root examples/ontario-electricity-evidence-vault code doctor
-# If Ready, optionally analyze the synthetic repository fixture:
-mirrorarc --root examples/ontario-electricity-evidence-vault code analyze --repo repo_252e1077b0082592ba3d --symbol demand_change
-mirrorarc --root examples/ontario-electricity-evidence-vault catalog --html --include-content
-python -m http.server 8000 --directory examples/ontario-electricity-evidence-vault
+site="$(mktemp -d)"
+PYTHON=python scripts/build_pages_demo.sh "$site"
+python -m http.server 8000 --bind 127.0.0.1 --directory "$site"
 ```
 
-Open `http://127.0.0.1:8000/CATALOG.html`. Start with the pinned `INDEX.md`, then follow the
-five-minute tour. The `--include-content` output embeds bounded Markdown bodies and must remain
-local for private or proprietary vaults. The hosted MirrorArc demo is a narrow exception: it is
-built only from the public example corpus and scanned again before every deployment.
+Open [the local workspace](http://127.0.0.1:8000/). The build uses a fixed set of public
+files. Keep all content-enabled catalogs of private or proprietary vaults local.
+
+## Explore Office and repository mirrors locally
+
+The [Ontario electricity example](examples/ontario-electricity-evidence-vault/) demonstrates
+source tracking, generated mirrors and lifecycle checks. It includes licensed historical data,
+independently authored Office samples and a synthetic repository. It is an educational fixture
+with no affiliation to Ontario, the IESO or the OEB. From the same checkout, run
+
+```bash
+mirrorarc --root examples/ontario-electricity-evidence-vault sync
+mirrorarc --root examples/ontario-electricity-evidence-vault catalog --html --include-content
+```
+
+Open the generated `CATALOG.html` locally. Use **Needs review** for stale records, **Relationship map**
+for the path between a source and its mirror, and **Metadata** for provenance. When configured,
+the optional Code view adds revision-bound source evidence and affected-test candidates.
+
+![Ontario workspace overview in the Catalog](docs/assets/mirrorarc-index-tutorial.jpg)
+
+![Ontario relationship map showing an Office source and its generated mirror](docs/assets/mirrorarc-relationship-map.jpg)
+
+![Ontario source metadata and lifecycle state](docs/assets/mirrorarc-document-metadata.jpg)
 
 ## Choose a task and export its evidence
 

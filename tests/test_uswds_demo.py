@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Exercise the exact public Pages pipeline against the pinned source snapshot."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from urllib.parse import urljoin
+from xml.etree import ElementTree
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = ROOT / "examples" / "uswds"
+BASE = "https://cz1993.github.io/MirrorArc/"
+spec = importlib.util.spec_from_file_location("uswds_demo", ROOT / "scripts/prepare_uswds_demo.py")
+assert spec is not None and spec.loader is not None
+demo = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(demo)
+
+
+def test_public_staging_rejects_modified_sources_and_unregistered_paths(tmp_path: Path) -> None:
+    records = json.loads((SOURCES / "sources.json").read_text())["documents"]
+    path = "21_components/memorable-date.md"
+    record = records[path]
+    assert demo.read_source(SOURCES, path, record) == (SOURCES / path).read_bytes()
+    with pytest.raises(ValueError, match="checksum"):
+        demo.read_source(SOURCES, path, dict(record, markdown_sha256="0" * 64))
+    with pytest.raises(ValueError, match="provenance"):
+        demo.read_source(SOURCES, path, dict(record, url="https://example.org/"))
+    for bad in ("../INDEX.md", "INDEX.md", "local/notes.md", "21_components/../notes.md"):
+        with pytest.raises(ValueError, match="Unexpected"):
+            demo.read_source(SOURCES, bad, record)
+    (tmp_path / "21_components").symlink_to(SOURCES / "21_components", target_is_directory=True)
+    with pytest.raises(ValueError, match="regular"):
+        demo.read_source(tmp_path, path, record)
+
+
+def test_uswds_pages_site_preserves_sources_and_proposed_line_evidence(tmp_path: Path) -> None:
+    site = tmp_path / "site"
+    env = dict(os.environ, PYTHON=sys.executable, PYTHONPATH=str(ROOT / "src"))
+    subprocess.run([str(ROOT / "scripts/build_pages_demo.sh"), str(site)], cwd=ROOT, env=env,
+                   check=True, timeout=180)
+    sources = json.loads((SOURCES / "sources.json").read_text())["documents"]
+    assert set(sources) == {p.relative_to(SOURCES).as_posix() for p in SOURCES.glob("*/*.md")}
+    home = (site / "index.html").read_text()
+    assert "Ontario" not in home and "U.S. Web Design System" in home
+    assert "Does a birthday field need a calendar?" in home
+    assert str(tmp_path) not in home
+    catalog = json.loads((site / "catalog.json").read_text())
+    assert catalog["document_count"] == 145
+    assert len(ElementTree.parse(site / "sitemap.xml").getroot()) == 148
+    assert "USWDS" in (site / "llms.txt").read_text()
+    data = json.loads(home.split('id="mirrorarc-catalog-data">', 1)[1].split("</script>", 1)[0])
+    content = data["document_content"]
+    assert not data["errors"] and not data["warnings"] and not data["hidden_counts"]["total"]
+    assert set(content) == set(sources) | {"INDEX.md"}
+    assert {doc["path"] for doc in catalog["documents"]} == set(content)
+    for doc in catalog["documents"]:
+        path = doc["path"]
+        assert not doc["truncated"] and not content[path]["truncated"]
+        assert doc["html_url"].startswith(BASE)
+        folder = site / doc["html_url"].removeprefix(BASE)
+        article = (folder / "index.html").read_text()
+        raw = (folder / "index.md").read_bytes()
+        assert raw == (SOURCES / path).read_bytes() == content[path]["text"].encode()
+        assert doc["markdown_url"] == urljoin(doc["html_url"], "index.md")
+        assert f'href="../../#map={path}"' in article
+        if path in sources:
+            assert doc["license"] == "CC0-1.0"
+            assert doc["source_url"] == sources[path]["url"]
+            assert '"license":"https://creativecommons.org/publicdomain/zero/1.0/"' in article
+            assert '"isBasedOn":"' + sources[path]["url"] + '"' in article
+            assert hashlib.sha256(raw).hexdigest() == sources[path]["markdown_sha256"]
+    graph = data["knowledge_projection"]
+    paths = {item["artifact_id"]: item["path"] for item in graph["artifacts"]}
+    mentions = [e for e in graph["relationships"] if e["relationship_type"] == "MENTIONS"]
+    assert len(mentions) == 278
+    pairs = set()
+    for edge in mentions:
+        assert edge["state"] == "proposed" and not edge["reviews"]
+        source, target = paths[edge["source_artifact_id"]], paths[edge["target_artifact_id"]]
+        assert edge["source_hash"] == sources[source]["markdown_sha256"]
+        assert edge["target_hash"] == sources[target]["markdown_sha256"]
+        anchor, = edge["evidence"]
+        assert anchor["selector_type"] == "line" and anchor["source_hash"] == edge["source_hash"]
+        line = content[source]["text"].splitlines()[int(anchor["selector_value"]) - 1]
+        assert any(link[1] + ".md" == target and hashlib.sha256(link[0].encode()).hexdigest()
+                   == anchor["excerpt_sha256"] for link in demo.LINK.finditer(line))
+        pairs.add((source, target))
+    assert len(pairs) == len(mentions)
+    assert ("23_patterns/create-a-user-profile-date-of-birth.md", "21_components/memorable-date.md") in pairs
+    assert ("21_components/memorable-date.md", "22_accessibility-tests/memorable-date-accessibility-tests.md") in pairs
+    assert not list(site.rglob("*.sqlite*"))

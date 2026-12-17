@@ -95,10 +95,11 @@ included source sensitivity, rights, retention, and redistribution policy and mu
 boundary.
 
 The hosted MirrorArc GitHub Pages portal is a narrow exception for the repository's public demo
-corpus. Its build is hard-coded to `examples/ontario-electricity-evidence-vault`, runs from a fresh
-temporary copy, and must pass the full repository provenance/no-data gate before installation,
-then vault lint plus a second no-data scan after content embedding. This does not authorize
-publishing a content-enabled artifact from any private or proprietary vault.
+corpus. The offline build stages the USWDS guide and hash-verified Markdown listed in
+`examples/uswds/sources.json` in a new temporary vault. The output path is the only build argument.
+The workflow checks repository provenance and runs the no-data gate before installation.
+It lints the vault and scans both the embedded catalog and the final site. This exception never
+authorizes publication of any private or proprietary vault.
 
 ## Local Repository Analysis
 

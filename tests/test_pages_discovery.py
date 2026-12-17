@@ -103,6 +103,11 @@ def test_build_discovery_site_prerenders_index_and_crawlable_documents(tmp_path:
         f'href="{BASE_URL}documents/10-context-evidence-layers-and-trust/"' in homepage
     )
     assert "Evidence layers and trust" in evidence_page
+    assert 'class="brand-mark"' in evidence_page and 'class="brand-mark"' in project_page
+    route_tag = '<script id="public-routes" type="application/json">'
+    routes = json.loads(homepage.split(route_tag, 1)[1].split("</script>", 1)[0])
+    assert "./documents/10-context-evidence-layers-and-trust/" in routes.values()
+    assert all((output / route / "index.html").is_file() for route in routes.values())
     assert "Originals are authoritative" in evidence_page
     assert "<script>alert('not executable')</script>" not in evidence_page
     assert "&lt;script&gt;alert(&#x27;not executable&#x27;)&lt;/script&gt;" in evidence_page

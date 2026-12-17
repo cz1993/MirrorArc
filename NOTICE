@@ -12,6 +12,11 @@ This project interoperates with, but does not bundle, the following third-party 
   - Obsidian — a third-party application used as the human UI; not affiliated with,
     or endorsed by, this project.
 
+The public demonstration includes adapted text from the U.S. Web Design System
+(https://designsystem.digital.gov/), dedicated to the public domain under CC0 1.0.
+See examples/uswds/LICENSE.md and examples/DATA_PROVENANCE.md. This independent
+demonstration has no government affiliation or endorsement.
+
 The Ontario electricity example contains selected supporting-data files from the Ontario Data Catalogue.
 Contains information licensed under the Open Government Licence — Ontario:
 https://www.ontario.ca/page/open-government-licence-ontario
@@ -19,7 +24,13 @@ https://www.ontario.ca/page/open-government-licence-ontario
 IESO and OEB pages are referenced by independently authored metadata only. MirrorArc is not
 affiliated with or endorsed by Ontario, the IESO, or the OEB.
 
-The generated Catalog Explorer embeds a small subset of SVG path data from:
+The Catalog cover (src/mirrorarc/catalog_assets/reflection.jpg) is an original,
+AI-generated illustration created for MirrorArc. It depicts a fictional landscape.
+The interface screenshots show the public Ontario example documented in
+examples/DATA_PROVENANCE.md.
+
+The Catalog and public document pages embed a subset of SVG path data from
+Phosphor Icons core 2.1.1 (https://github.com/phosphor-icons/core).
 
 Phosphor Icons
 Copyright (c) 2020 Phosphor Icons
