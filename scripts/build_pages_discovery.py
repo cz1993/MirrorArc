@@ -797,11 +797,11 @@ def _replay_summary(tasks: dict, records: dict) -> str:
 
     rows = [{**row, "round": group["round"], "kind": group["task_set"], "build": group["build"]}
             for group in records["rounds"] for row in group["sessions"]]
-    replay = read("selection-replay.json")
-    evidence = read("selection-evidence.json")
-    evidence["Tables"] = read("integration-evidence.json")
-    benchmark.replay_table(replay, tasks, rows, "Tables", "Selection")
-    benchmark.integration_table(evidence, rows, replay)
+    before, after = list(records["wheels"])[-2:]
+    replay = read(benchmark.REPLAYS[before, after])
+    evidence = read("fields-evidence.json")
+    benchmark.replay_table(replay, tasks, rows, before, after)
+    benchmark.field_table(evidence, rows, replay)
 
     def total(key):
         return [sum(r[key][i] for r in replay) for i in (0, 1)]
@@ -810,26 +810,26 @@ def _replay_summary(tasks: dict, records: dict) -> str:
         return (f'<tr><th scope="row">{label}</th><td>{values[0]}/{limit}</td>'
                 f'<td><strong>{values[1]}/{limit}</strong></td></tr>')
 
-    hooks = [r for r in replay if r["task"] == "webhooks"]
-    headers = [sum(r["openai"] + r["anthropic"] for r in evidence[stage] if r["task"] == "webhooks")
-               for stage in ("Tables", "Replay")]
+    hooks = [evidence[before], evidence["Replay"]]
+    headers = [sum(r["openai"] + r["anthropic"] for r in group) for group in hooks]
+    definitions = [sum(r["id_definition"] for r in group) for group in hooks]
     terms = sum(benchmark.possible(tasks[r["task_set"]]["tasks"][r["task"]]) for r in replay)
     return (
         '<section id="replay" aria-labelledby="replay-title"><div>'
-        '<p class="eyebrow">Fixed requests · Tables vs Selection</p>'
-        '<h2 id="replay-title">Did page selection improve?</h2>'
-        f'<p>We replayed {len(replay)} requests with the same documents, queries and budgets. '
-        f'The new ranker returned {benchmark.delta(*total("text_bytes")).lstrip("+")} more text by byte count. '
-        'No agents ran during replay.</p>'
-        '<p>Each webhook request checked three header names per publisher. The new packages '
-        'found both guides but missed the standalone '
-        '<code>id</code> field in the Anthropic excerpts.</p></div>'
-        '<table aria-label="Fixed request replay"><thead><tr><th>Evidence</th><th>Tables</th>'
-        '<th>Selection</th></tr></thead><tbody>'
+        f'<p class="eyebrow">Fixed requests · {before} vs {after}</p>'
+        '<h2 id="replay-title">Did the package explain the webhook ID?</h2>'
+        '<p>All four earlier packages included the requested HTTP headers. The new packages '
+        'also included the passage linking Anthropic’s event <code>id</code> to '
+        '<code>webhook-id</code>. An ID elsewhere in an example earns no credit here.</p>'
+        f'<p>We replayed all {len(replay)} requests with the same documents, queries and budgets. '
+        f'Agent-facing text grew by {benchmark.delta(*total("text_bytes")).lstrip("+")} in bytes. '
+        'No agents ran during replay.</p></div>'
+        f'<table aria-label="Fixed request replay"><thead><tr><th>Evidence</th><th>{before}</th>'
+        f'<th>{after}</th></tr></thead><tbody>'
+        + line("ID linked to header", definitions, len(hooks[0]))
+        + line("Webhook headers", headers, 6 * len(hooks[0]))
         + line("Reference pages", total("guides"), 2 * len(replay))
         + line("Target terms", total("terms"), terms)
-        + line("Webhook guides", [sum(r["guides"][i] for r in hooks) for i in (0, 1)], 2 * len(hooks))
-        + line("Webhook headers", headers, 6 * len(hooks))
         + '</tbody></table></section>'
     )
 

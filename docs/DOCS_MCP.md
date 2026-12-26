@@ -130,7 +130,7 @@ For example, this request asks for receiver guidance from both publishers.
 
 ```json
 {
-  "task": "Compare OpenAI API webhooks and Anthropic organization webhooks. Find the delivery ID, timestamp and signature header names for each receiver.",
+  "task": "Compare OpenAI API webhooks and Anthropic organization webhooks. Find the delivery ID, timestamp and signature header names for each receiver. How does the top-level JSON field `id` relate to the delivery header for Anthropic?",
   "query": "webhooks",
   "max_sources": 2,
   "max_tokens": 4000
@@ -144,10 +144,21 @@ title. For a specific operation, include its verb, such as “create organizatio
 endpoint”. Check the returned URLs before using the evidence. To select exact guides,
 use the document IDs from [search](#choose-the-sources-first).
 
-In the [webhook experiment](benchmarks/README.md#what-happened-on-webhooks), all four
-first packages included both guides and the six header names. The Anthropic excerpts
-still lacked the standalone JSON field `id`. Verify that a passage covers the field
-you need before treating a matching page as sufficient evidence.
+### Ask for a JSON field and its meaning
+
+Name the object and the field. For the request above, verify that a cited passage
+links the event’s `id` to the HTTP header `webhook-id`. An endpoint ID could appear
+on the same page. The [webhook experiment](benchmarks/README.md#what-happened-on-webhooks)
+checks for that link separately from the six header names.
+
+Mention JSON, a payload, a top-level field or an object key in the task. Put an exact
+key in backticks or double quotes to preserve case. The ranker considers up to eight
+quoted names across the task and query, so check which provider defines each field.
+A valid JSON object on one line or
+inside a JSON or unlabelled Markdown fence can supply root keys. Nested objects, string
+values, `request_id` and hyphenated headers do not supply a root `id` match. MirrorArc
+also looks for field definitions in Markdown prose and table rows. Other text can still
+rank as a relevant passage. Check the object and its source before using a value.
 
 For a query with several field names, MirrorArc favors the passage covering the most distinct
 exact identifiers on each page. It considers the first eight distinct names containing an

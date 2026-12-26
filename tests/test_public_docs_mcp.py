@@ -601,6 +601,53 @@ def table_package(text, task, **kwargs):
                                doc_ids=["openai-api/guides/parcels"], **kwargs))
 
 
+def test_webhook_payload_field_complements_delivery_headers():
+    headers = ("Each parcel notification includes these HTTP headers on every delivery.\r\n"
+               "* `X-Parcel-Id` identifies a delivery\r\n* `X-Parcel-Date` gives its time\r\n"
+               "* `X-Parcel-Route` names its destination.")
+    relation = "Repeated deliveries keep the event `id`, which has the same value as the `X-Parcel-Id` header."
+    text = ("| Field | Purpose |\r\n| --- | --- |\r\n| `id` | Identifier of a registered endpoint |\r\n\r\n"
+            + headers + "\r\n\r\n" + "A sample registration. " * 40 + "\r\n\r\n" + relation)
+    data = table_package(text, "Parcel webhook HTTP headers for id, date and route, and top-level JSON event id")
+    item, = data["package"]["items"]
+    parts = [item, *item["supporting_passages"]]
+    assert {part["excerpt"] for part in parts} == {headers, relation}
+    for part in parts:
+        span = part["content_span"]
+        assert text[span["start_char"]:span["end_char_exclusive"]] == part["excerpt"]
+        assert hashlib.sha256(part["excerpt"].encode()).hexdigest() == part["excerpt_hash"]
+
+
+def test_root_property_offsets_across_code_chunks_and_escaped_strings():
+    from mirrorarc.public_docs.search import _object_keys
+
+    nested = {"id": "nested", "array": [{"id": "nested"}], "note": '}"id": { ["'}
+    example = {"parcel": nested, "request_id": "unrelated", "notes": ["route " * 14] * 14,
+               "id": "dispatch", "ID": "different case"}
+    body = json.dumps(example, indent=2, ensure_ascii=False).replace("\n", "\r\n")
+    text = "Parcel example ✦\r\n\r\n~~~json\r\n" + body + "\r\n~~~"
+    (start, end, name), = _object_keys(text, {"id"})
+    assert name == "id" and text[start:end] == '"id":' and start == text.rindex('"id"')
+    data = table_package(text, "Find the top-level JSON `id` of this parcel")
+    item, = data["package"]["items"]
+    assert '"id": "dispatch"' in item["excerpt"]
+
+
+def test_payload_keys_do_not_confuse_header_suffixes_values_or_paths():
+    from mirrorarc.public_docs.search import _defined_properties, _object_keys, _property_names
+
+    task = "JSON payload `ID` and header x-parcel-id, request_id and parcel.id"
+    named, implied = _property_names(task)
+    assert named == {"ID"} and "id" not in implied
+    assert "id" not in _property_names("JSON payload x-parcel-id request_id item.id")[1]
+    assert _property_names("Which HTTP header contains the event id?") == (set(), set())
+    assert _defined_properties("| `ID` | Reference |", {"ID", "id"}, False) == {"ID"}
+    assert not _defined_properties("Read `x-parcel-id` and `request_id`.", {"id"}, True)
+    for text in ('{"value":"id","obj":{"id":1}}', '{"id": 9,}', '~~~python\n{"id":3}\n~~~',
+                 '```json\n[{"id":3}]\n```', '{"ID":2,"request_id":3}'):
+        assert not list(_object_keys(text, {"id"}))
+
+
 def test_table_complete_rows_and_distinct_column_labels():
     header = "Route | Weekend fee | Notes\r\n:--- | ---: | ---"
     rows = [f"Fjord{i} | {i} | " + "Ordinary service. " * 6 for i in range(20)]

@@ -5,77 +5,97 @@
 Explore [web only versus MirrorArc](https://cz1993.github.io/MirrorArc/benchmarks/) or
 [compare the two most recent MCP builds](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds).
 
-**In 160 live sessions, native web calls fell from 300 to 100 with MirrorArc, a 66.7% reduction.** On 16 repeated tasks, calls fell from 234 to 70. On four new tasks, they fell from 66 to 30. MirrorArc also fetched publisher indexes and guides. Those requests are excluded from the native web count.
+**Across 192 sessions, native web calls fell from 370 to 119, a 67.8% reduction.** On 20 repeated tasks, calls fell from 303 to 91. On the four new tasks, they fell from 67 to 28. These totals exclude MirrorArc’s own requests to publisher indexes and guides.
 
-The **Selection** build ran on 26 December 2026 UTC. Each client ran each ticket twice in both modes. The [full history](RESULTS.md#every-saved-round) contains 544 sessions across 34 rounds and seven builds.
+The **Fields** trial ran on 26 December 2026 UTC. Both agents ran each task twice in each mode. The [full history](RESULTS.md#every-saved-round) now covers 736 sessions across 46 rounds and eight builds.
 
-[![Native web calls, uncached tokens, time and strict checks across 80 matched pairs](overview.svg)](RESULTS.md#selection-compared-with-web-only)
+[![Web calls, uncached tokens, time and strict checks for 96 matched pairs](overview.svg)](RESULTS.md#fields-compared-with-web-only)
 
 ## Previously tested and new tasks
 
-Read web only → web plus MirrorArc. Strict checks and native web calls are totals. Uncached tokens include output and separately reported helper work. Time and tokens are means per session.
+Read web only → web plus MirrorArc. Checks and web calls are totals. Tokens include output and separately reported helper usage. Time covers the entire CLI session.
 
-| Task set · client | Strict checks | Web calls | Uncached tokens | Elapsed time |
+| Tasks · agent | Strict checks | Web calls | Mean uncached tokens | Mean time |
 |---|---:|---:|---:|---:|
-| 16 repeated · Codex | 256/256 → 256/256 | 99 → 37 | 7,535 → 5,401 (−28.3%) | 19.70 → 16.17 (−18.0%) |
-| 16 repeated · Claude Code | 248/256 → 232/256 | 135 → 33 | 64,640 → 20,544 (−68.2%) | 17.27 → 9.58 (−44.5%) |
-| 4 new · Codex | 64/64 → 64/64 | 31 → 17 | 7,490 → 9,035 (+20.6%) | 22.61 → 19.79 (−12.5%) |
-| 4 new · Claude Code | 56/64 → 64/64 | 35 → 13 | 74,627 → 39,490 (−47.1%) | 19.26 → 13.66 (−29.1%) |
-| All 20 · Codex | 320/320 → 320/320 | 130 → 54 | 7,526 → 6,128 (−18.6%) | 20.28 → 16.89 (−16.7%) |
-| All 20 · Claude Code | 304/320 → 296/320 | 170 → 46 | 66,637 → 24,333 (−63.5%) | 17.67 → 10.40 (−41.2%) |
+| 20 repeated · Codex | 320/320 → 320/320 | 125 → 52 | 7,938 → 7,282 (−8.3%) | 20.23 s → 16.39 s (−19.0%) |
+| 20 repeated · Claude Code | 304/320 → 320/320 | 178 → 39 | 71,882 → 25,114 (−65.1%) | 19.57 s → 10.00 s (−48.9%) |
+| 4 new · Codex | 64/64 → 64/64 | 27 → 13 | 8,137 → 5,924 (−27.2%) | 20.02 s → 18.37 s (−8.3%) |
+| 4 new · Claude Code | 64/64 → 64/64 | 40 → 15 | 74,348 → 31,602 (−57.5%) | 20.45 s → 12.81 s (−37.3%) |
+| All 24 · Codex | 384/384 → 384/384 | 152 → 65 | 7,971 → 7,056 (−11.5%) | 20.19 s → 16.72 s (−17.2%) |
+| All 24 · Claude Code | 368/384 → 384/384 | 218 → 54 | 72,293 → 26,195 (−63.8%) | 19.72 s → 10.47 s (−46.9%) |
 
-**Accuracy.** Codex passed every strict check. Claude Code scored 304/320 with web tools alone and 296/320 with MirrorArc. Five replies had prose before otherwise correct JSON. Two were controls and three used MirrorArc. All five earned zero under the frozen rule. For each of those five replies, the answer arrays matched the key exactly after isolating the JSON. This trial shows a formatting difference, with no observed increase in factual accuracy. [Inspect the affected sessions](RESULTS.md#answers-below-full-credit).
+**Accuracy.** Both agents passed every check with MirrorArc. The entire difference came from [two web-only Claude Code replies](RESULTS.md#answers-below-full-credit). Each had an introductory sentence before eight correct JSON values. Both scored zero under the frozen rule. This run shows a difference in format compliance. It provides no evidence of fewer incorrect facts.
 
-**Time and tokens.** Codex used fewer uncached tokens in 29 of 40 pairs and finished sooner in 28. Claude Code did so in 36 and 35 pairs, respectively. Claude Code’s main model used 23.8% fewer uncached tokens. The larger 63.5% drop includes separately reported helpers. A single slow web call or cache hit can move a two-run average. These figures describe this trial.
+All 96 enabled sessions returned a first package. Agents still used native web tools in 66 of them. Claude Code made four additional package requests. Three returned packages and one found no matches. All attempts count toward time and token usage. We verified 481 cited passages in 99 packages against the publisher files. One package reported a table row too large to include.
+
+**Variation between runs.** Codex used fewer uncached tokens in 27/48 pairs and finished sooner in 34/48. Claude Code did so in 48/48 and 45/48 pairs. Claude Code’s main model recorded a 35.9% decrease in uncached tokens. Including reported helpers, the decrease was 63.8%. A single slow lookup or cache hit can shift a two-run mean.
 
 ### What the new tasks exposed
 
-The first packages matched 26/32 reference pages and 80/128 target terms. Three of four workflow-control packages missed both guides. The selected alternatives included enterprise administration, project instructions and an SDK. All other new tickets had both intended guides in every first package. Fifteen of the sixteen enabled sessions on new tasks still used the web.
+Both clients scored 64/64 in each mode on the four new API tasks. MirrorArc reduced native web calls from 67 to 28. In 14 of 16 enabled sessions, the agent still checked the web.
 
-Codex finished sooner in seven of eight new pairs but used more uncached tokens in five. Workflow controls and fast routing cost 42.8% and 41.4% more respectively. In round one, mean main input fell 16.3% but its cache-read share fell from 93.7% to 89.1%. Uncached tokens rose 41.8%. In round two, the increase was 0.9%. [Cache and per-round results](RESULTS.md#cache-reads-by-round) show why a shorter input alone is insufficient.
+The first packages contained 21/32 expected pages and 72/128 target terms. Programmatic function dispatch accounted for 8/8 pages and 30/32 terms. Conversation history accounted for just 3/8 pages and 6/32 terms. All four history packages selected the Anthropic page on mid-conversation system messages instead of the general Messages guide. Counting alternate pages from the right publisher raised history coverage to 19/32 terms. A term can still describe a different object.
 
-### Lessons from the two rounds
-
-| Set | First round | Second round |
-|---|---|---|
-| Original | Both clients passed every check. Enabled sessions made five web calls. | Five calls again. Codex token savings dropped from 51.5% to 20.1%. |
-| Transfer | A web-only Claude Code error-routing reply failed strict formatting. | All checks passed. Batch recovery needed a second Claude Code package and Codex missed one reference page. |
-| Adapters | Claude Code made a second image request and prefaced its answer. | Its image reply had another preface. Both clients answered rate-limit questions with no native call in the enabled sessions. |
-| Integrations | All webhook headers were present. Both clients still used web tools. | Both clients selected an alternate connector page. A follow-up Claude Code request found no matches. |
-| Operations | Both clients lost guide coverage on the workflow task. | Codex found both workflow guides, Claude Code still missed them. A web-only sandbox reply failed strict formatting. |
-
-The next retrieval priority is to distinguish workflow documentation from administration and SDK pages. A separate evidence issue remains when the right page contains both HTTP headers and an associated JSON field. These results should inform future development. New transfer claims will need a fresh task set.
+The previous wheel produced identical packages on all 16 of these requests. The lower web use, time and token totals measure the effect of enabling MirrorArc. This replay found no additional retrieval benefit from the JSON change on the new tasks.
 
 ## What happened on webhooks?
 
-[Compare the webhook builds](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds&task=webhooks) or
-[check the web-only baseline](https://cz1993.github.io/MirrorArc/benchmarks/?task=webhooks).
+All four live MirrorArc packages included the passage that links Anthropic’s event `id` to the `webhook-id` header. The previous build returned it in **0/4**. Both builds found all six requested header names in each of four packages. The four new MCP sessions made one native lookup each, down from two each in the previous trial. Web-only sessions made 14 calls in total. All eight current replies passed all checks.
 
-Both agents passed every answer check with and without MirrorArc. The first package in each enabled session included both reference pages and all six requested header names. This doubles the previous live result from 12/24 to 24/24 header matches. The packages still missed the standalone JSON field `id` in the expected Anthropic excerpts. Every enabled session made two native web calls.
-
-| Agent | Strict checks | Web calls | Mean uncached tokens | Mean seconds |
+| Web only → Fields | Strict checks | Web calls | Mean uncached tokens | Mean time |
 |---|---:|---:|---:|---:|
-| Codex | 16/16 → 16/16 | 6 → 4 | 6,816 → 4,610 (−32.4%) | 18.07 → 20.12 (+11.3%) |
-| Claude Code | 16/16 → 16/16 | 10 → 4 | 77,196 → 35,178 (−54.4%) | 17.17 → 14.90 (−13.2%) |
+| Codex | 16/16 → 16/16 | 5 → 2 | 10,707 → 10,946 (+2.2%) | 16.78 s → 14.31 s (−14.7%) |
+| Claude Code | 16/16 → 16/16 | 9 → 2 | 79,434 → 20,361 (−74.4%) | 20.85 s → 14.49 s (−30.5%) |
 
-The [webhook and lifecycle checks](RESULTS.md#webhook-and-lifecycle-evidence) compare the earlier build, the controlled replay and the new live sessions. On the separate lifecycle task, coverage in complete table rows rose from 15/32 to 22/32 target events in live runs. One package flagged an oversized row. With the old queries held fixed, coverage stayed at 15/32.
+Codex used 18,209 uncached tokens with MirrorArc in the first webhook round and 3,683 in the second. Main input stayed near 68,000 tokens, but cache reads covered 73.8% and 95.1% of input respectively. The two-round mean was 2.2% above web only. [Inspect the two pairs per agent](https://cz1993.github.io/MirrorArc/benchmarks/?task=webhooks) or [compare the builds](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds&task=webhooks).
+
+**Why the extra check matters.** An endpoint can have its own `id`. A keyword match alone could credit a passage about the wrong object. The [field check](fields-evidence.json) requires a cited span on the pinned Anthropic page to cover all of line 293, the statement relating the event ID to the delivery header. The checker verified the page hash, excerpt hash and source offsets before counting it. An alternate explanation elsewhere would miss this deliberately narrow test. The check never changes the agent’s answer score.
+
+## What did the JSON change contribute?
+
+We ran the same first requests through the Selection and Fields wheels, with the publisher indexes, page bytes, scope, query, timestamps and budgets held fixed. No agents ran during these checks. The [first replay](fields-replay.json) used 80 requests from Selection. A [second replay](fields-recheck.json) used the new requests, including the four previously unseen tickets. Each wheel reproduced its own first packages and agent-facing text byte for byte. The `unchanged` flag compares the complete serialized packages across builds after restoring the original timestamps.
+
+| Request set · Selection → Fields | Reference pages | Terms in reference excerpts | Agent-facing text, bytes | Passages |
+|---|---:|---:|---:|---:|
+| 80 earlier requests | 148 → 148 of 160 | 522 → 529 of 624 | 227,751 → 229,281 | 402 → 406 |
+| 96 current requests | 166 → 166 of 192 | 594 → 598 of 752 | 272,697 → 274,941 | 469 → 475 |
+| ↳ 16 on new tasks | 21 → 21 of 32 | 72 → 72 of 128 | 45,266 → 45,266 | 75 → 75 |
+
+On the earlier requests, 74 packages stayed identical. Four webhook packages each gained `id` and two conversation-compaction packages gained three terms between them. Agent-facing text grew 0.7% overall. Each webhook package grew by 196 bytes. Bytes do not measure model tokens.
+
+On current requests, **91/96 packages were byte-identical** across the two wheels. The four webhook requests each gained the missing field. One structured-output request added 1,460 bytes and two passages without another target match. No request lost a target term. The observed gain in this second replay was confined to webhooks.
 
 ## Did the new build outperform the previous one?
 
-On the 16 repeated tasks, the **first live packages** found 122/128 reference pages and 442/496 target terms, up from 114 pages and 421 terms. Webhook calls in MCP sessions fell from 13 to 8. Across all 16 tasks the two agents together made **70 web calls, up from 63**. The ranking change helped webhook coverage without eliminating other lookup needs.
+The [live build comparison](RESULTS.md#selection-mcp--fields-mcp) uses the same 20 tickets, agents and repetitions with MCP enabled. Each client wrote fresh queries. Network latency, model decisions and cache reads varied. The webhook rows are a subset of the totals.
 
-| Agent with MCP, Tables → Selection | Strict checks | Web calls | Mean uncached tokens | Mean seconds |
+| Selection MCP → Fields MCP | Strict checks | Web calls | Mean uncached tokens | Mean time |
 |---|---:|---:|---:|---:|
-| Codex | 256/256 → 256/256 | 29 → 37 | 7,938 → 5,401 | 15.18 → 16.17 |
-| Claude Code | 256/256 → 232/256 | 34 → 33 | 21,686 → 20,544 | 9.27 → 9.58 |
+| All repeated · Codex | 320/320 → 320/320 | 54 → 52 | 6,128 → 7,282 (+18.8%) | 16.89 s → 16.39 s (−3.0%) |
+| All repeated · Claude Code | 296/320 → 320/320 | 46 → 39 | 24,333 → 25,114 (+3.2%) | 10.40 s → 10.00 s (−3.8%) |
+| Webhook · Codex | 16/16 → 16/16 | 4 → 2 | 4,610 → 10,946 (+137.5%) | 20.12 s → 14.31 s (−28.9%) |
+| Webhook · Claude Code | 16/16 → 16/16 | 4 → 2 | 35,178 → 20,361 (−42.1%) | 14.90 s → 14.49 s (−2.8%) |
 
-Both clients used fewer uncached tokens and took longer on average than in the previous MCP runs. Three Claude Code answers failed strict output formatting. The [build comparison](RESULTS.md#tables-mcp--selection-mcp) includes model, cache, query and network variation. Only the fixed-request replay holds retrieval inputs constant.
+Across the repeated tasks, both clients finished slightly sooner. Native web calls fell from 100 to 91. **Uncached tokens increased for both clients** relative to Selection. Codex used 18.8% more and Claude Code used 3.2% more. The first live packages matched 145/160 reference pages and 526/624 target terms, compared with 148/160 and 522/624 for Selection. Independent live runs cannot isolate the source of those differences.
 
-## Did the ranker pick better pages?
+### Lessons from the two rounds
 
-The earlier webhook packages all found the OpenAI guide and missed Anthropic’s organization guide. The new ranker uses the task to qualify a short query and recognizes a feature even when the publisher appends a preview label. Try the [webhook example](../DOCS_MCP.md#distinguish-a-guide-from-an-endpoint).
+| Task set | First round | Second round |
+|---|---|---|
+| Original | Both clients passed all checks. Together they made seven native calls with MirrorArc. | Six native calls. Both clients again passed all checks. |
+| Transfer | All four native calls with MirrorArc concerned batch recovery. | One recovery lookup. Both web-only formatting failures occurred here. |
+| Adapters | Codex took 8.0% longer with MirrorArc. Claude Code requested extra packages for images and structured output. | Codex finished 4.9% sooner. Guide coverage fell from 15/16 to 14/16. |
+| Integrations | Both webhook packages had the full ID explanation. Codex used 37.2% more uncached tokens across the set. | Both webhook packages still had the explanation. Codex used 33.6% fewer tokens. |
+| Operations | The workflow-control packages missed both intended guides for both clients. | The misses repeated. All four workflow packages combined found 0/8 reference pages. |
+| Interfaces | The first packages covered 40/64 terms. Codex finished 16.5% sooner. | Coverage fell to 32/64. Codex took 1.2% longer despite using 10.4% fewer uncached tokens. |
 
-We replayed the [64 first requests from Tables](selection-replay.json) with the original publisher files, queries, scopes and budgets. The earlier installed build reproduced the recorded guide, term, byte and passage counts on every request. The new build improved term coverage on ten requests. None lost matches. No agent ran during replay.
+**What to try next.** Test whether page selection can distinguish general guides from feature-specific variants for workflow controls, conversation history and document citations. Check whether each extra passage supplies a missing fact. Keep these 24 tickets for regression testing and freeze different tickets for the next transfer test.
+
+## Earlier page-selection experiment
+
+The Tables webhook packages all found the OpenAI guide and missed Anthropic’s organization guide. The Selection ranker uses the task to qualify a short query and recognizes a feature even when the publisher appends a preview label. Try the [webhook example](../DOCS_MCP.md#distinguish-a-guide-from-an-endpoint).
+
+We replayed the [64 first requests from Tables](selection-replay.json) with the original publisher files, queries, scopes and budgets. The earlier installed build reproduced the recorded guide, term, byte and passage counts on every request. Selection improved term coverage on ten requests. None lost matches. No agent ran during replay.
 
 | Fixed-request measure | Tables | Selection |
 |---|---:|---:|
@@ -90,7 +110,9 @@ Ten requests gained reference pages, 54 stayed level and none lost pages. The tw
 
 ## Which build was measured?
 
-The **Selection** wheel used in the 160 live sessions has SHA-256 `ff94549694a6c01c2167680ba0b451a9d6519f1dff07e4110412f8f41bf74927`. It changed the page ranker. The two-source limit, 4,000-token estimate, passage selection and response format were unchanged.
+The **Fields** wheel used in the 96 MCP-enabled sessions has SHA-256 `ab0cc2f02a8a78bb0f745e829f5d8b319c16338a20119c85f89bf80f051d752d`. The experiment used a separate local installation with the same client versions and package budgets. All 96 controls had MirrorArc disabled. The ranking change is confined to `public_docs/search.py`. The live comparisons include tool retries.
+
+The **Selection** wheel used in the 160 live sessions has SHA-256 `ff94549694a6c01c2167680ba0b451a9d6519f1dff07e4110412f8f41bf74927`. It changed the page ranker. The two-source limit, 4,000-token estimate, passage selection and response format stayed the same as in Tables.
 
 The Tables wheel used for the earlier 128 live sessions has SHA-256 `8696fb75a634815a95f8016383f1aaacc9c187b900a0395c96369c954c0cdb21`. The subsequent fix for dotted header names and oversized rows produced wheel `3667857cbb65cdbe251914834001224b8200feb758ef6b8f34bed643eb56934e`. With the original source bytes, requests and timestamps all 64 serialized packages and agent text responses matched byte for byte. The fix received no separate live scores.
 
@@ -100,13 +122,14 @@ Each synthetic engineering ticket asks four questions about OpenAI and four abou
 
 | Set | Four tickets | How to interpret it |
 |---|---|---|
-| Original | Parallel tool results, batch sizing, project instructions, prompt caching | All seven builds ran these tasks. They informed earlier retrieval work. |
+| Original | Parallel tool results, batch sizing, project instructions, prompt caching | All eight builds ran these tasks. They informed earlier retrieval work. |
 | Transfer | Streaming events, PDF inputs, API errors, interrupted batch recovery | New for Compact. The Coverage build used these failures during development. |
 | Adapters | Image inputs, structured JSON, web-search citations, rate-limit headers | New for Coverage. The rate-limit failure informed Tables. The archived ID remains `heldout`. |
 | Integrations | Webhook headers, lifecycle hook events, remote MCP configuration, deferred tool discovery | New for Tables. Webhook misses informed Selection. |
-| Operations | Sandbox results, conversation compaction, reusable workflow controls, fast request routing | An independent author froze these prompts, keys and order before the ranking changes. Both repetitions were held out from tuning. |
+| Operations | Sandbox results, conversation compaction, reusable workflow controls, fast request routing | New for Selection. These are repeated tasks for Fields. |
+| Interfaces | Reasoning budgets, document citations, programmatic function calls, conversation history | New for Fields. An independent author froze 32 answer fields and the session order before tuning. All eight reference pages were new to the keys. |
 
-For a new task, the first repetition measures first exposure in this experiment. The second checks consistency. A held-out ticket can still be familiar to a model. There are 20 tasks and 160 distinct answer fields in the latest trial. Repetitions and client comparisons reuse those fields.
+For a new task, the first repetition measures first exposure in this experiment. The second checks consistency. A held-out ticket can still be familiar to a model. There are 24 tasks and 192 answer positions in the latest trial. Repetitions and client comparisons reuse those fields.
 
 ## How to read a comparison
 
@@ -141,8 +164,11 @@ The original batch and tool-call tickets have six textual checks each. Their oth
 | Coverage | Rank named features and documentation sections. Look for status definitions, field names and independent limits within the same byte budget. |
 | Tables | Keep pipe-table rows intact. Match HTTP field names and include column headings as separate evidence when space allows. |
 | Selection | Use qualified feature names, overview paths and product scope to rank pages. Leave passage limits unchanged. |
+| Fields | Find short JSON properties in object examples and Markdown. Keep separate evidence for the related HTTP header. |
 
 ## What changed in retrieval
+
+The server considers root keys in valid JSON objects and field definitions in prose or tables. A quoted field name preserves case. A header suffix, string value or nested key alone cannot earn a root-property match. For a request about both a field and a header, a passage that mentions the two together can outrank an unrelated object’s field table. See [how to ask for a JSON field](../DOCS_MCP.md#ask-for-a-json-field-and-its-meaning).
 
 A short query may omit part of a feature name. The ranker can use the rest of the name from the task when the query also identifies the topic. It can use a page path when the title is “Overview” and ignore a trailing release label such as “(beta)” when ranking. It keeps the original title and URL in the citation. For an example, see [guide and endpoint searches](../DOCS_MCP.md#distinguish-a-guide-from-an-endpoint).
 
@@ -175,7 +201,7 @@ python scripts/report_docs_mcp.py --check
 python scripts/report_docs_mcp.py
 ```
 
-The first command verifies the paired design, prompt hashes, counter ranges and generated files. The second rebuilds the [summary tables](RESULTS.md), [individual rounds](ROUNDS.md) and [chart](overview.svg). Each object in [measurements.json](measurements.json) under `rounds` records one build, set, repetition, checksum of the local round record and its sessions. Each row has a ticket ID, client, condition, order, score, main token counts, uncached helper tokens, elapsed milliseconds, web calls, returned packages and first-package coverage. The `prefix` flag identifies a failed reply whose JSON suffix independently matched all eight expected fields. That check never changes its score.
+The first command verifies the paired design, prompt hashes, counter ranges, replay baselines and generated files. The second rebuilds the [summary tables](RESULTS.md), [individual rounds](ROUNDS.md) and [chart](overview.svg). Each object in [measurements.json](measurements.json) under `rounds` records one build, set, repetition, checksum of the local round record and its sessions. Each row has a ticket ID, client, condition, order, score, main token counts, uncached helper tokens, elapsed milliseconds, web calls, returned packages and first-package coverage. The `prefix` flag identifies a failed reply whose JSON suffix independently matched all eight expected fields. That check never changes its score.
 
 The report publishes numeric observations from synthetic work and original task definitions. It excludes raw agent output, session IDs, user configuration, publisher text, binaries and private vault data. SHA-256 values identify the measured wheels, source pages, prompts, protocols and private round records. They support comparison with retained originals. The public counters reproduce the tables but cannot independently regrade private transcripts.
 

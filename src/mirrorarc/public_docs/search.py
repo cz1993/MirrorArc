@@ -2,6 +2,7 @@
 """Local index discovery and exact passage selection over fetched UTF-8 Markdown."""
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from contextlib import closing
@@ -308,6 +309,83 @@ def _status_codes(intent: str, provider: str) -> set[str]:
     return scoped[provider] if len(scoped) == 2 else set(_HTTP_CODE.findall(intent))
 
 
+def _property_names(intent: str) -> tuple[set[str], set[str]]:
+    """A header suffix or a piece of a dotted path is not a standalone property."""
+    # Keep a different provider's request for an event type, for example,
+    # from suggesting an extra JSON property on this side of a comparison.
+    clauses = re.split(r"\b(?:openai|anthropic|claude)\b|[;\n]", intent, flags=re.I)
+    scope = " ".join(c for c in clauses if re.search(
+        r"\b(?:top[- ]level|payload|json(?!\s+schema)|object (?:key|field)s?)\b", c, re.I))
+    if not scope:
+        return set(), set()
+    quoted_names = re.findall(r'[`"]([A-Za-z]\w{0,99})[`"]', intent)
+    plain_names = re.findall(r"(?<![\w.-])([a-z][a-z0-9]{0,99})(?![\w-]|\.\w)", scope.lower())
+    quoted = set(list(dict.fromkeys(quoted_names))[:8])
+    plain = set(list(dict.fromkeys(plain_names))[:32])
+    # Preserve explicit casing. An unquoted ID in prose commonly means the key `id`.
+    return quoted, plain - {key.lower() for key in quoted} - _STOP - _BRANDS
+
+
+_JSON_TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"\s*:?|[{}\[\]]')
+
+
+def _object_keys(text: str, wanted: set[str]):
+    """Locate root keys before chunking. A long example may span multiple passages."""
+    if not wanted:
+        return
+    fence = ""
+    example = False
+    block = offset = 0
+    for line in text.splitlines(keepends=True):
+        start = offset
+        offset += len(line)
+        stripped = line.strip()
+        if fence:
+            if not stripped.startswith(fence) or stripped.strip(fence[0]):
+                continue
+            fence = ""
+            if not example:
+                continue
+            body, start = text[block:start], block
+        elif marker := re.fullmatch(r"(`{3,}|~{3,})\s*(.*)", stripped):
+            fence, language = marker.groups()
+            example = language.lower() in {"", "json"}
+            block = offset
+            continue
+        elif stripped.startswith("{") and stripped.endswith("}"):
+            body = line
+        else:
+            continue
+        try:
+            obj = json.loads(body)
+        except (ValueError, RecursionError):
+            continue
+        if not isinstance(obj, dict) or wanted.isdisjoint(obj):
+            continue
+        depth = 0
+        for token in _JSON_TOKEN.finditer(body):
+            if token[0] in "{[":
+                depth += 1
+            elif token[0] in "}]":
+                depth -= 1
+            elif depth == 1 and token[0].endswith(":"):
+                name = json.loads(token[0][:-1])
+                if name in wanted:
+                    yield start + token.start(), start + token.end(), name
+
+
+def _defined_properties(body: str, wanted: set[str], header_search: bool) -> set[str]:
+    """Recognize Markdown field definitions, first-column labels and links to headers."""
+    hits = set()
+    suffixes = {h.rsplit("-", 1)[-1] for h in _HEADER.findall(body.lower())} if header_search else set()
+    for name in wanted.intersection(re.findall(r"`([A-Za-z]\w*)`", body)):
+        literal = re.escape(f"`{name}`")
+        if (name in suffixes or re.search(r"(?m)^(?:\s*\|\s*)?" + literal + r"\s*\|", body)
+                or re.search(literal + r"\s+(?:field|key|property|is|identifies|contains)\b", body)):
+            hits.add(name)
+    return hits
+
+
 def _signals(text: str, desired: set[str], codes: set[str], phrasing: str) -> set[str]:
     """Recognize requested concepts written as wire names, types and code definitions."""
     signals = set()
@@ -382,13 +460,27 @@ def best_passages(page: Page, source: Download, query: str, task: str, limit: in
                 if header_search or name.startswith("x-") or name == query.lower()}
     header_only = header_search and query.lower() in explicit
     table_search = bool(desired & {"table", "column", "row", "tier"} or header_search or explicit)
+    named_keys, implied_keys = _property_names(intent) if not exact_only else (set(), set())
+    properties = named_keys | implied_keys
+    positions = _object_keys(source.text, properties)
+    key = next(positions, None)
+    property_hits: dict[int, set[str]] = {}
     headers: dict[int, Span] = {}
     skipped_rows = 0
     chunks = []
     size = min(640, limit)
     for start, end, caption in _passages(source.text, size, desired, explicit):
         body = source.text[start:end]
-        if header_only and query.lower() not in _HEADER.findall(body.lower()):
+        if properties:
+            hits = set()
+            while key and key[0] < end:
+                if start <= key[0] and key[1] <= end:
+                    hits.add(key[2])
+                key = next(positions, None)
+            hits.update(_defined_properties(body, properties, header_search))
+            if hits:
+                property_hits[start] = hits
+        if header_only and query.lower() not in _HEADER.findall(body.lower()) and start not in property_hits:
             continue
         if exact_only and fields.isdisjoint(re.findall(r"\w+", body.lower())):
             continue
@@ -408,7 +500,8 @@ def best_passages(page: Page, source: Download, query: str, task: str, limit: in
             if table_search:
                 heading = source.text[caption[0]:min(caption[1], caption[0] + size)]
         chunks.append((page.doc_id, source.sha256, start, end, heading, body))
-    match = " OR ".join(f'"{word}"' for word in dict.fromkeys(terms + sorted(fields)))
+    extra = {name for hits in property_hits.values() for name in hits} - set(terms)
+    match = " OR ".join(f'"{word}"' for word in dict.fromkeys(terms + sorted(fields | extra)))
     with closing(sqlite3.connect(":memory:")) as conn:
         rows = rank_chunks(conn, chunks, match, source.sha256)
 
@@ -473,6 +566,13 @@ def best_passages(page: Page, source: Download, query: str, task: str, limit: in
                 if matches:
                     signals.update("header:" + name for name in matches)
                     weight += 12 + 6 * min(4, len(matches)) + 12 * (start in headers)
+        if start in property_hits:
+            signals.update("json:" + name for name in property_hits[start])
+            weight += 12 + 16 * bool(named_keys & property_hits[start])
+            # A definition linking the header to this property is stronger
+            # evidence than an unrelated object's field table or a sample ID.
+            if header_search and any(h.rsplit("-", 1)[-1] in property_hits[start] for h in _HEADER.findall(body)):
+                weight += 24
         candidates.append(_Candidate(start, end, found, names, concepts, signals, weight))
 
     chosen = []
@@ -491,7 +591,7 @@ def best_passages(page: Page, source: Download, query: str, task: str, limit: in
                 # Generic mentions of the same topic add little after a field
                 # definition. Keep additional fields and independent signals.
                 if not ((c.fields | c.names) - covered or
-                        any(s.startswith("header:") or s.isdigit() for s in c.signals - covered)):
+                        any(s.startswith(("header:", "json:")) or s.isdigit() for s in c.signals - covered)):
                     return (0, 0)
             if len(chosen) >= 3 and not (c.fields | c.signals | c.names) - covered:
                 return (0, 0)

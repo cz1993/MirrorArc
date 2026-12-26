@@ -5,6 +5,14 @@ All notable changes to MirrorArc are documented here. Format loosely follows
 
 ## Unreleased — Product guides
 
+- Retrieve short JSON keys from examples and Markdown definitions alongside HTTP
+  headers. For webhook tasks, favor the passage linking the event `id` to the
+  delivery header. Keep the existing passage limits and exact source citations.
+- Compare the [Fields build](docs/benchmarks/README.md) with web-only sessions on
+  20 repeated tickets and four new API tasks. Save 12 rounds and check the
+  [webhook ID definition](docs/benchmarks/fields-evidence.json) separately from header
+  names in the live runs and the [80-request replay](docs/benchmarks/fields-replay.json).
+
 - Use task qualifiers to rank guides for short searches. Recognize feature names under
   overview and preview titles, including organization webhooks. Preserve publisher
   citations and the existing source and passage budgets.

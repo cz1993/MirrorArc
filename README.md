@@ -124,28 +124,30 @@ The server needs no API key and does not open your vault.
 ### Does it reduce web lookups?
 
 [Compare web access with and without MirrorArc](https://cz1993.github.io/MirrorArc/benchmarks/).
-Across 160 sessions on 20 tasks, native web calls fell from **300 to 100** with the Selection
+Across 192 sessions on 24 tasks, native web calls fell from **370 to 119** with the Fields
 build. Both modes had web access. These counts exclude MirrorArc’s requests to publishers.
 
 | Agent | Strict checks, web → MCP | Web calls | Uncached tokens | Elapsed time |
 |---|---:|---:|---:|---:|
-| Codex | 320/320 → 320/320 | 130 → 54 | −18.6% | −16.7% |
-| Claude Code | 304/320 → 296/320 | 170 → 46 | −63.5% | −41.2% |
+| Codex | 384/384 → 384/384 | 152 → 65 | −11.5% | −17.2% |
+| Claude Code | 368/384 → 384/384 | 218 → 54 | −63.8% | −46.9% |
 
-Five Claude Code replies included prose before otherwise correct JSON. Two were web-only
-and three used MirrorArc. The strict scores retain those failures. Token counts include
-output and separately reported helpers. On four new tasks, both agents finished sooner.
-Codex used 20.6% more uncached tokens and Claude Code used 47.1% fewer.
+Two web-only Claude Code replies added prose before eight correct JSON values.
+Both scored zero under the strict format rule. On the four unseen tasks, both agents
+scored 64/64 in each mode. They made 67 native web calls with web alone and 28 with
+MirrorArc. Uncached tokens include output and reported helper usage.
 
-**Did page selection improve?** Replaying the same 64 requests raised reference page
-coverage from **114/128 to 126/128**. The four webhook packages matched **24/24 header
-names**, up from 12/24. They still missed the standalone `id` field in the Anthropic excerpts.
+Compared with the previous MCP build on 20 repeated tasks, both agents finished
+slightly sooner. Codex used 18.8% more uncached tokens and Claude Code used 3.2% more.
+On the unseen tasks, both builds returned identical packages for the same requests.
 
-In [live webhook trials](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds&task=webhooks),
-native web calls fell from 13 to 8 and both clients kept perfect scores. Across
-[all 16 repeated tasks](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds),
-calls rose from 63 to 70 and both agents took longer than with the previous build.
-Only the replay held the requests and sources fixed.
+**Webhook evidence.** All four new packages included the passage linking the JSON
+field `id` to the `webhook-id` header, up from zero on the previous build. All six header
+names remained present. In [live webhook trials](docs/benchmarks/README.md#what-happened-on-webhooks),
+both agents kept perfect scores. They made 14 native web calls with web only,
+8 with the previous MCP build and 4 with the new one. The [fixed-request replay](docs/benchmarks/fields-replay.json)
+isolates the retrieval change from variations in live agent behavior.
+
 [Read the method](docs/benchmarks/README.md) or [inspect every round](docs/benchmarks/ROUNDS.md).
 
 [![Web calls and task results with and without MirrorArc](docs/benchmarks/overview.svg)](docs/benchmarks/RESULTS.md)

@@ -13,11 +13,11 @@ import sys
 FOLDER = Path(__file__).resolve().parents[1] / "docs" / "benchmarks"
 AGENTS = {"codex": "Codex", "claude": "Claude Code"}
 SETS = {"original": "Original", "transfer": "Transfer", "heldout": "Adapters",
-        "integrations": "Integrations", "operations": "Operations"}
+        "integrations": "Integrations", "operations": "Operations", "interfaces": "Interfaces"}
 FIRST_BUILD = {"original": "Original", "transfer": "Compact", "heldout": "Coverage",
-               "integrations": "Tables", "operations": "Selection"}
+               "integrations": "Tables", "operations": "Selection", "interfaces": "Fields"}
 REPLAYS = {("Compact", "Coverage"): "replay.json", ("Coverage", "Tables"): "table-replay.json",
-           ("Tables", "Selection"): "selection-replay.json"}
+           ("Tables", "Selection"): "selection-replay.json", ("Selection", "Fields"): "fields-replay.json"}
 COUNTERS = {
     "correct", "main_input", "cache_reads", "main_output", "helper_uncached", "elapsed_ms",
     "web_calls", "packages", "first_guides", "first_terms", "publisher_terms", "order",
@@ -160,30 +160,45 @@ def comparison(label, before, after):
     return f"| {label} | {n} | {score} | {counts} | {seconds} | {calls} |"
 
 
-def replay_table(replay, tasks, rows, before_build, after_build):
+def replay_table(replay, tasks, rows, before_build, after_build, *, current_requests=False):
     """Match each replay to the first package from the same agent, task and round."""
     keys = ("guides", "terms", "text_bytes", "passages")
+    anchor = after_build if current_requests else before_build
+    compare_bytes = (before_build, after_build) == ("Selection", "Fields")
+    side = 1 if current_requests else 0
+    fields = {"task_set", "round", "agent", "task", *keys}
+    if compare_bytes:
+        fields.add("unchanged")
     baseline = {(r["kind"], r["round"], r["agent"], r["task"]): r for r in rows
-                if r["build"] == before_build and r["mode"] == "mcp"}
+                if r["build"] == anchor and r["mode"] == "mcp"}
     require(baseline, "Missing replay baseline")
     for item in replay:
-        require(set(item) == {"task_set", "round", "agent", "task", *keys}, "Unexpected replay field")
+        require(set(item) == fields, "Unexpected replay field")
         identity = (item["task_set"], item["round"], item["agent"], item["task"])
         require(identity in baseline, "Unknown or repeated request")
-        before = baseline.pop(identity)
+        saved = baseline.pop(identity)
         for key in keys:
             values = item[key]
             require(len(values) == 2 and all(type(v) is int and v >= 0 for v in values), "Invalid replay count")
-        require(item["guides"][0] == before["first_guides"] and item["terms"][0] == before["first_terms"],
+        require(item["guides"][side] == saved["first_guides"] and item["terms"][side] == saved["first_terms"],
                 "Replay differs from recorded first package")
         task = tasks[item["task_set"]]["tasks"][item["task"]]
-        require(item["guides"][1] <= 2 and item["terms"][1] <= possible(task)
-                and (item["guides"][1] or not item["terms"][1]), "Invalid replay coverage")
+        for n, matches in zip(item["guides"], item["terms"]):
+            require(n <= 2 and matches <= possible(task) and (n or not matches), "Invalid replay coverage")
+        if compare_bytes:
+            require(type(item["unchanged"]) is bool and
+                    (not item["unchanged"] or all(item[k][0] == item[k][1] for k in keys)),
+                    "Inconsistent package comparison")
     require(not baseline, "Missing request from replay")
-    path = REPLAYS[before_build, after_build]
-    lines = ["", f"### {before_build} → {after_build}", "",
-             f"[{len(replay)} saved requests]({path})", "",
-             "| Set | Guides | Terms | Text bytes | Passages |", "|---|---:|---:|---:|---:|"]
+    path = "fields-recheck.json" if current_requests else REPLAYS[before_build, after_build]
+    suffix = f" on {anchor} requests" if compare_bytes else ""
+    lines = ["", f"### {before_build} → {after_build}{suffix}", "",
+             f"[{len(replay)} saved requests]({path})", ""]
+    if compare_bytes:
+        count = sum(r["unchanged"] for r in replay)
+        lines.extend([f"Both builds returned byte-identical packages on {count}/{len(replay)} requests "
+                      "when given the same source bytes and timestamps.", ""])
+    lines.extend(["| Set | Guides | Terms | Text bytes | Passages |", "|---|---:|---:|---:|---:|"])
     for kind, name in SETS.items():
         group = [r for r in replay if r["task_set"] == kind]
         if not group:
@@ -270,6 +285,44 @@ def integration_table(checks, rows, replay):
     return lines
 
 
+def field_table(checks, rows, replay):
+    """Separate lexical matches from a complete statement linking the event and delivery IDs."""
+    stages = {"Selection": "Selection live", "Replay": "Fields replay", "Fields": "Fields live"}
+    require(checks.keys() == stages.keys(), "Missing webhook field comparison")
+    expected = {(r["build"], r["agent"], r["round"]): (r["first_terms"], r["first_guides"])
+                for r in rows if r["build"] in ("Selection", "Fields") and r["mode"] == "mcp"
+                and r["kind"] == "integrations" and r["task"] == "webhooks"}
+    expected.update({("Replay", r["agent"], r["round"]): (r["terms"][1], r["guides"][1])
+                     for r in replay if r["task_set"] == "integrations" and r["task"] == "webhooks"})
+    lines = ["", "## Webhook JSON field evidence", "",
+             "Each [first package](fields-evidence.json) can supply six header names, one OpenAI event "
+             "type and one standalone Anthropic `id`. The final column requires the complete line "
+             "linking the event’s `id` to `webhook-id` on the pinned Anthropic page. This extra "
+             "check does not affect the eight answer checks. Replay reuses the Selection requests.", "",
+             "| Run | Headers | Event type | Standalone `id` | ID linked to header |", "|---|---:|---:|---:|---:|"]
+    flags = {"event", "standalone_id", "id_definition"}
+    for stage, label in stages.items():
+        entries = checks[stage]
+        for item in entries:
+            require(set(item) == {"agent", "round", "openai", "anthropic", *flags}, "Unexpected webhook field")
+            key = stage, item["agent"], item["round"]
+            require(type(item["round"]) is int and key in expected, "Unknown or duplicate webhook package")
+            terms, guides = expected.pop(key)
+            a, b = item["openai"], item["anthropic"]
+            require(all(type(item[k]) is bool for k in flags) and type(a) is type(b) is int
+                    and 0 <= a <= 3 and 0 <= b <= 3
+                    and a + b + item["event"] + item["standalone_id"] == terms
+                    and bool(a or item["event"]) + bool(b or item["standalone_id"]) <= guides
+                    and (not item["id_definition"] or (b and item["standalone_id"])),
+                    "Impossible webhook field evidence")
+        n = len(entries)
+        headers = sum(r["openai"] + r["anthropic"] for r in entries)
+        counts = [sum(r[k] for r in entries) for k in ("event", "standalone_id", "id_definition")]
+        lines.append(f"| {label} | {headers}/{6*n} | {counts[0]}/{n} | {counts[1]}/{n} | {counts[2]}/{n} |")
+    require(not expected, "Missing webhook field package")
+    return lines
+
+
 def round_report(tasks, measurements):
     """One offline record per round, showing every pair without quoting any reply."""
     validate(tasks, measurements)
@@ -296,7 +349,7 @@ def round_report(tasks, measurements):
     return "\n".join(lines)
 
 
-def render(tasks, measurements, replays, header_checks, integration_checks):
+def render(tasks, measurements, replays, header_checks, integration_checks, field_checks, recheck):
     validate(tasks, measurements)
     groups = measurements["rounds"]
     builds = list(measurements["wheels"])
@@ -318,7 +371,7 @@ def render(tasks, measurements, replays, header_checks, integration_checks):
              "[Prompts and answer keys](tasks.json)", "",
              f"{len(rows)} sessions across {len(groups)} rounds and {len(builds)} builds. "
              "Each pair runs one ticket with the same agent in both modes.", "",
-             "Read each row from web only to web plus MirrorArc, except in the build comparison. "
+             "Read each row from web only to web plus MirrorArc, except in the build comparisons. "
              "Checks and native web calls are totals. Each session has eight checks. Tokens and "
              "seconds are means per session. Percentages use unrounded totals. Negative means less.", "",
              f"## {latest} compared with web only", "", *header("Task set and agent")]
@@ -396,28 +449,30 @@ def render(tasks, measurements, replays, header_checks, integration_checks):
                          f"{sum(r['web_calls'] for r in enabled)} | {sum(r['packages'] for r in enabled)} |")
 
     require(replays.keys() == REPLAYS.keys(), "Missing replay comparison")
+    lines.extend(field_table(field_checks, rows, replays["Selection", "Fields"]))
     lines.extend(header_table(header_checks, rows, replays["Coverage", "Tables"]))
     lines.extend(integration_table(integration_checks, rows, replays["Tables", "Selection"]))
     lines.extend(["", "## Replay of fixed requests", "",
-                  "The newer server repeated the earlier first requests with the same publisher index "
-                  "and budgets. Neither agent ran during replay. Text bytes measure the agent view. "
+                  "Each comparison holds the first requests, publisher files and budgets fixed. "
+                  "Neither agent ran during replay. Text bytes measure the agent view. "
                   "Indented rows show subsets of the preceding task set."])
     for pair in reversed(REPLAYS):
         lines.extend(replay_table(replays[pair], tasks, rows, *pair))
-    if len(builds) > 1:
-        prior = builds[-2]
-        lines.extend(["", f"## {prior} MCP → {latest} MCP", "",
+        if pair == ("Selection", "Fields"):
+            lines.extend(replay_table(recheck, tasks, rows, *pair, current_requests=True))
+    for prior, current in reversed(REPLAYS):
+        lines.extend(["", f"## {prior} MCP → {current} MCP", "",
                       "These are separate live trials on common tickets. Search results, model responses, "
                       "cache hits and network latency can change between builds.", "", *header("Task set and agent")])
         for kind, name in SETS.items():
             for agent, client in AGENTS.items():
-                a, b = (select(build, kind, agent) for build in (prior, latest))
+                a, b = (select(build, kind, agent) for build in (prior, current))
                 if a and b:
                     lines.append(comparison(f"{name} · {client}", paired(a)[1], paired(b)[1]))
         common = {g["task_set"] for g in groups if g["build"] == prior}
         for agent, client in AGENTS.items():
             arms = [[r for r in rows if r["build"] == build and r["agent"] == agent
-                     and r["kind"] in common and r["mode"] == "mcp"] for build in (prior, latest)]
+                     and r["kind"] in common and r["mode"] == "mcp"] for build in (prior, current)]
             lines.append(comparison(f"All repeated tasks · {client}", *arms))
             if "integrations" in common:
                 webhook_arms = [[r for r in arm if r["task"] == "webhooks"] for arm in arms]
@@ -526,7 +581,10 @@ def main():
     integration_checks = json.loads((FOLDER / "selection-evidence.json").read_bytes())
     require("Tables" not in integration_checks, "Duplicate Tables evidence")
     integration_checks["Tables"] = json.loads((FOLDER / "integration-evidence.json").read_bytes())
-    for name, output in [("RESULTS.md", render(tasks, measurements, replays, header_checks, integration_checks)),
+    field_checks = json.loads((FOLDER / "fields-evidence.json").read_bytes())
+    recheck = json.loads((FOLDER / "fields-recheck.json").read_bytes())
+    results = render(tasks, measurements, replays, header_checks, integration_checks, field_checks, recheck)
+    for name, output in [("RESULTS.md", results),
                          ("ROUNDS.md", round_report(tasks, measurements)),
                          ("overview.svg", chart(tasks, measurements))]:
         path = FOLDER / name
