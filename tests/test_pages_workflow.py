@@ -36,6 +36,10 @@ def test_pages_deploy_path_enforces_repository_and_artifact_scans_in_order() -> 
 
     assert '"examples/uswds/**"' in workflow
     assert '"scripts/prepare_uswds_demo.py"' in workflow
+    assert '"scripts/prepare_product_guides.py"' in workflow
+    assert '"examples/product-guides/**"' in workflow
+    assert build.index("prepare_product_guides.py") < build.index('for demo_vault in "$guide_vault" "$uswds_vault"')
+    assert '--uswds-catalog "$uswds_vault/CATALOG.html"' in build
     for source in ("docs/benchmarks/**", "docs/assets/mirrorarc-*.jpg", "scripts/benchmark.html",
                    "scripts/report_docs_mcp.py"):
         assert f'"{source}"' in workflow

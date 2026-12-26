@@ -16,12 +16,14 @@ ingested as a file, and no checksum or freshness claim is made for a remote page
 The `reference-only` designation applies to the external material. We link to documentation,
 engineering articles and announcements. We include no page bodies, screenshots, logos, code
 samples or third-party files. The publishers have no role in the exercises or their review.
-The generated catalog and packs stay local. Neither enters the USWDS Pages build.
+The public site embeds the 16 registered packages and serves the same JSON bytes for
+download from its static articles. Each practice and case declares the repository license,
+public sensitivity and clearance for redistribution. The builder verifies the exact pair of
+local hashes before freezing a public example. Custom packages stay local.
 
-The three JPEGs in `docs/assets` are captures of MirrorArc itself. They show the USWDS
-workspace, its date-of-birth relationship map and the independently authored tool-call
-exercise. They contain no screenshots of publisher sites. The Pages project overview
-uses these same captures.
+The three JPEGs in `docs/assets` show the field guide, the parcel exercise and its relationship
+map. They are browser captures of MirrorArc. They contain no screenshots of publisher sites.
+The README and the Pages project overview use the same captures.
 
 ## Documentation MCP benchmark
 
@@ -38,7 +40,7 @@ the repository.
 
 ## U.S. Web Design System (USWDS)
 
-The public flagship uses 144 English-language documentation extracts collected on 2026-12-17
+The [USWDS demo](https://cz1993.github.io/MirrorArc/uswds/) uses 144 English-language documentation extracts collected on 2026-12-17
 from the [USWDS site](https://designsystem.digital.gov/sitemap.xml). The agency's
 [site license](https://github.com/uswds/uswds-site/blob/main/LICENSE.md) places the project in
 the U.S. public domain and applies the worldwide [CC0 dedication](uswds/LICENSE.md).

@@ -9,7 +9,10 @@ owner: MirrorArc
 markdown_category: authoritative_markdown_source
 authority: independent-example
 source_url: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
-license: reference-only
+license: AGPL-3.0-or-later
+source_rights: reference-only
+sensitivity: public
+redistribution: cleared
 ---
 
 # Claude API · Request a JSON schema

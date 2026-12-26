@@ -75,7 +75,9 @@ def stage(vault: Path) -> dict:
                     or meta.get("source_url") != url or f"]({url})" not in body
                     or meta.get("domain") != domain or meta.get("type") != "source-ref"
                     or meta.get("authority") != "independent-example"
-                    or meta.get("license") != "reference-only" or f"Checked {checked}" not in body):
+                    or meta.get("owner") != "MirrorArc" or meta.get("license") != "AGPL-3.0-or-later"
+                    or meta.get("source_rights") != "reference-only" or meta.get("sensitivity") != "public"
+                    or meta.get("redistribution") != "cleared" or f"Checked {checked}" not in body):
                 raise ValueError(f"Guide provenance mismatch: {path}")
             notes[path] = raw
     vault.mkdir()
@@ -96,18 +98,21 @@ def freeze_tasks(vault: Path, spec: dict) -> list[dict]:
             vault, domain, name=label, query=recipe["query"], max_files=2,
             permitted_types=["native-source"],
         )
+        paths = {key + ".md", key + "-case.md"}
         result = freeze_context(
             vault, definition_id=saved["definition"]["definition_id"],
+            reviewed_public_sources={path: spec["docs"][path]["sha256"] for path in paths},
             task=recipe["task"] + " Cite the linked URLs. Distinguish the fictional case from "
             "product behavior. Flag missing evidence. Work offline and take no external actions.",
         )
         document = result["document"]
-        paths = {key + ".md", key + "-case.md"}
-        if not document["offline_complete"] or {item["source_path"] for item in document["items"]} != paths:
+        if (not document["offline_complete"] or document["warnings"] or document["sensitivity"] != "public"
+                or {item["source_path"] for item in document["items"]} != paths):
             raise ValueError(f"Expected the complete practice and case for {key}")
         for item in document["items"]:
             record = spec["docs"][item["source_path"]]
-            if (item["source_hash"] != record["sha256"] or record["url"] not in item["excerpt"]
+            if (item["sensitivity"] != "public" or item["redistribution"] != "cleared"
+                    or item["source_hash"] != record["sha256"] or record["url"] not in item["excerpt"]
                     or spec["checked"] not in item["excerpt"]):
                 raise ValueError(f"Missing or changed citation for {key}")
         payload = (vault / result["output_path"]).read_bytes()

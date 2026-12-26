@@ -11,6 +11,8 @@ owner: MirrorArc
 
 # Start here — OpenAI & Anthropic field guide
 
+Try a parcel lookup. Two requests finish in reverse order. Match each reply to its request using the OpenAI or Claude API practice below.
+
 Pick the product you use. Each practice comes with a test case and a **Download agent context** button. The JSON contains the task, both records and their source links. Read it before giving it to a local agent. **Selection** exports a separate list of metadata.
 
 ## Reuse a handbook

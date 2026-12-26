@@ -9,7 +9,10 @@ owner: MirrorArc
 markdown_category: authoritative_markdown_source
 authority: independent-example
 source_url: https://www.anthropic.com/research/writing-tools-for-agents
-license: reference-only
+license: AGPL-3.0-or-later
+source_rights: reference-only
+sensitivity: public
+redistribution: cleared
 ---
 
 # Claude tools · Test partial failure

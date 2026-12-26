@@ -28,17 +28,38 @@ CATALOG_DATA_RE = re.compile(
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
 WIKI_LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-SITE_TITLE = "MirrorArc | U.S. Web Design System demo"
 CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 PROJECT_DESCRIPTION = (
     "MirrorArc is an open-source, local-first Python toolkit for governed AI documentation, "
     "source-preserving Markdown mirrors, knowledge graphs, provenance, and durable agent context."
 )
-SITE_DESCRIPTION = (
-    "Explore 144 linked U.S. Web Design System pages in MirrorArc. Follow a design decision "
-    "from a form pattern to a component, its accessibility tests and the original guidance."
-)
 REPOSITORY_URL = "https://github.com/cz1993/MirrorArc"
+
+
+@dataclass(frozen=True)
+class Demo:
+    label: str
+    path: str
+    description: str
+    notice: str
+
+    @property
+    def root(self) -> str:
+        return "../" if self.path else "./"
+
+
+GUIDES = Demo(
+    "OpenAI & Anthropic field guide", "",
+    "Choose from 16 tasks for ChatGPT, Claude, Codex, Claude Code and both APIs. "
+    "Check a practice against its test case and download the JSON context for your agent.",
+    "MirrorArc wrote these exercises. The publisher pages are linked for reference only.",
+)
+USWDS = Demo(
+    "U.S. Web Design System", "uswds/",
+    "Explore 144 linked U.S. Web Design System pages in MirrorArc. Follow a design decision "
+    "from a form pattern to a component, its accessibility tests and the original guidance.",
+    "USWDS extracts are provided under CC0. MirrorArc wrote the guide. No government endorsement is implied.",
+)
 
 
 @dataclass(frozen=True)
@@ -117,7 +138,7 @@ def _date_text(value: object) -> str:
     return text[:10] if re.fullmatch(r"\d{4}-\d{2}-\d{2}.*", text) else ""
 
 
-def _documents(payload: dict[str, Any]) -> list[DiscoveryDocument]:
+def _documents(payload: dict[str, Any], demo: Demo) -> list[DiscoveryDocument]:
     raw_content = payload.get("document_content", {})
     if not isinstance(raw_content, dict) or "INDEX.md" not in raw_content:
         raise ValueError("content-enabled catalog must include INDEX.md")
@@ -131,7 +152,8 @@ def _documents(payload: dict[str, Any]) -> list[DiscoveryDocument]:
         markdown = content["text"]
         metadata, body = _frontmatter(markdown)
         title = str(metadata.get("title") or Path(path).stem).strip()
-        slug_base = _slugify(path.removesuffix(".md"))
+        # Reserve /documents/index/ and all existing article URLs for the USWDS archive.
+        slug_base = "field-guide" if demo == GUIDES and path == "INDEX.md" else _slugify(path.removesuffix(".md"))
         slug = slug_base
         counter = 2
         while slug in used_slugs:
@@ -455,6 +477,8 @@ def _static_document_page(
     document: DiscoveryDocument,
     aliases: dict[str, DiscoveryDocument],
     base_url: str,
+    demo: Demo,
+    pack: str | None,
 ) -> str:
     canonical = _document_url(base_url, document)
     title = f"{document.title} | MirrorArc"
@@ -472,6 +496,9 @@ def _static_document_page(
     if metadata.get("license") == "CC0-1.0":
         structured["license"] = CC0_URL
         structured["isBasedOn"] = metadata["source_url"]
+    elif metadata.get("source_url"):
+        structured["citation"] = metadata["source_url"]
+    workspace = "../../" + demo.path
     updated = _date_text(metadata.get("updated"))
     created = _date_text(metadata.get("created"))
     if updated:
@@ -502,31 +529,33 @@ def _static_document_page(
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
             '<header><div class="topbar"><a class="brand" href="../../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
-            '<a href="../../project/">Project</a><a href="../../benchmarks/">Benchmark</a><a href="../">Documentation</a><a href="../../">Interactive portal</a>',
+            '<a href="../../project/">Project</a><a href="../../benchmarks/">Benchmark</a>',
+            f'<a href="{workspace}documents/">Documentation</a><a href="{workspace}">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
             '<main class="page"><p class="eyebrow">Public evidence document</p>',
             f"<h1>{escape(document.title)}</h1><p class=\"lede\">{escape(document.description)}</p>",
             '<div class="meta">',
             "".join(f'<span class="chip">{escape(chip)}</span>' for chip in chips),
             f'<span class="chip">{escape(document.path)}</span></div>',
-            f'<div class="actions"><a class="button" href="../../#map={quote(document.path)}">Explore relationships</a>',
+            f'<div class="actions"><a class="button" href="{workspace}#open={quote(document.path)}">Open in workspace</a>',
+            f'<a class="button secondary" download href="../../packs/{pack}">Download agent context</a>' if pack else "",
+            f'<a class="button secondary" href="{workspace}#map={quote(document.path)}">Explore relationships</a>',
             f'<a class="button secondary" href="{escape(_raw_document_url(base_url, document), quote=True)}">Read Markdown</a></div>',
             '<article class="markdown-body">',
             body,
             truncation,
             "</article>",
-            f'<footer>Independent MirrorArc demo. USWDS text extracts are provided under <a href="{CC0_URL}">CC0</a>. The guide is by MirrorArc. No government endorsement is implied.</footer>',
+            f'<footer>Independent MirrorArc demo. {escape(demo.notice)}</footer>',
             "</main>\n</body>\n</html>\n",
         ]
     )
 
 
-def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> str:
-    canonical = urljoin(base_url, "documents/")
-    description = (
-        "Browse U.S. Web Design System components, accessibility tests, patterns, design tokens, "
-        "utilities and guidance. Open a document to read it, check its source or explore related records."
-    )
+def _documents_index_page(documents: list[DiscoveryDocument], base_url: str, demo: Demo) -> str:
+    canonical = urljoin(base_url, demo.path + "documents/")
+    description = demo.description
+    title = f"MirrorArc | {demo.label} documentation index"
+    root = "../../" if demo.path else "../"
     items = "".join(
         f'<li><a href="{escape(_document_url(base_url, document), quote=True)}">{escape(document.title)}</a>'
         f'<p>{escape(document.description)}</p><span class="chip">{escape(document.path)}</span></li>'
@@ -535,7 +564,7 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> 
     structured = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        "name": "MirrorArc | USWDS documentation index",
+        "name": title,
         "description": description,
         "url": canonical,
         "hasPart": [
@@ -549,18 +578,19 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> 
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
             _meta_tags(
-                title="MirrorArc | USWDS documentation index",
+                title=title,
                 description=description,
                 canonical=canonical,
                 page_type="website",
             ),
-            "<title>MirrorArc | USWDS documentation index</title>\n",
+            f"<title>{escape(title)}</title>\n",
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
             '<header><div class="topbar"><a class="brand" href="../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
-            '<a href="../project/">Project</a><a href="../benchmarks/">Benchmark</a><a href="../">Interactive portal</a>',
+            f'<a href="{root}project/">Project</a><a href="{root}benchmarks/">Benchmark</a><a href="../">Interactive portal</a>',
+            '<a href="../../documents/">Product guides</a>' if demo == USWDS else '<a href="../uswds/documents/">USWDS</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
-            '<main class="page"><p class="eyebrow">U.S. Web Design System</p>',
+            f'<main class="page"><p class="eyebrow">{escape(demo.label)}</p>',
             '<h1>Documentation index</h1>',
             f'<p class="lede">{escape(description)}</p>',
             f'<p>{len(documents)} public Markdown records are available as semantic HTML and raw Markdown.</p>',
@@ -621,18 +651,23 @@ def _project_page(base_url: str) -> str:
             '<a class="button secondary" href="../">Explore the live demo</a></div>',
             '<h2>What MirrorArc does</h2>',
             '<p>MirrorArc turns changing Office files, PDFs, GitHub repositories, datasets, and Markdown notes into a linked, source-backed knowledge workspace. Originals stay authoritative while deterministic Markdown mirrors remain refreshable and inspectable.</p>',
-            '<h2>Try the U.S. Web Design System demo</h2>',
-            '<a href="../"><img class="screenshot" src="../assets/mirrorarc-index-tutorial.jpg" alt="Open the USWDS workspace and its searchable collection"></a>',
-            '<p>Should a birthday field use a calendar? Start with the <a href="../documents/23-patterns-create-a-user-profile-date-of-birth/">date of birth pattern</a>. Follow its references to a component and its test checklist. Check the links awaiting review against the source text.</p>',
-            f'<p>This independent demo adapts public <a href="https://designsystem.digital.gov/">USWDS</a> text under <a href="{CC0_URL}">CC0</a>. See the <a href="{REPOSITORY_URL}/blob/main/examples/DATA_PROVENANCE.md">source register and reuse notes</a>.</p>',
-            '<a href="../#map=23_patterns/create-a-user-profile-date-of-birth.md"><img loading="lazy" class="screenshot" src="../assets/mirrorarc-relationship-map.jpg" alt="Explore components linked to the date of birth pattern"></a>',
-            '<h2 id="guides">OpenAI and Anthropic product guides</h2>',
-            '<p>Which tool result belongs to which request? Try the fictional parcel exercise. '
-            'The local field guide includes 16 tasks, test cases, and downloadable context packages. '
-            'Each practice links to its publisher references.</p>',
-            f'<a class="button" href="{REPOSITORY_URL}/blob/main/examples/README.md#product-guides">Build the guide locally</a> '
-            f'<a class="button secondary" href="{REPOSITORY_URL}/blob/main/examples/product-guides/25_openai-api/tools.md">Read the practice</a>',
-            '<img loading="lazy" class="screenshot" src="../assets/mirrorarc-agent-context.jpg" alt="Review a task and its sources before downloading the agent context">',
+            '<h2 id="guides">Try the OpenAI &amp; Anthropic field guide</h2>',
+            '<p>Two parcel lookups finish in reverse order. Which result belongs to each request? '
+            'Open a practice, follow its test case and give your agent the same evidence.</p>',
+            '<div class="actions"><a class="button" href="../#open=25_openai-api/tools.md">Try the OpenAI API example</a>'
+            '<a class="button secondary" href="../#open=26_claude-api/tools.md">Try the Claude API example</a></div>',
+            '<a href="../"><img class="screenshot" src="../assets/mirrorarc-index-tutorial.jpg" alt="Browse 16 practices in the OpenAI and Anthropic field guide"></a>',
+            '<h2>Check what your agent will read</h2>',
+            '<p>Expand <strong>Review task</strong> and download the JSON. Each package contains one practice, '
+            'its fictional test case and links to the publisher pages. MirrorArc wrote the examples.</p>',
+            '<a href="../#open=25_openai-api/tools.md"><img loading="lazy" class="screenshot" src="../assets/mirrorarc-agent-context.jpg" alt="Review the parcel request and download the two records as JSON"></a>',
+            '<p>Use the <a href="../#map=25_openai-api/tools.md">relationship map</a> to trace the practice to the test case. '
+            'For a larger collection, follow a birth date question through 144 pages of the '
+            '<a href="../uswds/">U.S. Web Design System demo</a>.</p>',
+            '<a href="../#map=25_openai-api/tools.md"><img loading="lazy" class="screenshot" src="../assets/mirrorarc-relationship-map.jpg" alt="Follow links from the function calling practice to its test case"></a>',
+            f'<p><a href="{REPOSITORY_URL}/blob/main/examples/README.md#product-guides">Build the guide locally</a> · '
+            f'<a href="{REPOSITORY_URL}/blob/main/docs/DOCS_MCP.md">Use the documentation MCP</a> · '
+            f'<a href="{REPOSITORY_URL}/blob/main/examples/DATA_PROVENANCE.md">Check sources and rights</a></p>',
             '<h2>How much did the documentation tools help?</h2>',
             '<p>Compare Codex and Claude Code on the same tickets with and without MirrorArc. '
             'Inspect the checks passed, native web calls, uncached tokens and time by round.</p>',
@@ -653,24 +688,27 @@ def _homepage(
     index_document: DiscoveryDocument,
     aliases: dict[str, DiscoveryDocument],
     base_url: str,
+    demo: Demo,
+    has_packs: bool,
 ) -> str:
-    title = SITE_TITLE
+    title = f"MirrorArc | {demo.label}"
+    workspace_url = urljoin(base_url, demo.path)
     structured = {
         "@context": "https://schema.org",
         "@graph": [
             {
                 "@type": "WebSite",
                 "name": "MirrorArc",
-                "alternateName": SITE_TITLE,
-                "url": base_url,
-                "description": SITE_DESCRIPTION,
+                "alternateName": title,
+                "url": workspace_url,
+                "description": demo.description,
                 "sameAs": REPOSITORY_URL,
             },
             {
                 "@type": "SoftwareApplication",
                 "name": "MirrorArc",
-                "url": base_url,
-                "description": SITE_DESCRIPTION,
+                "url": workspace_url,
+                "description": demo.description,
                 "applicationCategory": "DeveloperApplication",
                 "operatingSystem": "Cross-platform",
                 "isAccessibleForFree": True,
@@ -682,8 +720,8 @@ def _homepage(
     }
     metadata = "".join(
         [
-            _meta_tags(title=title, description=SITE_DESCRIPTION, canonical=base_url, page_type="website"),
-            f'<link rel="alternate" type="text/markdown" href="{escape(urljoin(base_url, "INDEX.md"), quote=True)}" title="MirrorArc public demo index">\n',
+            _meta_tags(title=title, description=demo.description, canonical=workspace_url, page_type="website"),
+            f'<link rel="alternate" type="text/markdown" href="{escape(urljoin(workspace_url, "INDEX.md"), quote=True)}" title="MirrorArc public demo index">\n',
             f'<link rel="sitemap" type="application/xml" href="{escape(urljoin(base_url, "sitemap.xml"), quote=True)}">\n',
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
         ]
@@ -697,13 +735,27 @@ def _homepage(
     if viewport not in html:
         raise ValueError("catalog HTML is missing the expected viewport metadata")
     html = html.replace(viewport, viewport + metadata, 1)
-    # Only hosted catalogs should navigate outside the workspace.
-    html = html.replace(
-        '<div class="cover" id="cover">',
-        '<nav class="demo-nav" aria-label="Demo"><a aria-current="page" href="./">Workspace</a>'
-        '<a href="./project/#guides">Product guides</a>'
-        '<a href="./benchmarks/">MCP benchmark</a></nav><div class="cover" id="cover">', 1,
+    # Hosted navigation is deliberately absent from portable catalogs.
+    current = ' aria-current="page"'
+    cover = '<div class="cover" id="cover">'
+    nav = (
+        f'<nav class="demo-nav" aria-label="Demo"><a{current if demo == GUIDES else ""} href="{demo.root}">Product guides</a>'
+        f'<a href="{demo.root}benchmarks/">Benchmark</a>'
+        f'<a{current if demo == USWDS else ""} href="{demo.root}uswds/">USWDS</a>'
+        f'<a data-project href="{demo.root}project/">About</a></nav>'
     )
+    html = html.replace(cover, nav + cover, 1)
+    if has_packs:
+        guide_button = re.search(r'<button [^>]*id="guide-button".*?</button>', html)
+        if not guide_button or "25_openai-api/tools.md" not in aliases:
+            raise ValueError("Missing the field guide entry point")
+        html = html.replace(
+            guide_button[0],
+            '<p class="task-intro">Download a practice and its test case as one context package for your agent.</p>'
+            '<div class="task-start"><button type="button" class="primary-button teal" id="try-example" '
+            'data-start-task="25_openai-api/tools.md">Try a parcel lookup <span data-icon="right"></span></button>'
+            + guide_button[0] + "</div>", 1,
+        )
 
     body = render_markdown(
         _without_leading_title(index_document.markdown, index_document.title),
@@ -713,14 +765,14 @@ def _homepage(
     prerendered = "".join(
         [
             '<div class="document-view" id="document-view" data-prerendered="INDEX.md">',
-            '<article class="document-sheet"><p class="doc-eyebrow">U.S. Web Design System · Workspace guide</p>',
+            f'<article class="document-sheet"><p class="doc-eyebrow">{escape(demo.label)} · Workspace guide</p>',
             f"<h1>{escape(index_document.title)}</h1>",
             '<div class="doc-meta"><span class="status-pill">public example</span><span class="status-pill">crawlable HTML</span></div>',
             '<div class="doc-actions">',
-            f'<a class="primary-button teal" href="{escape(urljoin(base_url, "documents/"), quote=True)}">Browse documentation</a>',
+            f'<a class="primary-button teal" href="{escape(urljoin(workspace_url, "documents/"), quote=True)}">Browse documentation</a>',
             f'<a class="secondary-button" href="{escape(urljoin(base_url, "project/"), quote=True)}">About MirrorArc</a>',
-            '<a class="secondary-button" href="./benchmarks/">MCP benchmark</a>',
-            f'<a class="secondary-button" href="{escape(urljoin(base_url, "INDEX.md"), quote=True)}">Read Markdown</a>',
+            f'<a class="secondary-button" href="{demo.root}benchmarks/">MCP benchmark</a>',
+            f'<a class="secondary-button" href="{escape(urljoin(workspace_url, "INDEX.md"), quote=True)}">Read Markdown</a>',
             "</div><div class=\"markdown-body\">",
             body,
             "</div></article></div>",
@@ -729,8 +781,9 @@ def _homepage(
     placeholder = '<div class="document-view" id="document-view"></div>'
     if placeholder not in html:
         raise ValueError("catalog HTML is missing the expected document-view placeholder")
-    routes = {doc.path: f"./documents/{doc.slug}/" for doc in aliases.values()}
-    prerendered += f'<script id="public-routes" type="application/json">{_json_for_script(routes)}</script>'
+    routes = {doc.path: f"{demo.root}documents/{doc.slug}/" for doc in aliases.values()}
+    previous = ' data-previous="./uswds/"' if has_packs else ""
+    prerendered += f'<script{previous} id="public-routes" type="application/json">{_json_for_script(routes)}</script>'
     return html.replace(placeholder, prerendered, 1)
 
 
@@ -777,53 +830,78 @@ def _write_benchmark(output_dir: Path, base_url: str) -> None:
         shutil.copyfile(source, assets / source.name)
 
 
-def build_discovery_site(
-    catalog_path: Path,
-    output_dir: Path,
-    *,
-    base_url: str,
-) -> dict[str, Any]:
-    if not base_url.startswith("https://") or not base_url.endswith("/"):
-        raise ValueError("base URL must be an absolute HTTPS URL ending in /")
-    if output_dir.resolve() == Path("/"):
-        raise ValueError("refusing to use / as the output directory")
+def _publish_packs(payload: dict[str, Any], folder: Path) -> dict[str, str]:
+    """Publish only registered, complete frozen examples, using the exact bytes shown in the UI."""
+    register = Path(__file__).resolve().parents[1] / "examples/product-guides/guides.json"
+    spec = json.loads(register.read_bytes())
+    expected = {key + ".md": key.split("_", 1)[1].replace("/", "-") + ".json" for key in spec["tasks"]}
+    packs = payload.get("frozen_downloads", [])
+    if (len(packs) != len(expected) or {d["entry"]: d["filename"] for d in packs} != expected
+            or len(set(expected.values())) != len(expected)):
+        raise ValueError("Expected one registered context package per practice")
+    hashes = {row["context_id"]: row["output_hash"]
+              for row in payload["knowledge_projection"]["context_packs"] if row["freshness_state"] == "current"}
+    result = {}
+    files = {}
+    for entry in packs:
+        filename = entry["filename"]
+        raw = entry["json"].encode("utf-8")
+        pack = json.loads(raw)
+        pair = {entry["entry"], entry["entry"].removesuffix(".md") + "-case.md"}
+        if (not re.fullmatch(r"[a-z0-9-]+\.json", filename)
+                or hashlib.sha256(raw).hexdigest() != hashes.get(pack["context_id"])
+                or pack["sensitivity"] != "public" or pack["warnings"] or not pack["offline_complete"]
+                or len(pack["items"]) != 2 or {item["source_path"] for item in pack["items"]} != pair):
+            raise ValueError("Expected a current, cleared practice and test case")
+        for item in pack["items"]:
+            path = item["source_path"]
+            if (item["sensitivity"] != "public" or item["redistribution"] != "cleared"
+                    or item["source_hash"] != spec["docs"][path]["sha256"]):
+                raise ValueError("Package contains an unreviewed source")
+            result[path] = filename
+        files[filename] = raw
+    folder.mkdir(exist_ok=True)
+    for filename, raw in files.items():
+        (folder / filename).write_bytes(raw)
+    return result
 
+
+def _write_workspace(
+    catalog_path: Path, output_dir: Path, base_url: str, demo: Demo,
+    sitemap_records: list[tuple[str, str]], used_slugs: set[str],
+) -> int:
+    folder = output_dir / demo.path
+    workspace_url = urljoin(base_url, demo.path)
     catalog_html = catalog_path.read_text(encoding="utf-8")
     payload = _catalog_payload(catalog_html)
-    documents = _documents(payload)
+    documents = _documents(payload, demo)
     aliases = _aliases(documents)
-    index_document = next(document for document in documents if document.path == "INDEX.md")
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    documents_dir = output_dir / "documents"
-    documents_dir.mkdir(parents=True, exist_ok=True)
-
-    (output_dir / "index.html").write_text(
-        _homepage(catalog_html, index_document, aliases, base_url),
+    index_document = documents[0]
+    if any(doc.slug in used_slugs for doc in documents):
+        raise ValueError("Duplicate article URL across public demos")
+    used_slugs.update(doc.slug for doc in documents)
+    if demo != GUIDES and payload.get("frozen_downloads"):
+        raise ValueError("Only the reviewed field guide may include context downloads")
+    downloads = {}
+    if demo == GUIDES and "frozen_downloads" in payload:
+        downloads = _publish_packs(payload, output_dir / "packs")
+    (folder / "documents").mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(
+        _homepage(catalog_html, index_document, aliases, base_url, demo, bool(downloads)),
         encoding="utf-8",
     )
-    (output_dir / "INDEX.md").write_text(index_document.markdown, encoding="utf-8")
-    (documents_dir / "index.html").write_text(
-        _documents_index_page(documents, base_url),
-        encoding="utf-8",
-    )
-    project_dir = output_dir / "project"
-    project_dir.mkdir(parents=True, exist_ok=True)
-    (project_dir / "index.html").write_text(_project_page(base_url), encoding="utf-8")
-    _write_benchmark(output_dir, base_url)
+    (folder / "INDEX.md").write_text(index_document.markdown, encoding="utf-8")
+    (folder / "documents/index.html").write_text(_documents_index_page(documents, base_url, demo), encoding="utf-8")
 
     catalog_records: list[dict[str, Any]] = []
-    sitemap_records = [
-        (base_url, _date_text(index_document.metadata.get("updated"))),
-        (urljoin(base_url, "project/"), ""),
-        (urljoin(base_url, "benchmarks/"), ""),
-        (urljoin(base_url, "documents/"), ""),
-    ]
+    sitemap_records.append((workspace_url, _date_text(index_document.metadata.get("updated"))))
+    sitemap_records.append((urljoin(workspace_url, "documents/"), ""))
     for document in documents:
-        destination = documents_dir / document.slug
+        filename = downloads.get(document.path)
+        destination = output_dir / "documents" / document.slug
         destination.mkdir(parents=True, exist_ok=True)
         (destination / "index.html").write_text(
-            _static_document_page(document, aliases, base_url),
+            _static_document_page(document, aliases, base_url, demo, filename),
             encoding="utf-8",
         )
         (destination / "index.md").write_text(document.markdown, encoding="utf-8")
@@ -842,8 +920,75 @@ def build_discovery_site(
                 "truncated": document.truncated,
                 "source_url": document.metadata.get("source_url", ""),
                 "license": document.metadata.get("license", "AGPL-3.0"),
+                **({"context_url": urljoin(base_url, f"packs/{filename}"),
+                    "source_rights": document.metadata["source_rights"]} if filename else {}),
             }
         )
+
+    llms_lines = [
+        "# MirrorArc\n\n",
+        f"> {demo.description}\n\n",
+        f"{demo.notice} Links marked proposed await review.\n\n",
+        "## Start here\n\n",
+        f"- [Interactive portal]({workspace_url}): relationship map, document view, metadata, and context packs\n",
+        f"- [MCP benchmark]({urljoin(base_url, 'benchmarks/')}): paired Codex and Claude Code measurements\n",
+        f"- [Project overview]({urljoin(base_url, 'project/')}): purpose, differentiators, installation, and source repository\n",
+        f"- [Beginner tutorial]({urljoin(workspace_url, 'INDEX.md')}): raw Markdown entry point\n",
+        f"- [Crawlable documentation index]({urljoin(workspace_url, 'documents/')}): semantic HTML pages\n",
+        f"- [Agent-readable catalog]({urljoin(workspace_url, 'catalog.json')}): document metadata and canonical URLs\n",
+        f"- [Source repository]({REPOSITORY_URL}): code, templates, tests, and provenance\n\n",
+        f"- [Product guides]({base_url}) · [USWDS]({urljoin(base_url, 'uswds/')})\n\n",
+        "## Public documents\n\n",
+    ]
+    llms_lines.extend(
+        f"- [{document.title}]({_raw_document_url(base_url, document)}): {document.description}\n"
+        for document in documents
+    )
+    (folder / "llms.txt").write_text("".join(llms_lines), encoding="utf-8")
+    (folder / "catalog.json").write_text(
+        json.dumps(
+            {
+                "name": f"MirrorArc | {demo.label}",
+                "description": demo.description,
+                "homepage": workspace_url,
+                "project_url": urljoin(base_url, "project/"),
+                "benchmark_url": urljoin(base_url, "benchmarks/"),
+                "repository": REPOSITORY_URL,
+                "document_count": len(catalog_records),
+                "documents": catalog_records,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return len(documents)
+
+
+def build_discovery_site(
+    catalog_path: Path,
+    output_dir: Path,
+    *,
+    base_url: str,
+    uswds_catalog: Path | None = None,
+) -> dict[str, Any]:
+    if not base_url.startswith("https://") or not base_url.endswith("/"):
+        raise ValueError("base URL must be an absolute HTTPS URL ending in /")
+    if output_dir.resolve() == Path("/"):
+        raise ValueError("refusing to use / as the output directory")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    sitemap_records = [(urljoin(base_url, page), "") for page in ("project/", "benchmarks/")]
+    used_slugs: set[str] = set()
+    count = _write_workspace(catalog_path, output_dir, base_url, GUIDES, sitemap_records, used_slugs)
+    if uswds_catalog is not None:
+        count += _write_workspace(uswds_catalog, output_dir, base_url, USWDS, sitemap_records, used_slugs)
+
+    project_dir = output_dir / "project"
+    project_dir.mkdir(parents=True, exist_ok=True)
+    (project_dir / "index.html").write_text(_project_page(base_url), encoding="utf-8")
+    _write_benchmark(output_dir, base_url)
 
     sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>\n',
@@ -861,47 +1006,10 @@ def build_discovery_site(
         encoding="utf-8",
     )
 
-    llms_lines = [
-        "# MirrorArc\n\n",
-        f"> {SITE_DESCRIPTION}\n\n",
-        "This independent MirrorArc demo links U.S. Web Design System (USWDS) documentation and accessibility tests. The source extracts are CC0. Links marked proposed await review.\n\n",
-        "## Start here\n\n",
-        f"- [Interactive portal]({base_url}): relationship map, document view, metadata, and context packs\n",
-        f"- [MCP benchmark]({urljoin(base_url, 'benchmarks/')}): paired Codex and Claude Code measurements\n",
-        f"- [Project overview]({urljoin(base_url, 'project/')}): purpose, differentiators, installation, and source repository\n",
-        f"- [Beginner tutorial]({urljoin(base_url, 'INDEX.md')}): raw Markdown entry point\n",
-        f"- [Crawlable documentation index]({urljoin(base_url, 'documents/')}): semantic HTML pages\n",
-        f"- [Agent-readable catalog]({urljoin(base_url, 'catalog.json')}): document metadata and canonical URLs\n",
-        f"- [Source repository]({REPOSITORY_URL}): code, templates, tests, and provenance\n\n",
-        "## Public documents\n\n",
-    ]
-    llms_lines.extend(
-        f"- [{document.title}]({_raw_document_url(base_url, document)}): {document.description}\n"
-        for document in documents
-    )
-    (output_dir / "llms.txt").write_text("".join(llms_lines), encoding="utf-8")
-    (output_dir / "catalog.json").write_text(
-        json.dumps(
-            {
-                "name": SITE_TITLE,
-                "description": SITE_DESCRIPTION,
-                "homepage": base_url,
-                "project_url": urljoin(base_url, "project/"),
-                "benchmark_url": urljoin(base_url, "benchmarks/"),
-                "repository": REPOSITORY_URL,
-                "document_count": len(catalog_records),
-                "documents": catalog_records,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     return {
-        "documents": len(documents),
+        "documents": count,
         "sitemap_urls": len(sitemap_records),
         "homepage": base_url,
     }
@@ -912,11 +1020,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("catalog_html", type=Path)
     parser.add_argument("output_directory", type=Path)
     parser.add_argument("--base-url", required=True)
+    parser.add_argument("--uswds-catalog", type=Path)
     args = parser.parse_args(argv)
     result = build_discovery_site(
         args.catalog_html,
         args.output_directory,
         base_url=args.base_url,
+        uswds_catalog=args.uswds_catalog,
     )
     print(
         "pages discovery: "

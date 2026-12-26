@@ -12,6 +12,8 @@ on:
       - "scripts/report_docs_mcp.py"
       - "docs/benchmarks/**"
       - "docs/assets/mirrorarc-*.jpg"
+      - "scripts/prepare_product_guides.py"
+      - "examples/product-guides/**"
       - "scripts/prepare_uswds_demo.py"
       - "examples/uswds/**"
       - "template/_meta/profile.yml"
@@ -48,7 +50,7 @@ jobs:
         run: python scripts/no_data_scan.py
       - name: Install MirrorArc
         run: python -m pip install -e .
-      - name: Build public USWDS documentation demo
+      - name: Build product guides, MCP benchmark and USWDS demo
         env:
           PYTHON: python
         run: scripts/build_pages_demo.sh "$RUNNER_TEMP/site"

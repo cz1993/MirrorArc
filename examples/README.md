@@ -1,17 +1,10 @@
 # MirrorArc examples
 
-## U.S. Web Design System flagship
-
-[Try the public demo](https://cz1993.github.io/MirrorArc/). The [USWDS snapshot](uswds/)
-contains 144 native Markdown extracts and a guide. The offline build registers the extracts
-and proposes 278 distinct directed references with line evidence. Only explicit citations are
-used. No reviewer decision is simulated.
-
-From an installed source checkout run `scripts/build_pages_demo.sh "$(mktemp -d)"` to build
-the site or follow the [quickstart](../docs/quickstart.md) to serve it locally. See the
-[provenance register](DATA_PROVENANCE.md) for the CC0 license and selection details.
-
 ## Product guides
+
+[Open the flagship demo](https://cz1993.github.io/MirrorArc/) and choose **Try a parcel lookup**.
+You can download the [sample JSON](https://cz1993.github.io/MirrorArc/packs/openai-api-tools.json)
+or compare the two API exercises below.
 
 The [OpenAI and Anthropic field guide](product-guides/INDEX.md) covers six products in
 16 tasks. Each task includes a practical decision, a fictional test case, two links to
@@ -85,6 +78,17 @@ Build in a new directory and verify the downloads. Keep prior frozen files for c
 For a future editor extension, plugin or Model Context Protocol (MCP) integration, use the same
 metadata preview, task definition and frozen export. Keep the product scope and show the sources
 before passing content to an agent. This example includes no connector or automatic web refresh.
+
+## U.S. Web Design System
+
+[Explore the larger demo](https://cz1993.github.io/MirrorArc/uswds/). The [USWDS snapshot](uswds/)
+contains 144 native Markdown extracts and a guide. The offline build registers the extracts
+and proposes 278 distinct directed references with line evidence. Only explicit citations are
+used. No reviewer decision is simulated.
+
+From an installed source checkout run `scripts/build_pages_demo.sh "$(mktemp -d)"` to build
+the site or follow the [quickstart](../docs/quickstart.md) to serve it locally. See the
+[provenance register](DATA_PROVENANCE.md) for the CC0 license and selection details.
 
 ## Ontario electricity · Office and repository workflows
 

@@ -33,7 +33,9 @@
   if (published) {
     const links = document.createElement("div");
     links.className = "public-links";
-    links.innerHTML = '<a href="./documents/">Documents</a><a href="./project/">About MirrorArc</a>';
+    links.innerHTML = '<a href="./documents/">Documents</a>';
+    const about = $(".demo-nav [data-project]");
+    if (about) links.appendChild(about.cloneNode(true));
     $("#help-dialog .modal-body").appendChild(links);
   }
   const workspaceTitle = (guide?.title || "").replace(/^Start here\s*[—:–-]\s*/i, "");
@@ -44,7 +46,14 @@
   $(".type-row").hidden = new Set(records.map(recordType)).size < 2;
   if (taskByPath.size) {
     $("#cover-label").textContent = "Product guide";
-    $("#guide-button").firstChild.textContent = "Find agent packs ";
+    const start = $("#try-example");
+    if (start && taskByPath.has(start.dataset.startTask)) {
+      start.addEventListener("click", () => {
+        selectNode(pathToNode.get(start.dataset.startTask));
+        $(".agent-pack details").open = true;
+      });
+    }
+    $("#guide-button").firstChild.textContent = start ? "How it works " : "Find agent packs ";
     $("#cover").classList.add("task-guide");
     $("#global-search-input").placeholder = "Search guides and examples…";
   }
