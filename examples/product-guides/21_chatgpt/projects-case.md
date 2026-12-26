@@ -9,7 +9,10 @@ owner: MirrorArc
 markdown_category: authoritative_markdown_source
 authority: independent-example
 source_url: https://openai.com/academy/projects/
-license: reference-only
+license: AGPL-3.0-or-later
+source_rights: reference-only
+sensitivity: public
+redistribution: cleared
 ---
 
 # ChatGPT Projects · Test a missing baseline

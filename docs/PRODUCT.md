@@ -124,11 +124,12 @@ portal is metadata-only. `--include-content` is an explicit local-review mode an
 vault's sensitivity and redistribution limits. JavaScript renders backend report semantics; it does
 not infer independent relationships, authority, or lifecycle state.
 
-The [local product guides](../examples/README.md#product-guides) explicitly embed frozen
-JSON packs in a standalone catalog. The browser downloads the same bytes that the backend
-froze for each task. It does not execute tasks or generate packs. Standard catalogs and the
-public USWDS demo exclude these downloads. A local file hash covers the authored exercise.
-Linked external documentation must be checked separately.
+The [public field guide](https://cz1993.github.io/MirrorArc/) embeds 16 frozen JSON packages.
+Each pairs a MirrorArc practice and a fictional test case. The [standalone build](../examples/README.md#product-guides)
+works offline. Both serve the exact bytes frozen for each task. The browser never executes the
+task or generates a new package. The hashes cover MirrorArc's files. Check changing details
+against the linked publications. Standard catalogs and the separate
+[USWDS demo](https://cz1993.github.io/MirrorArc/uswds/) exclude downloads of frozen context.
 
 The public [MCP comparison](https://cz1993.github.io/MirrorArc/benchmarks/) pairs each
 agent's web-only and MirrorArc sessions by ticket and round. It exposes the same validated

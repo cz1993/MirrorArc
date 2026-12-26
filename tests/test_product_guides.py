@@ -14,6 +14,9 @@ import sys
 import pytest
 
 from mirrorarc.catalog import build_report, render_html
+from mirrorarc.context_assembly import freeze_context
+from mirrorarc.context_assembly.builder import ContextAssemblyError
+from mirrorarc.relationships.store import RelationshipStore
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "examples/product-guides"
@@ -61,7 +64,7 @@ def test_pinned_inputs_fail_closed(tmp_path, monkeypatch):
         demo.stage(output)
 
 
-def test_product_guide_tasks_and_frozen_evidence(tmp_path):
+def test_product_guide_tasks_and_frozen_evidence(tmp_path, monkeypatch):
     vault = tmp_path / "vault"
     run(ROOT / "scripts/prepare_product_guides.py", vault)
     assert "OK" in run(vault / "tools/lint_vault.py")
@@ -79,6 +82,16 @@ def test_product_guide_tasks_and_frozen_evidence(tmp_path):
     packs = {item["context_id"]: item for item in graph["context_packs"]}
     assert len(packs) == len(data["frozen_downloads"]) == len(graph["context_definitions"]) == 16
     assert {d["entry"] for d in data["frozen_downloads"]} == {key + ".md" for key in spec["tasks"]}
+    # Neither substituted bytes nor an extra output path may enter the published site.
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import build_pages_discovery as pages
+
+    original, *remaining = data["frozen_downloads"]
+    for replacement in ({"filename": "../unregistered.json"}, {"json": original["json"] + " "}):
+        changed = [{**original, **replacement}, *remaining]
+        with pytest.raises(ValueError, match="registered|cleared"):
+            pages._publish_packs({**data, "frozen_downloads": changed}, tmp_path / "packs")
+    assert not (tmp_path / "packs").exists()
     paths = []
     pack_ids = {}
     for download in data["frozen_downloads"]:
@@ -91,7 +104,8 @@ def test_product_guide_tasks_and_frozen_evidence(tmp_path):
         assert hashlib.sha256(raw).hexdigest() == stored["output_hash"]
         assert pack["budgets"]["serialized_bytes"] == len(raw) <= pack["budgets"]["max_export_bytes"]
         assert stored["freshness_state"] == "current" and pack["offline_complete"]
-        assert pack["warnings"] and "untrusted" in pack["instruction_boundary"]
+        assert not pack["warnings"] and "untrusted" in pack["instruction_boundary"]
+        assert pack["sensitivity"] == "public"
         assert not pack["omissions"] and not pack["relationships"]
         key = download["entry"].removesuffix(".md")
         domain = key.split("/")[0].split("_")[1]
@@ -99,6 +113,7 @@ def test_product_guide_tasks_and_frozen_evidence(tmp_path):
         assert {i["source_path"] for i in pack["items"]} == {key + ".md", key + "-case.md"}
         for rank, item in enumerate(pack["items"], 1):
             name = item["source_path"]
+            assert item["sensitivity"] == "public" and item["redistribution"] == "cleared"
             source = (SNAPSHOT / name).read_bytes()
             assert item["source_hash"] == hashlib.sha256(source).hexdigest()
             assert item["domain"] == domain and item["retrieval"]["rank"] == rank
@@ -121,6 +136,26 @@ def test_product_guide_tasks_and_frozen_evidence(tmp_path):
     custom = json.loads(run(cli, "context", "freeze", "--task", "Check both parcel IDs.", *query))
     doc = custom["document"]
     assert doc["task"] == "Check both parcel IDs."
+    assert doc["sensitivity"] == "local-sensitive" and doc["warnings"]
+    approved = {item["source_path"]: item["source_hash"] for item in doc["items"]}
+    with pytest.raises(ContextAssemblyError, match="differs from reviewed"):
+        freeze_context(vault, definition_id=doc["definition"]["definition_id"],
+                       reviewed_public_sources={**approved, "25_openai-api/tools.md": "0" * 64})
+    # An explicit restriction in the ledger still wins over a reviewed public file.
+    export = RelationshipStore.export
+
+    def restricted_graph(store, **options):
+        graph = export(store, **options)
+        for item in graph["artifacts"]:
+            if item["path"] == "25_openai-api/tools.md":
+                item["metadata"]["sensitivity"] = "local-sensitive"
+        return graph
+
+    with monkeypatch.context() as mp:
+        mp.setattr(RelationshipStore, "export", restricted_graph)
+        with pytest.raises(ContextAssemblyError, match="not cleared"):
+            freeze_context(vault, definition_id=doc["definition"]["definition_id"],
+                           reviewed_public_sources=approved)
     assert "function_call_output" in str(doc) and "tool_use_id" not in str(doc)
     # The scanner regression concerns a long fractional part in a lexical score.
     # Compare the exported order with the full-precision FTS ranking.
@@ -141,3 +176,9 @@ def test_product_guide_tasks_and_frozen_evidence(tmp_path):
         custom["context_id"], pack_ids["25_openai-api/tools.md"],
     }
     assert frozen.read_bytes() == original
+    # Matching hashes alone cannot override a restricted declaration.
+    note.write_text(note.read_text().replace("redistribution: cleared", "redistribution: not-cleared"))
+    approved["25_openai-api/tools.md"] = hashlib.sha256(note.read_bytes()).hexdigest()
+    with pytest.raises(ContextAssemblyError, match="not cleared"):
+        freeze_context(vault, definition_id=doc["definition"]["definition_id"],
+                       reviewed_public_sources=approved)

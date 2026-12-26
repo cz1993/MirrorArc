@@ -81,7 +81,7 @@
     },
     "25_openai-api/tools": {
       "query": "tools calls results",
-      "task": "Design a read-only order lookup loop for the OpenAI Responses API. Show the two call-to-result mappings, malformed input handling and a stopping condition in pseudocode."
+      "task": "Two parcel lookups finish in reverse order. Match each result to its request. Write pseudocode for a read-only OpenAI Responses API loop that rejects malformed input and knows when to stop."
     },
     "25_openai-api/schema": {
       "query": "structured schema",
@@ -115,132 +115,132 @@
   "docs": {
     "21_chatgpt/projects.md": {
       "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
-      "sha256": "c83a686e66872fa0945211add20b30aaf767ce9140a45661114943aa4463fa43"
+      "sha256": "e3814c0105fb19879f38b756c02baea38cce66981e04d110e9cf7590f3fac7e7"
     },
     "21_chatgpt/projects-case.md": {
       "url": "https://openai.com/academy/projects/",
-      "sha256": "9bdc5b8415fd8a7e62413c6336bf47e78d632698b01ab6cdbad29d5df9bf2928"
+      "sha256": "84f6c55ddad15dd45dd725d519faf0758188f0d99ab8d2425436f8dd02f1574b"
     },
     "22_claude/projects.md": {
       "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
-      "sha256": "c886c58cadaa1f3b52c96f10d12f2e907dc7698da89db287ec4247c507bddc32"
+      "sha256": "0df30d9599a6e868bf3ab5b587945c88a6e3e7f071c90628c4d9cbfa1d995741"
     },
     "22_claude/projects-case.md": {
       "url": "https://www.anthropic.com/news/projects",
-      "sha256": "779c2ae4baaf09631dfa19ccc343be0032912e96f2e6096a2ed847fd75ecdb32"
+      "sha256": "b1841befb3278c3a91606b5af516a85c7e868cc1792955048c6b05a383e3a505"
     },
     "23_codex/instructions.md": {
       "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-      "sha256": "596c35376fbea77e7cf0bbbd6ce85df9bd3a4b8452305a9ff17c296b5a6bb1c9"
+      "sha256": "6969c4d8f381659df99d64bae7cf5369e5bede17a9007169d50a6f8836d28329"
     },
     "23_codex/instructions-case.md": {
       "url": "https://openai.com/index/harness-engineering/",
-      "sha256": "cddd8f0df2cd8f8d40437b33a1987e34f1be2947ee1de80f7ebd7b8a68e0640e"
+      "sha256": "66dece8c67c12fbedbb80e08fb3a0b3e19611427d6e19dac57cd990a74e9ab14"
     },
     "23_codex/skills.md": {
       "url": "https://learn.chatgpt.com/docs/build-skills",
-      "sha256": "d1cde842d13ec5c41f3df69232131fdebea50f90e416cedc352bf74a1c5729bb"
+      "sha256": "7a6ef941599e051863c779b694b449801c9647d73b553a6c73c43ceca5fa66ac"
     },
     "23_codex/skills-case.md": {
       "url": "https://openai.com/index/introducing-the-codex-app/",
-      "sha256": "fa7eae505d2b96cb5d6b4c9d565b20c2dc451a6a29c8e41cad86a7f4fa5ca632"
+      "sha256": "ff8a25750f1cb1cfaa30265647ca5f70a2d2148f9fa4db43ce5950e5a182799e"
     },
     "23_codex/mcp.md": {
       "url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
-      "sha256": "c7ad8a0a49db7a2d8222c85b9b5f1f1b2115d10e5c72bf1ea5073b65246449dc"
+      "sha256": "3a70c3f76024cbe322b9705f64193f589ebd1de0177114df12d5f11a75c18b05"
     },
     "23_codex/mcp-case.md": {
       "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
-      "sha256": "f50b75c6973807b729fdc8a7d5d284ebb609b32c6bc3e83d20891871577640e3"
+      "sha256": "9670f90090e9f24b69595da339126830eae87ecc3501fd6e5c540ba7b5aede4b"
     },
     "24_claude-code/instructions.md": {
       "url": "https://code.claude.com/docs/en/memory",
-      "sha256": "96288454b618602789e0af15f977075dc65715a443c33a98567a54d59a036493"
+      "sha256": "5f38530ce95ee137ac5351c0a65bf0f2c579e24d22b6100304c4c5689e5f5141"
     },
     "24_claude-code/instructions-case.md": {
       "url": "https://code.claude.com/docs/en/best-practices",
-      "sha256": "09418bf577cf7b5dab0525699ffca18044db0f1e2da43b13df4b942cfc5cad88"
+      "sha256": "2cc570bfc67034b7e0f5aebe10155982668ca496c9e1996f37690d2d94ac05ff"
     },
     "24_claude-code/skills.md": {
       "url": "https://code.claude.com/docs/en/skills",
-      "sha256": "5327a2921f3c359bfb3aa2c7e42abe9b0add900d1c520552e7bfa67960590ee3"
+      "sha256": "571856fb4536c6fa5d458f7cf4c2df3b97edd96a977ccb185ae74094aace1300"
     },
     "24_claude-code/skills-case.md": {
       "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
-      "sha256": "6e2bba72d0ad657fe2ac19fa00ffaa098ec9b583fd2b30de7738cac57945f6d1"
+      "sha256": "51d1a91a9b5a5b9e7b0d8337a590f647d814acdbedbf4de5648db79c4ba3c4e0"
     },
     "24_claude-code/mcp.md": {
       "url": "https://code.claude.com/docs/en/mcp",
-      "sha256": "e7c32ef9a0969b11c2471c279cff0ea880a808534fde3aa856a2debd0eacc1b6"
+      "sha256": "73dd3411314d80f8eded8063e8e76a03eb6b08c59511274b063cbcf56bae4853"
     },
     "24_claude-code/mcp-case.md": {
       "url": "https://www.anthropic.com/news/model-context-protocol",
-      "sha256": "f2b23a19a7b9aad2fc5a81d0db504d9c190b3621c8cb04649ea4913b9d68833e"
+      "sha256": "f01212f844125d10cfd976854264b53c971bb721968f36cb3f63c97b137371ff"
     },
     "25_openai-api/tools.md": {
       "url": "https://developers.openai.com/api/docs/guides/function-calling",
-      "sha256": "aae8bfaf9acfa88c55d956a0686adfe9a921403acf67761a913f6db9af78ade0"
+      "sha256": "e6ea7bfe1157b470f004043fa8025683ef298a343d263ec7533535b8f78f0dc9"
     },
     "25_openai-api/tools-case.md": {
       "url": "https://developers.openai.com/api/docs/guides/safety-best-practices",
-      "sha256": "0486dc4145d8511217ad07524940ad124a85e625428bfcaea29379fc57418358"
+      "sha256": "da5840407eb263ad2ca8277b8ae45b2d80aff83a0b524040de9b50e8c47dc45e"
     },
     "25_openai-api/schema.md": {
       "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
-      "sha256": "e645923ac6889181d1117a1397766bfbd5da4f88847b67b23ff4cd3178b0e769"
+      "sha256": "49708e3a3d513f6c0eda1cb487e79782d84242d25b1751c14a0f739e7217a546"
     },
     "25_openai-api/schema-case.md": {
       "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
-      "sha256": "813a74045ed1710988ca538b03ed3b7a1a8a60153c6f8c0d9d15a0709ee550f1"
+      "sha256": "8352e0872f71a1867284005509c040bb5593a9b3f31147bbb56a6ed7e3bdd6d4"
     },
     "25_openai-api/caching.md": {
       "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
-      "sha256": "eb14f3fdf912c30ab3a7b5e63ed706dd5060c7ad2a2aa956f69ce50ebb6bbc4a"
+      "sha256": "96b5d33036a488e160812ca4059ae17a850536a950398ae099e3bfde27b42088"
     },
     "25_openai-api/caching-case.md": {
       "url": "https://openai.com/index/api-prompt-caching/",
-      "sha256": "5faa09f6725c51aee7c3b4680423236b62ab59489cc41266e0da87f58a455fc2"
+      "sha256": "c9d8264f084636dedba471481295ca1b54d89bc1088ac13ed1573a811fb7aae2"
     },
     "25_openai-api/evals.md": {
       "url": "https://developers.openai.com/api/docs/guides/agent-evals",
-      "sha256": "d9f7de42fad892874ec680bd977e0fb215f9e396ee2ab51c520c69277328c4a2"
+      "sha256": "028a377f8a22d911a308d844eeda578f3cd0e60638e1cf5acb3dbd1b9e0f7a00"
     },
     "25_openai-api/evals-case.md": {
       "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
-      "sha256": "7929a392d0658468b389406939da3195a7b8febf6034613eed1a4da0abacc8f1"
+      "sha256": "309cd4a0570808ed9b39d51d43766bef8a45aed6a7360b4758afff99ecfd0097"
     },
     "26_claude-api/tools.md": {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
-      "sha256": "4a09b55bbe4f6e7181ecd7aac1d6fcb8bfdce83d767bc5e1483e747a7a888496"
+      "sha256": "0dad535d13f1dcfa441b3966d0eb3afcb8243f642d0957cf0248c9c4a29328d3"
     },
     "26_claude-api/tools-case.md": {
       "url": "https://www.anthropic.com/research/writing-tools-for-agents",
-      "sha256": "e437600ddfc45d0537fd9822ba98990fe02954e8f6ebdcbca7b07b1a706eb676"
+      "sha256": "c745af06cac3cca5816429b46a29e33a68a2a08a24853fffcc553f5e34c4943d"
     },
     "26_claude-api/schema.md": {
       "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
-      "sha256": "c965ea030d586832d6fc0ca99aeccba3ca0af664e0bae2fccb9abe1cbffcb3ef"
+      "sha256": "a9c434b52efb3f53337f5a4ccdf86a716f9bc4fd8afafd29ca07c163b27b423d"
     },
     "26_claude-api/schema-case.md": {
       "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
-      "sha256": "1df94cf473f625efdad02a2ba9a10778e9decf268e83ef25490ea7b9549a92ce"
+      "sha256": "ead5790426cb55365aead9451173e48fe8a24db696b9405f831b539820a76ed0"
     },
     "26_claude-api/caching.md": {
       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-      "sha256": "0bae91221c86a9835336ebd5c60bc7159e902a4358818698d64253ea4ba4743d"
+      "sha256": "9893f0b13138dbbe8bcabf0eb8ef7deb96be4dc943fbbb4c832dd58b74bcc9ec"
     },
     "26_claude-api/caching-case.md": {
       "url": "https://claude.com/resources/articles/prompt-caching",
-      "sha256": "f2675a9ceef4386a01e05d8aab91602cbf83682e3cc039fb1a838f5b942f94a6"
+      "sha256": "da82cb945db2f44afeb5f2de0b4c8cb03d8e6449f54166e598962b00ba8d300f"
     },
     "26_claude-api/evals.md": {
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-      "sha256": "3b397604319282b39e0a50a2962bfa2aca7bb0c98faacf618756ea4b946729d7"
+      "sha256": "eae008a089f69b8168fe7d95fbb761ab8d971484db3fff923e99534eceaf4cb4"
     },
     "26_claude-api/evals-case.md": {
       "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
-      "sha256": "ff9bb84eab7af3ab62e410abb67fa5c51434cd50eba1b5a2f1afb27b8e45346e"
+      "sha256": "4a33de0f3cda585cfd9e1993ede9a73d82ca0fd4e5b2ef3ae552830e360695be"
     }
   },
-  "index_sha256": "3d9c5bc9d0983002e1536dd112a3656e077600c2bfedb0c94d566af1ffb4c6cc"
+  "index_sha256": "e4e2e307466e65a407cb3c7dcc4739941020db79bff7d77706c95845b3f21388"
 }

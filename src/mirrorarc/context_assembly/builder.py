@@ -123,7 +123,9 @@ def _refresh_query_sources(root: Path, definition: dict[str, Any]) -> None:
         refresh(root)
 
 
-def _select(root: Path, definition: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+def _select(
+    root: Path, definition: dict[str, Any], *, reviewed_public_sources: dict[str, str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     graph = RelationshipStore(root).export(current_only=True)
     artifacts = {item["artifact_id"]: item for item in graph["artifacts"]}
     graph["relationships"] = [r for r in graph["relationships"] if r["state"] == "accepted"
@@ -180,6 +182,29 @@ def _select(root: Path, definition: dict[str, Any]) -> tuple[list[dict[str, Any]
         selected, diagnostics = retrieve(root, definition, selected, relations)
         ids = {item["artifact_id"] for item in selected}
         relations = [r for r in relations if r["source_artifact_id"] in ids and r["target_artifact_id"] in ids]
+    if reviewed_public_sources is not None:
+        from mirrorarc.review_ledger import split_frontmatter
+
+        # Only a trusted caller can supply an exact, reviewed path/hash set.
+        # Neither a document nor a saved search can opt itself into publication.
+        hashes = {item["source_path"]: item["source_hash"] for item in selected}
+        if (not hashes or hashes != reviewed_public_sources or len(hashes) != len(selected)
+                or any(item["artifact_kind"] != "native-source" or item["source_path"] != item["readable_path"]
+                       for item in selected)):
+            raise ContextAssemblyError("Selection differs from reviewed public sources")
+        for item in selected:
+            path = _safe_path(root, item["source_path"])
+            raw = path.read_bytes() if path else b""
+            if hashlib.sha256(raw).hexdigest() != item["source_hash"]:
+                raise ContextAssemblyError("Reviewed public source changed")
+            declaration, _ = split_frontmatter(raw.decode("utf-8"))
+            policy = artifacts[item["artifact_id"]].get("metadata", {})
+            if (not declaration or declaration.get("sensitivity") != "public"
+                    or declaration.get("redistribution") != "cleared"
+                    or policy.get("sensitivity", "public") not in {"open", "public"}
+                    or policy.get("redistribution", "cleared") not in {"public", "cleared"}):
+                raise ContextAssemblyError("Native source is not cleared for public redistribution")
+            item.update(sensitivity="public", redistribution="cleared")
     return selected, relations, diagnostics
 
 
@@ -361,6 +386,7 @@ def freeze_context(
     definition_id: str = "",
     lens_id: str = "",
     task: str = "Use the cited evidence to complete the declared purpose offline.",
+    reviewed_public_sources: dict[str, str] | None = None,
     **options: Any,
 ) -> dict[str, Any]:
     root = root.expanduser().resolve()
@@ -370,6 +396,10 @@ def freeze_context(
         definition = store.get_definition(definition_id)
         if definition is None:
             raise ContextAssemblyError(f"unknown context definition: {definition_id}")
+        if reviewed_public_sources is not None and definition.get("selection", {}).get("kind") in {
+            "code-evidence", "document-evidence",
+        }:
+            raise ContextAssemblyError("Only native sources can be cleared for public redistribution")
         if definition.get("selection", {}).get("kind") == "code-evidence":
             from mirrorarc.code_intelligence.context import freeze_code_context_definition
 
@@ -383,7 +413,7 @@ def freeze_context(
         raise ContextAssemblyError("freeze requires definition_id or lens_id")
     definition = {key: value for key, value in definition.items() if key not in {"created_at", "updated_at"}}
     _refresh_query_sources(root, definition)
-    selected, relations, diagnostics = _select(root, definition)
+    selected, relations, diagnostics = _select(root, definition, reviewed_public_sources=reviewed_public_sources)
     budgets = {key: min(int(value), _profile_defaults(root)[key]) for key, value in definition["budgets"].items()}
     max_chars = budgets["max_tokens"] * 4
     included: list[dict[str, Any]] = []
@@ -456,6 +486,8 @@ def freeze_context(
     created_at = existing["created_at"] if existing else document["created_at"]
     document["created_at"] = created_at
     payload = bound_export(document)
+    if reviewed_public_sources is not None and not document["offline_complete"]:
+        raise ContextAssemblyError("Reviewed public export is incomplete")
     store.put_definition(definition)
     included = document["items"]
     dependency_items = [{key: item[key] for key in ("artifact_id", "source_hash", "projection_hash", "view_version", "excerpt_hash")} for item in included]

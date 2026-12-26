@@ -5,6 +5,12 @@ All notable changes to MirrorArc are documented here. Format loosely follows
 
 ## Unreleased — Product guides
 
+- Make the OpenAI and Anthropic field guide the default demo. Start with a parcel lookup,
+  trace the two records and download one of 16 reviewed JSON packages. Require pinned hashes
+  and explicit clearance. Keep ordinary exports local by default.
+- Refresh the three screenshots and static articles. Keep the USWDS workspace at
+  [its own address](https://cz1993.github.io/MirrorArc/uswds/) and preserve article and map links.
+
 - Add a [public MCP comparison](https://cz1993.github.io/MirrorArc/benchmarks/) with
   task and round filters. Refresh the workspace, map and agent context screenshots.
   The demo uses synthetic ticket titles and checked measurements only.

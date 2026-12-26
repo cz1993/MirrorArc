@@ -159,6 +159,16 @@ span[data-icon] { display:inline-flex; flex:none }
 .markdown-body,.markdown-body p,.document-sheet p { font-size:15px; line-height:1.7; color:#43495e }
 .document-sheet .doc-eyebrow { font-size:11px; color:var(--rust); letter-spacing:1.4px }
 .task-guide h1 { text-wrap:balance }
+.cover:has(.task-start) { background-image:linear-gradient(90deg,#faf7f0 24%,#faf7f0e8 39%,transparent 64%),var(--reflection); background-size:100% 100%,auto 100% }
+.task-intro { max-width:min(47%, 380px); margin:12px 0 0; color:#30395d; font-size:clamp(14px,1.5cqw,16px); line-height:1.5; text-wrap:balance }
+.task-start { display:flex; align-items:center; flex-wrap:wrap; gap:6px 20px; margin-top:17px }
+.task-start .guide-button { margin:0 }
+@container (max-width:720px) {
+  .cover:has(.task-start) { background-image:linear-gradient(90deg,#faf7f0 15%,#faf7f0ee 44%,#faf7f0c9 59%,transparent 79%),var(--reflection) }
+  .task-intro { max-width:64%; font-size:13px }
+  .task-start .guide-button { display:none }
+  .demo-nav { gap:4px 14px; margin-bottom:14px }
+}
 .agent-pack { margin:0 0 24px; padding:16px; border-radius:8px; background:var(--teal-soft) }
 .agent-pack .doc-actions { margin:0 0 10px }
 .agent-pack summary { cursor:pointer; font-size:13px; text-wrap:balance; color:var(--teal-dark) }

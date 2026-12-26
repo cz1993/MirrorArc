@@ -9,7 +9,10 @@ owner: MirrorArc
 markdown_category: authoritative_markdown_source
 authority: independent-example
 source_url: https://developers.openai.com/api/docs/guides/agent-evals
-license: reference-only
+license: AGPL-3.0-or-later
+source_rights: reference-only
+sensitivity: public
+redistribution: cleared
 ---
 
 # OpenAI API · Build evals from failed lookups

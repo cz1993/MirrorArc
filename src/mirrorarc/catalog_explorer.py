@@ -827,8 +827,9 @@ EXPLORER_JS = r"""
     }
   }
   const hrefForPath = (path) => {
-    if (!path || data.standalone) return "";
+    if (!path) return "";
     if (published) return published.get(path) || "";
+    if (data.standalone) return "";
     return "./" + String(path).split("/").map(encodeURIComponent).join("/");
   };
   const normalizeState = (value) => String(value || "unknown").toLowerCase().replace(/_/g, " ");
@@ -1681,14 +1682,16 @@ EXPLORER_JS = r"""
       body = `<div class="content-unavailable">${icon("book", "large")}<h2>Document body not included</h2><p>${escapeHtml(explanation)}</p></div>`;
     }
     const task = taskByPath.get(node.path);
+    const publicExample = task && task.pack.sensitivity === "public" && !task.pack.warnings.length &&
+      task.pack.items.every(item => item.sensitivity === "public" && item.redistribution === "cleared");
     const actions = task ? `<section class="agent-pack" aria-label="Agent context">
       <div class="doc-actions">
         <button type="button" class="primary-button teal" data-download-pack>${icon("download", "small")}Download agent context</button>
         <button type="button" class="secondary-button" data-copy-pack>${icon("copy", "small")}Copy JSON</button>
       </div>
-      <details><summary>Review task · ${task.pack.items.length} records · ${task.pack.budgets.serialized_bytes.toLocaleString()} bytes · Keep local</summary>
+      <details><summary>Review task · ${task.pack.items.length} records · ${task.pack.budgets.serialized_bytes.toLocaleString()} bytes · ${publicExample ? "Public example" : "Keep local"}</summary>
         <p>${escapeHtml(task.pack.task)}</p>
-        <p>${escapeHtml(task.pack.warnings.join(" "))}</p>
+        ${task.pack.warnings.length ? `<p>${escapeHtml(task.pack.warnings.join(" "))}</p>` : ""}
       </details>
     </section>` : "";
     documentView.innerHTML = `<article class="document-sheet">
@@ -2072,10 +2075,15 @@ EXPLORER_JS = r"""
     if (!state.manualScale && state.view === "map") fitGraph();
   });
 
-  // A public document can open its own graph. Local catalogs ignore URL fragments.
-  const mapPath = published && new URLSearchParams(location.hash.slice(1)).get("map");
-  if (mapPath && published.has(mapPath) && pathToNode.has(mapPath)) {
-    selectNode(pathToNode.get(mapPath), "map");
+  // Deep links can only select published records. Local catalogs ignore URL fragments.
+  const fragment = published && new URLSearchParams(location.hash.slice(1));
+  const mapPath = fragment?.get("map");
+  const startPath = mapPath || fragment?.get("open");
+  if (startPath && published.has(startPath) && pathToNode.has(startPath)) {
+    selectNode(pathToNode.get(startPath), mapPath ? "map" : "content");
+  } else if (mapPath && publicRoutes.dataset.previous && /^2[1-6]_[a-z-]+\/[a-z0-9-]+\.md$/.test(mapPath) && !published.has(mapPath)) {
+    // Keep bookmarks into the previous public workspace working.
+    location.replace(publicRoutes.dataset.previous + "#map=" + encodeURIComponent(mapPath));
   } else {
     render();
   }

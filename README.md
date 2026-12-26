@@ -6,7 +6,7 @@
 
 **Preserve sources. Minimize derived documents. Generate knowledge views when they are needed.**
 
-**[Explore the live workspace](https://cz1993.github.io/MirrorArc/)** ·
+**[Try the OpenAI and Anthropic field guide](https://cz1993.github.io/MirrorArc/)** ·
 **[Compare Codex and Claude Code](https://cz1993.github.io/MirrorArc/benchmarks/)** ·
 [Connect the documentation MCP](docs/DOCS_MCP.md)
 
@@ -16,13 +16,12 @@ original records authoritative, creates deterministic Markdown projections for o
 maintains source-backed relationships, and renders human or agent context without adding a vector
 database or an AI-generated wiki.
 
-**Try a design decision.** Should you ask for a birthday with a calendar? Follow the
-[pattern](https://cz1993.github.io/MirrorArc/documents/23-patterns-create-a-user-profile-date-of-birth/)
-to its [component](https://cz1993.github.io/MirrorArc/documents/21-components-memorable-date/)
-and [accessibility checklist](https://cz1993.github.io/MirrorArc/documents/22-accessibility-tests-memorable-date-accessibility-tests/).
-Find the check that depends on your own implementation.
+**Two parcel lookups finish in reverse order. Which result belongs to which request?**
+[Try the parcel exercise](https://cz1993.github.io/MirrorArc/#open=25_openai-api/tools.md).
+Check the test case, then download the same evidence for your agent. You can try the demo
+without an account, an API key or a local installation.
 
-[![USWDS workspace with 144 searchable records and a link to the MCP benchmark](docs/assets/mirrorarc-index-tutorial.jpg)](https://cz1993.github.io/MirrorArc/)
+[![MirrorArc field guide with 16 practices, searchable examples and a link to the MCP benchmark](docs/assets/mirrorarc-index-tutorial.jpg)](https://cz1993.github.io/MirrorArc/)
 
 ## Why MirrorArc exists
 
@@ -45,25 +44,42 @@ The product principle is:
 | Source changes leave summaries and agent context stale. | **Dependency-aware refresh:** changed sources invalidate only affected projections, relationships, views, reviews, and context. |
 | Sensitive or stale material enters an opaque index. | **Visible governance:** authority, licensing, PII boundaries, lifecycle, freshness, and publication gates remain explicit. |
 
-## Flagship demo · U.S. Web Design System
+## Flagship demo · OpenAI and Anthropic field guide
 
-[Open the public workspace](https://cz1993.github.io/MirrorArc/) and choose **Open workspace guide**.
-The [snapshot](examples/uswds/) connects 144 Markdown extracts across components, accessibility
-tests, patterns, design tokens, utilities and guidance. Search with **⌘ K** or **Ctrl K**.
-Choose **Explore relationships** on a record, then **List** to check which pages cite it.
-The 278 proposed references come from links in the published text. A proposal still needs review.
+[Open the workspace](https://cz1993.github.io/MirrorArc/) and choose **Try a parcel lookup**.
+The [16 practices](examples/README.md#product-guides) cover ChatGPT, Claude, Codex, Claude Code
+and both APIs. Each pairs a practical decision with a fictional test case.
 
-[![Trace the date of birth pattern to the memorable date component](docs/assets/mirrorarc-relationship-map.jpg)](https://cz1993.github.io/MirrorArc/#map=23_patterns/create-a-user-profile-date-of-birth.md)
+1. Compare the [OpenAI Responses API](https://cz1993.github.io/MirrorArc/#open=25_openai-api/tools.md)
+   with the [Claude Messages API](https://cz1993.github.io/MirrorArc/#open=26_claude-api/tools.md).
+   Follow **Try the test case** to see what a correct answer must do.
+2. Open **Review task**. Choose **Download agent context** or **Copy JSON**. The
+   [example package](https://cz1993.github.io/MirrorArc/packs/openai-api-tools.json) contains
+   the task, both records, their hashes and links to the publisher pages.
+3. Give your agent the JSON and ask it to solve the task and cite the records. Check whether
+   it returns the correct status for each parcel even when the second result arrives first.
 
-This independent demonstration adapts [USWDS](https://designsystem.digital.gov/) text under its
-[CC0 dedication](examples/uswds/LICENSE.md). Each page links to its source. It uses native text
-directly. See [provenance and exclusions](examples/DATA_PROVENANCE.md) for the snapshot boundary.
+[![Review the parcel task and its two records before downloading the JSON](docs/assets/mirrorarc-agent-context.jpg)](https://cz1993.github.io/MirrorArc/#open=25_openai-api/tools.md)
+
+**Explore relationships** shows how the practice and test case connect to the saved search
+and frozen package. **Selection** exports metadata only. MirrorArc wrote the examples and
+[links to the original publications](examples/DATA_PROVENANCE.md#product-guides). For a new
+task or current documentation, [connect the MCP server](docs/DOCS_MCP.md).
+
+[![Trace both records to the saved search and frozen context package](docs/assets/mirrorarc-relationship-map.jpg)](https://cz1993.github.io/MirrorArc/#map=25_openai-api/tools.md)
 
 The [documentation index](https://cz1993.github.io/MirrorArc/documents/) works without JavaScript.
 The [project overview](https://cz1993.github.io/MirrorArc/project/),
 [sitemap](https://cz1993.github.io/MirrorArc/sitemap.xml),
 [llms.txt](https://cz1993.github.io/MirrorArc/llms.txt) and
 [catalog.json](https://cz1993.github.io/MirrorArc/catalog.json) provide public discovery routes.
+
+### Explore a larger collection
+
+The [U.S. Web Design System demo](https://cz1993.github.io/MirrorArc/uswds/) connects
+144 [CC0 extracts](examples/uswds/LICENSE.md) with 278 proposed references. Should a birthday
+field use a calendar? Follow the [date of birth pattern](https://cz1993.github.io/MirrorArc/uswds/#map=23_patterns/create-a-user-profile-date-of-birth.md)
+to its component and accessibility checklist. Each article links to its original source.
 
 ## Try the demo locally
 
@@ -81,14 +97,9 @@ python -m http.server 8000 --bind 127.0.0.1 --directory "$site"
 Open [the local workspace](http://127.0.0.1:8000/). The build uses a fixed set of public
 files. Keep all content-enabled catalogs of private or proprietary vaults local.
 
-## Try a product guide with an agent
+### Build the standalone field guide
 
-Two parcel lookups finish in reverse order. How do you match each reply to its request?
-Open the [OpenAI and Anthropic field guide](examples/README.md#product-guides) and compare
-the Responses API with the Claude Messages API. Each practice pairs an original test case with
-links to official documentation, product posts or engineering articles.
-
-From the installed checkout, build a new local workspace.
+To use the field guide offline, build a new workspace in the installed checkout.
 
 ```bash
 guide="$(mktemp -d)/guide"
@@ -99,8 +110,6 @@ Open `CATALOG.html` in that folder. Search for `tool_use_id` or `call_id`, open 
 and expand **Review task**. Choose **Download agent context** to save the frozen JSON or
 **Copy JSON** to paste it into a local agent. **Selection** still exports metadata only.
 [Create a custom pack](examples/README.md#custom-tasks) with your own question.
-
-![Review the task and sources before downloading an agent context package](docs/assets/mirrorarc-agent-context.jpg)
 
 ## Search live documentation over MCP
 

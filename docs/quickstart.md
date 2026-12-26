@@ -4,15 +4,18 @@ Aimed at a technical founder/owner who knows git. ~15 minutes.
 
 ## Preview the flagship example first
 
-Open the **[U.S. Web Design System demo](https://cz1993.github.io/MirrorArc/)** and select
-**Open workspace guide**. Follow **Date of birth** to **Memorable date**, then open its
-accessibility tests. Select **Explore relationships** and **List** to inspect who cites a page.
-The snapshot includes 144 source extracts and one guide. Proposed references await review.
+Open the **[OpenAI and Anthropic field guide](https://cz1993.github.io/MirrorArc/)** and
+choose **Try a parcel lookup**. Two requests finish in reverse order. Read the task, follow
+**Try the test case** and check how the replies should match the requests. Choose **Download
+agent context** to give an agent the exercise and its source links as JSON. No account is
+needed to use the demo.
 
 The [documentation index](https://cz1993.github.io/MirrorArc/documents/) also works without
-JavaScript. Each article links to its original, its Markdown and its relationship map.
+JavaScript. Each practice links to its package, Markdown and relationship map.
+For a larger example, explore the [U.S. Web Design System](https://cz1993.github.io/MirrorArc/uswds/).
+Follow **Date of birth** to **Memorable date** and its accessibility tests.
 
-Choose **[MCP benchmark](https://cz1993.github.io/MirrorArc/benchmarks/)**, then **New tasks**
+Choose **[Benchmark](https://cz1993.github.io/MirrorArc/benchmarks/)**, then **New tasks**
 to compare web calls, time, uncached tokens and answer checks on previously unused tickets.
 Select a task and switch rounds to see how consistent the outcome was. These measurements
 come from saved trials. Opening the page does not call an agent or use account quota.
@@ -28,8 +31,8 @@ PYTHON=python scripts/build_pages_demo.sh "$site"
 python -m http.server 8000 --bind 127.0.0.1 --directory "$site"
 ```
 
-Open [the local portal](http://127.0.0.1:8000/). The build checks the snapshot against its
-[source register](../examples/uswds/sources.json) and scans the output. Use the
+Open [the local portal](http://127.0.0.1:8000/). The build checks both snapshots against
+their [source registers](../examples/DATA_PROVENANCE.md) and scans the output. Use the
 [Ontario example](../examples/README.md) to try Office and repository mirrors.
 Catalogs that embed private or proprietary content must remain local.
 

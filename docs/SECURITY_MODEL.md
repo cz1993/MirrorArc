@@ -95,14 +95,20 @@ included source sensitivity, rights, retention, and redistribution policy and mu
 boundary.
 
 The hosted MirrorArc GitHub Pages portal is a narrow exception for the repository's public demo
-corpus. The offline build stages the USWDS guide and hash-verified Markdown listed in
-`examples/uswds/sources.json` in a new temporary vault. The output path is the only build argument.
-The workflow checks repository provenance and runs the no-data gate before installation.
-It lints the vault and scans both the embedded catalog and the final site. Pages also includes
-three named screenshots of the public examples and a benchmark page built from synthetic
-ticket titles and validated counters. The build has no input for a local benchmark archive.
-Agent replies, quoted publisher evidence and frozen downloads stay outside the site. This exception never
-authorizes publication of any private or proprietary vault.
+corpus. The offline build uses separate temporary vaults for the product guides and USWDS.
+The output directory is its only argument. It checks the Markdown against the pinned registers
+in `examples/product-guides/guides.json` and `examples/uswds/sources.json`. The workflow runs the
+no-data gate before installation, lints both vaults and scans each catalog and the final site.
+
+The field guide publishes 16 MirrorArc-authored example packages. The builder must supply
+the reviewed path and hash of each native source. Each record must also declare public
+sensitivity and clearance for redistribution. Frontmatter alone cannot release a document.
+The site checks each pair and the frozen output hash before publishing the JSON. Custom tasks
+and ordinary exports keep their local defaults. Publisher pages are linked only.
+
+Pages includes three screenshots of the examples and a benchmark built from synthetic ticket
+titles and validated counters. No local benchmark archive, agent reply or quoted publisher
+evidence enters the build. This exception never authorizes publication of any private or proprietary vault.
 
 ## Local Repository Analysis
 
