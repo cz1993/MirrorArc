@@ -26,8 +26,9 @@ affiliated with or endorsed by Ontario, the IESO, or the OEB.
 
 The Catalog cover (src/mirrorarc/catalog_assets/reflection.jpg) is an original,
 AI-generated illustration created for MirrorArc. It depicts a fictional landscape.
-The interface screenshots show the public Ontario example documented in
-examples/DATA_PROVENANCE.md.
+The MirrorArc mark and the illustrated repository banner are original project
+artwork. The screenshots show the OpenAI and Anthropic field guide described in
+examples/DATA_PROVENANCE.md. The examples are independent of both publishers.
 
 The Catalog and public document pages embed a subset of SVG path data from
 Phosphor Icons core 2.1.1 (https://github.com/phosphor-icons/core).

@@ -1,52 +1,58 @@
-# MirrorArc
+[![MirrorArc — Source-linked context for people and AI agents](docs/assets/mirrorarc-banner.svg)](https://cz1993.github.io/MirrorArc/)
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-2979c9)](https://www.python.org/)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-008f83)](LICENSE)
-[![Status: technical alpha](https://img.shields.io/badge/Status-technical%20alpha-f1902f)](#status)
+**[Try the field guide](https://cz1993.github.io/MirrorArc/)** ·
+**[Connect Codex or Claude Code](docs/DOCS_MCP.md)** ·
+**[Explore the benchmark](https://cz1993.github.io/MirrorArc/benchmarks/)** ·
+[Quick start](#quick-start)
 
-**Preserve sources. Minimize derived documents. Generate knowledge views when they are needed.**
+**MirrorArc** turns changing Office files, PDFs and GitHub repositories into local Markdown
+mirrors. Keep the originals, follow the links between records and give your agent a context
+package it can cite. When a source changes, MirrorArc flags the evidence that needs review.
 
-**[Try the OpenAI and Anthropic field guide](https://cz1993.github.io/MirrorArc/)** ·
-**[Compare Codex and Claude Code](https://cz1993.github.io/MirrorArc/benchmarks/)** ·
-[Connect the documentation MCP](docs/DOCS_MCP.md)
+[Technical alpha](#status) · Python 3.11+ · [AGPL-3.0-or-later](LICENSE)
 
-MirrorArc is an open-source, local-first Python toolkit that turns changing Office files, PDFs,
-GitHub repositories, datasets, and Markdown into a governed knowledge-projection system. It keeps
-original records authoritative, creates deterministic Markdown projections for opaque sources,
-maintains source-backed relationships, and renders human or agent context without adding a vector
-database or an AI-generated wiki.
+## Does it reduce web lookups?
 
-**Two parcel lookups finish in reverse order. Which result belongs to which request?**
-[Try the parcel exercise](https://cz1993.github.io/MirrorArc/#open=25_openai-api/tools.md).
-Check the test case, then download the same evidence for your agent. You can try the demo
-without an account, an API key or a local installation.
+Codex and Claude Code made **67.8% fewer native web calls** with MirrorArc in the latest
+[documentation benchmark](docs/benchmarks/README.md). We ran 24 tasks across 192 sessions.
+Both modes had web access. The counts fell from **370 to 119** and exclude MirrorArc’s own
+requests to publishers.
 
-[![MirrorArc field guide with 16 practices, searchable examples and a link to the MCP benchmark](docs/assets/mirrorarc-index-tutorial.jpg)](https://cz1993.github.io/MirrorArc/)
+[![Native web calls in the Fields build. Codex went from 152 to 65 and Claude Code from 218 to 54.](docs/benchmarks/summary.svg)](https://cz1993.github.io/MirrorArc/benchmarks/)
 
-## Why MirrorArc exists
+| Agent | Strict checks, web → MCP | Web calls | Uncached tokens | Elapsed time |
+|---|---:|---:|---:|---:|
+| Codex | 384/384 → 384/384 | 152 → 65 | −11.5% | −17.2% |
+| Claude Code | 368/384 → 384/384 | 218 → 54 | −63.8% | −46.9% |
 
-Generative AI made documentation fast and cheap to create. It did not make a growing collection of
-summaries, entity pages, hubs, and agent notes cheap to verify or maintain. MirrorArc treats every
-durable derivative as a liability that must justify its existence; the information and knowledge
-carried by the sources remain the asset.
+Both agents passed **64/64 checks** in each mode on the four unseen tasks. Two web-only
+Claude Code replies on repeated tasks added prose before correct JSON. The format rule
+gave each reply zero credit. Uncached tokens include output and reported helper usage.
 
-The product principle is:
+**What changed for webhooks?** All four packages now include the passage connecting the
+JSON field `id` to the `webhook-id` header, up from zero in the previous build. They still
+include all six header names. In [live webhook trials](docs/benchmarks/README.md#what-happened-on-webhooks),
+both agents scored perfectly. Together they used 14 native web calls with web only,
+8 with the previous build and 4 with this one.
 
-> **Preserve authoritative records. Treat every durable derivative as a maintenance liability.
-> Generate views instead of accumulating documents.**
+**What did it cost?** On 20 repeated tasks, both agents finished slightly faster than with
+the previous MCP build. Uncached tokens rose 18.8% for Codex and 3.2% for Claude Code.
+On the four new tasks, both builds returned identical packages for the same requests.
 
-| Common failure | MirrorArc's response |
-| --- | --- |
-| Office files, PDFs, spreadsheets, repos, and Markdown stay isolated. | **L1 specular projections:** opaque sources receive stable, source-addressed Markdown read models while originals remain authoritative. |
-| AI documentation creates more files than anyone can govern. | **Anti-proliferation by architecture:** relationships are data and synthesis is a view, not another note by default. |
-| Cross-document meaning is hidden or asserted without evidence. | **Relationship and provenance ledger:** typed connections carry evidence anchors, hashes, generation method, confidence, and review state. |
-| Human readers need interpretation rather than raw extraction. | **L2 knowledge views:** many sources produce a few purpose- and audience-specific reading surfaces that are ephemeral unless pinned or reviewed. |
-| Source changes leave summaries and agent context stale. | **Dependency-aware refresh:** changed sources invalidate only affected projections, relationships, views, reviews, and context. |
-| Sensitive or stale material enters an opaque index. | **Visible governance:** authority, licensing, PII boundaries, lifecycle, freshness, and publication gates remain explicit. |
+[Compare builds](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds) ·
+[See the full results](docs/benchmarks/RESULTS.md) ·
+[Inspect every round](docs/benchmarks/ROUNDS.md) ·
+[Check the fixed-request replay](docs/benchmarks/fields-replay.json)
 
 ## Flagship demo · OpenAI and Anthropic field guide
 
-[Open the workspace](https://cz1993.github.io/MirrorArc/) and choose **Try a parcel lookup**.
+**Two parcel lookups finish in reverse order. Which result belongs to which request?**
+[Try the parcel exercise](https://cz1993.github.io/MirrorArc/#open=25_openai-api/tools.md)
+in your browser. You can test the answer and download the evidence without an account,
+an API key or a local install.
+
+[![MirrorArc field guide with 16 practices, searchable examples and a link to the MCP benchmark](docs/assets/mirrorarc-index-tutorial.jpg)](https://cz1993.github.io/MirrorArc/)
+
 The [16 practices](examples/README.md#product-guides) cover ChatGPT, Claude, Codex, Claude Code
 and both APIs. Each pairs a practical decision with a fictional test case.
 
@@ -81,6 +87,20 @@ The [U.S. Web Design System demo](https://cz1993.github.io/MirrorArc/uswds/) con
 field use a calendar? Follow the [date of birth pattern](https://cz1993.github.io/MirrorArc/uswds/#map=23_patterns/create-a-user-profile-date-of-birth.md)
 to its component and accessibility checklist. Each article links to its original source.
 
+## Search live documentation over MCP
+
+[Connect the local Model Context Protocol (MCP) server](docs/DOCS_MCP.md) to Codex or
+Claude Code. Install the optional tools with `python -m pip install '.[mcp]'` from this
+checkout. The server can read public OpenAI and Anthropic documentation without an
+API key. Your vault stays closed.
+
+> Use MirrorArc to check which ID in the OpenAI webhook payload matches the delivery
+> header. Show the passage that links them and cite the source.
+
+An agent can call `search_documentation` to find guides or pass the task directly to
+`create_context_package`. The compact reply shows cited passages and omissions. MCP
+metadata holds the full package with source hashes. Ask for `view="full"` to export it.
+
 ## Try the demo locally
 
 ```bash
@@ -110,47 +130,6 @@ Open `CATALOG.html` in that folder. Search for `tool_use_id` or `call_id`, open 
 and expand **Review task**. Choose **Download agent context** to save the frozen JSON or
 **Copy JSON** to paste it into a local agent. **Selection** still exports metadata only.
 [Create a custom pack](examples/README.md#custom-tasks) with your own question.
-
-## Search live documentation over MCP
-
-[Connect MirrorArc to Codex or Claude Code](docs/DOCS_MCP.md) with the optional
-`python -m pip install '.[mcp]'` extra. An agent can use `search_documentation` to find
-OpenAI and Anthropic guides or call `create_context_package` with a task directly. The local
-server shows the agent the cited passages and omissions. It returns the complete package
-with source hashes in MCP metadata. Ask for `view="full"` to export it through the agent.
-An agent can check batch limits and result identifiers from separate sections of each guide.
-The server needs no API key and does not open your vault.
-
-### Does it reduce web lookups?
-
-[Compare web access with and without MirrorArc](https://cz1993.github.io/MirrorArc/benchmarks/).
-Across 192 sessions on 24 tasks, native web calls fell from **370 to 119** with the Fields
-build. Both modes had web access. These counts exclude MirrorArc’s requests to publishers.
-
-| Agent | Strict checks, web → MCP | Web calls | Uncached tokens | Elapsed time |
-|---|---:|---:|---:|---:|
-| Codex | 384/384 → 384/384 | 152 → 65 | −11.5% | −17.2% |
-| Claude Code | 368/384 → 384/384 | 218 → 54 | −63.8% | −46.9% |
-
-Two web-only Claude Code replies added prose before eight correct JSON values.
-Both scored zero under the strict format rule. On the four unseen tasks, both agents
-scored 64/64 in each mode. They made 67 native web calls with web alone and 28 with
-MirrorArc. Uncached tokens include output and reported helper usage.
-
-Compared with the previous MCP build on 20 repeated tasks, both agents finished
-slightly sooner. Codex used 18.8% more uncached tokens and Claude Code used 3.2% more.
-On the unseen tasks, both builds returned identical packages for the same requests.
-
-**Webhook evidence.** All four new packages included the passage linking the JSON
-field `id` to the `webhook-id` header, up from zero on the previous build. All six header
-names remained present. In [live webhook trials](docs/benchmarks/README.md#what-happened-on-webhooks),
-both agents kept perfect scores. They made 14 native web calls with web only,
-8 with the previous MCP build and 4 with the new one. The [fixed-request replay](docs/benchmarks/fields-replay.json)
-isolates the retrieval change from variations in live agent behavior.
-
-[Read the method](docs/benchmarks/README.md) or [inspect every round](docs/benchmarks/ROUNDS.md).
-
-[![Web calls and task results with and without MirrorArc](docs/benchmarks/overview.svg)](docs/benchmarks/RESULTS.md)
 
 ## Explore Office and repository mirrors locally
 
@@ -215,14 +194,15 @@ separate tested behavior from real-model quality, owner acceptance and release r
 
 ## How it works
 
-1. **Register** authoritative sources without changing them.
-2. **Project** each opaque source into one stable, machine-owned L1 Markdown read model.
-3. **Connect** evidence through typed relationships with provenance and review state rather than
-   creating more notes.
-4. **Interpret** many sources through a small number of purpose-specific L2 knowledge views.
-5. **Assemble** dynamic or frozen context for a human review or agent task.
-6. **Refresh** only affected projections and dependants when sources change, with reconciliation
-   and full sync retained for recovery and verification.
+1. **Keep the originals.** Register sources in a local vault. MirrorArc maintains a stable
+   Markdown mirror for each file that needs conversion. Native Markdown stays in place.
+2. **Follow the evidence.** Each relationship records the source, supporting passage and
+   review state. A link between records needs no separate note.
+3. **Build a view for the task.** Combine the relevant records when you need them. Save a
+   reviewed view or freeze a package with its citations and hashes for an agent.
+4. **Refresh what changed.** Track which sources, links and views need attention. Check
+   freshness, sharing permissions and sensitive data before publishing. Reviewed views
+   stay intact until someone accepts a replacement.
 
 The default `data-product` profile covers sources, contracts, pipelines, analysis, models, outputs,
 governance, and operations. Additional packaged profiles support business operations,

@@ -30,8 +30,8 @@ WIKI_LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 PROJECT_DESCRIPTION = (
-    "MirrorArc is an open-source, local-first Python toolkit for governed AI documentation, "
-    "source-preserving Markdown mirrors, knowledge graphs, provenance, and durable agent context."
+    "MirrorArc keeps Office files, PDFs and GitHub repositories in sync with local Markdown mirrors. "
+    "Follow the links between records and export cited context for an AI agent."
 )
 REPOSITORY_URL = "https://github.com/cz1993/MirrorArc"
 
@@ -398,6 +398,9 @@ def _without_leading_title(markdown: str, title: str) -> str:
 
 
 MARK = (Path(__file__).resolve().parents[1] / "src/mirrorarc/catalog_assets/mark.svg").read_text(encoding="utf-8")
+# Use the same artwork in browser tabs. The full license remains in every page header.
+_ICON = re.sub(r"<!--.*?-->", "", MARK, flags=re.S)
+FAVICON = base64.b64encode(_ICON.encode("utf-8")).decode("ascii")
 STATIC_CSS = """
 :root{color-scheme:light;--canvas:#faf9f6;--panel:#fff;--ink:#20253f;--muted:#60657a;--line:#dce2e7;--navy:#1c2240;--teal:#36447a;--soft:#edf0fa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 
@@ -406,7 +409,7 @@ body{margin:0;background:var(--canvas);color:var(--ink);font-size:16px;line-heig
 a{color:var(--teal)}
 header{background:var(--navy)}
 .topbar{width:min(1120px,calc(100% - 32px));margin:auto;min-height:64px;display:flex;align-items:center;gap:20px}
-.brand-mark{width:36px;height:36px;color:#ff744a}
+.brand-mark{width:36px;height:36px}
 .brand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-.7px;font-weight:680;color:white;text-decoration:none}
 .spacer{flex:1}
 .topbar nav{display:flex;gap:8px 20px;flex-wrap:wrap}
@@ -438,17 +441,34 @@ th,td{padding:9px 12px;border:1px solid var(--line);text-align:left}
 .document-list li{margin:0;padding:18px 0;border-bottom:1px solid var(--line)}
 .document-list a{font-size:18px;font-weight:720;text-decoration:none}
 .document-list p{margin:5px 0;color:var(--muted)}
+.project h1{margin:14px 0 18px;max-width:770px;text-wrap:balance}
+.project .lede{max-width:760px;margin:0 0 22px}
+.project h2{font-weight:680;letter-spacing:-.025em;margin:44px 0 10px}
+.project .figure{display:block;background:#faf8f3;border:1px solid var(--line);border-radius:14px;margin:26px 0}
+.project .figure:hover{border-color:var(--teal)}
+.project .figure img{display:block;width:100%;border-radius:inherit}
+.project .figure>span,.project .figure strong{display:none}
+@media(max-width:700px){
+.project .figure{padding:16px;text-decoration:none;font-variant-numeric:tabular-nums}
+.project .figure img{display:none}
+.project .figure>span{display:block;color:var(--muted);font-size:14px}
+.project .figure strong{display:flex;gap:12px;justify-content:space-between;margin-top:10px}
+.project .figure strong span{color:#08766b}
+}
+.project p{max-width:76ch}
 .screenshot{display:block;width:100%;border:1px solid var(--line);border-radius:10px;margin:20px 0 32px}
 footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media(max-width:620px){.topbar{align-items:flex-start;flex-wrap:wrap;padding:14px 0}
-.topbar nav{width:100%}
+.topbar{gap:8px}.topbar nav{width:100%;gap:6px 14px}.topbar nav a{font-size:13px}
 .page{margin-top:28px}
 h1{font-size:36px}
 }
 """
 
 
-def _meta_tags(*, title: str, description: str, canonical: str, page_type: str) -> str:
+def _meta_tags(base_url: str, *, title: str, description: str, canonical: str, page_type: str) -> str:
+    preview = escape(urljoin(base_url, "assets/mirrorarc-share.jpg"), quote=True)
+    alt = "MirrorArc · Source-linked context for people and AI agents"
     values = {
         "title": title,
         "description": description,
@@ -466,7 +486,14 @@ def _meta_tags(*, title: str, description: str, canonical: str, page_type: str) 
             f'<meta property="og:title" content="{escape(values["title"], quote=True)}">\n',
             f'<meta property="og:description" content="{escape(values["description"], quote=True)}">\n',
             f'<meta property="og:url" content="{escape(values["canonical"], quote=True)}">\n',
-            '<meta name="twitter:card" content="summary">\n',
+            f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{FAVICON}">\n',
+            f'<meta property="og:image" content="{preview}">\n',
+            '<meta property="og:image:width" content="1200">\n',
+            '<meta property="og:image:height" content="630">\n',
+            f'<meta property="og:image:alt" content="{alt}">\n',
+            '<meta name="twitter:card" content="summary_large_image">\n',
+            f'<meta name="twitter:image" content="{preview}">\n',
+            f'<meta name="twitter:image:alt" content="{alt}">\n',
             f'<meta name="twitter:title" content="{escape(values["title"], quote=True)}">\n',
             f'<meta name="twitter:description" content="{escape(values["description"], quote=True)}">\n',
         ]
@@ -522,8 +549,8 @@ def _static_document_page(
         [
             "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n",
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
-            _meta_tags(title=title, description=document.description, canonical=canonical, page_type="article"),
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
+            _meta_tags(base_url, title=title, description=document.description, canonical=canonical, page_type="article"),
             f'<link rel="alternate" type="text/markdown" href="{escape(_raw_document_url(base_url, document), quote=True)}">\n',
             f"<title>{escape(title)}</title>\n",
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
@@ -576,9 +603,9 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str, dem
         [
             "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n",
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
             _meta_tags(
-                title=title,
+                base_url, title=title,
                 description=description,
                 canonical=canonical,
                 page_type="website",
@@ -601,7 +628,9 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str, dem
     )
 
 
-def _project_page(base_url: str) -> str:
+def _project_page(base_url: str, records: dict) -> str:
+    _, sessions, count, calls = benchmark.latest_web_calls(records)
+    summary = " · ".join(f"{agent} {a} → {b}" for agent, (a, b) in zip(benchmark.AGENTS.values(), calls))
     canonical = urljoin(base_url, "project/")
     title = "MirrorArc: Open-Source AI Documentation and Knowledge Graph Toolkit"
     structured = {
@@ -630,9 +659,9 @@ def _project_page(base_url: str) -> str:
         [
             '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n',
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
             _meta_tags(
-                title=title,
+                base_url, title=title,
                 description=PROJECT_DESCRIPTION,
                 canonical=canonical,
                 page_type="website",
@@ -641,16 +670,31 @@ def _project_page(base_url: str) -> str:
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
             '<header><div class="topbar"><a class="brand" href="../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
-            '<a href="../documents/">Documentation</a><a href="../benchmarks/">Benchmark</a><a href="../">Interactive portal</a>',
+            '<a href="../">Guides</a><a href="../documents/">Docs</a><a href="../benchmarks/">Benchmark</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
-            '<main class="page"><p class="eyebrow">Open-source project</p>',
-            '<h1>Documentation that people and AI agents can trust</h1>',
+            '<main class="page project"><p class="eyebrow">MirrorArc · Open source · Python 3.11+</p>',
+            '<h1>Give your agent evidence it can cite.</h1>',
             f'<p class="lede">{escape(PROJECT_DESCRIPTION)}</p>',
-            '<div class="actions">',
-            f'<a class="button" href="{REPOSITORY_URL}">View the GitHub repository</a>',
-            '<a class="button secondary" href="../">Explore the live demo</a></div>',
-            '<h2>What MirrorArc does</h2>',
-            '<p>MirrorArc turns changing Office files, PDFs, GitHub repositories, datasets, and Markdown notes into a linked, source-backed knowledge workspace. Originals stay authoritative while deterministic Markdown mirrors remain refreshable and inspectable.</p>',
+            '<div class="actions"><a class="button" href="../">Try the field guide</a>',
+            f'<a class="button secondary" href="{REPOSITORY_URL}/blob/main/docs/DOCS_MCP.md">Connect the MCP server</a></div>',
+            '<h2>What changes when an agent uses MirrorArc?</h2>',
+            f'<p>We ran {count} documentation tasks in {sessions} sessions. Both agents had web access. '
+            'Compare native web calls with web tools alone and with MirrorArc enabled. '
+            'The counts exclude requests MirrorArc made to publishers.</p>',
+            '<a class="figure" href="../benchmarks/">'
+            f'<img src="../benchmarks/summary.svg" alt="Native web calls · {summary}">'
+            '<span>Native web calls, web only → with MCP</span>'
+            + "".join(f'<strong>{agent}<span>{a} → {b}</span></strong>'
+                      for agent, (a, b) in zip(benchmark.AGENTS.values(), calls)) + '</a>',
+            '<p>Inspect accuracy, uncached tokens and time on <a href="../benchmarks/?set=new">new tasks</a> '
+            'or <a href="../benchmarks/?compare=builds">compare the two MCP builds</a>.</p>',
+            '<a class="button" href="../benchmarks/">Explore the MCP benchmark</a>',
+            '<h2>From an original file to a cited answer</h2>',
+            '<ol><li><strong>Preserve the original.</strong> Create a Markdown mirror for an Office file or PDF. '
+            'Keep native Markdown in place.</li><li><strong>Trace the evidence.</strong> Follow links between '
+            'records. Check the source, hash and review status before sharing.</li>'
+            '<li><strong>Export for a task.</strong> Package the relevant passages and citations once. '
+            'When a source changes, refresh the affected mirrors and check for stale evidence.</li></ol>',
             '<h2 id="guides">Try the OpenAI &amp; Anthropic field guide</h2>',
             '<p>Two parcel lookups finish in reverse order. Which result belongs to each request? '
             'Open a practice, follow its test case and give your agent the same evidence.</p>',
@@ -668,15 +712,11 @@ def _project_page(base_url: str) -> str:
             f'<p><a href="{REPOSITORY_URL}/blob/main/examples/README.md#product-guides">Build the guide locally</a> · '
             f'<a href="{REPOSITORY_URL}/blob/main/docs/DOCS_MCP.md">Use the documentation MCP</a> · '
             f'<a href="{REPOSITORY_URL}/blob/main/examples/DATA_PROVENANCE.md">Check sources and rights</a></p>',
-            '<h2>How much did the documentation tools help?</h2>',
-            '<p>Compare Codex and Claude Code on the same tickets with and without MirrorArc. '
-            'Inspect the checks passed, native web calls, uncached tokens and time by round.</p>',
-            '<a class="button" href="../benchmarks/">Explore the MCP benchmark</a>',
-            '<p>Did page selection improve? Compare the '
-            '<a href="../benchmarks/?compare=builds&amp;task=webhooks">webhook results</a> '
-            'across MCP builds, then check the replay with fixed requests and sources.</p>',
-            '<h2>Why it is different</h2>',
-            '<ul><li><strong>Mirror layer:</strong> connects original records to generated Markdown without replacing the source.</li><li><strong>Governance:</strong> keeps provenance, licensing, retention, PII, and publication boundaries visible.</li><li><strong>Anti-proliferation:</strong> consolidates and updates documentation before creating more files.</li><li><strong>Agent-ready context:</strong> preserves durable, inspectable context without adding a vector database.</li></ul>',
+            '<h2>Test the live documentation tools</h2>',
+            '<p>Use the read-only MCP server to find related passages in OpenAI and Anthropic guides. '
+            'Try the <a href="../benchmarks/?compare=builds&amp;task=webhooks">webhook comparison</a>. '
+            'The agent needs the event’s JSON <code>id</code> and the HTTP <code>webhook-id</code> header. '
+            'Check the fixed replay to see whether one passage explains the connection.</p>',
             '<h2>Get started</h2>',
             '<pre><code>uvx --from git+https://github.com/cz1993/MirrorArc.git mirrorarc init --profile data-product ~/my-data-product</code></pre>',
             f'<p>MirrorArc is licensed under <a href="{REPOSITORY_URL}/blob/main/LICENSE">AGPL-3.0</a>. Read the source, installation guide, templates, tests, and roadmap in the <a href="{REPOSITORY_URL}">public GitHub repository</a>.</p>',
@@ -723,7 +763,7 @@ def _homepage(
     }
     metadata = "".join(
         [
-            _meta_tags(title=title, description=demo.description, canonical=workspace_url, page_type="website"),
+            _meta_tags(base_url, title=title, description=demo.description, canonical=workspace_url, page_type="website"),
             f'<link rel="alternate" type="text/markdown" href="{escape(urljoin(workspace_url, "INDEX.md"), quote=True)}" title="MirrorArc public demo index">\n',
             f'<link rel="sitemap" type="application/xml" href="{escape(urljoin(base_url, "sitemap.xml"), quote=True)}">\n',
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
@@ -742,10 +782,11 @@ def _homepage(
     current = ' aria-current="page"'
     cover = '<div class="cover" id="cover">'
     nav = (
-        f'<nav class="demo-nav" aria-label="Demo"><a{current if demo == GUIDES else ""} href="{demo.root}">Product guides</a>'
+        f'<nav class="demo-nav" aria-label="Demo"><a{current if demo == GUIDES else ""} href="{demo.root}"><span class="guide-label">Product </span>guides</a>'
         f'<a href="{demo.root}benchmarks/">Benchmark</a>'
         f'<a{current if demo == USWDS else ""} href="{demo.root}uswds/">USWDS</a>'
-        f'<a data-project href="{demo.root}project/">About</a></nav>'
+        f'<a data-project href="{demo.root}project/">About</a>'
+        f'<a class="repository" href="{REPOSITORY_URL}">GitHub<span aria-hidden="true"> ↗</span></a></nav>'
     )
     html = html.replace(cover, nav + cover, 1)
     if has_packs:
@@ -834,11 +875,8 @@ def _replay_summary(tasks: dict, records: dict) -> str:
     )
 
 
-def _write_benchmark(output_dir: Path, base_url: str) -> None:
+def _write_benchmark(output_dir: Path, base_url: str, tasks: dict, records: dict) -> None:
     """Publish only ticket titles and paired counters, never the local client archives."""
-    tasks, records = (json.loads((benchmark.FOLDER / name).read_bytes())
-                      for name in ("tasks.json", "measurements.json"))
-    benchmark.validate(tasks, records)
     previous, build = list(records["wheels"])[-2:]
     rows, prior = [], []
     for group in records["rounds"]:
@@ -867,7 +905,7 @@ def _write_benchmark(output_dir: Path, base_url: str) -> None:
     folder = output_dir / "benchmarks"
     folder.mkdir(exist_ok=True)
     title = "Documentation MCP benchmark | MirrorArc"
-    meta = _meta_tags(title=title, description="Compare Codex and Claude Code with and without MirrorArc.",
+    meta = _meta_tags(base_url, title=title, description="Compare Codex and Claude Code with and without MirrorArc.",
                       canonical=urljoin(base_url, "benchmarks/"), page_type="website")
     template = Path(__file__).with_name("benchmark.html").read_text(encoding="utf-8")
     script = template.split("<script>", 1)[1].split("</script>", 1)[0]
@@ -881,13 +919,18 @@ def _write_benchmark(output_dir: Path, base_url: str) -> None:
             .replace("__REPLAY__", _replay_summary(tasks, records))
             .replace("__REPO__", REPOSITORY_URL).replace("__DATA__", _json_for_script(rows)))
     (folder / "index.html").write_text(html, encoding="utf-8")
-    shutil.copyfile(benchmark.FOLDER / "overview.svg", folder / "overview.svg")
+    for name in ("overview.svg", "summary.svg"):
+        shutil.copyfile(benchmark.FOLDER / name, folder / name)
+
+
+def _write_assets(output_dir: Path) -> None:
+    """Only publish the reviewed artwork and screenshots."""
     assets = output_dir / "assets"
     assets.mkdir(exist_ok=True)
-    for name in ("index-tutorial", "relationship-map", "agent-context"):
+    for name in ("index-tutorial", "relationship-map", "agent-context", "share"):
         source = benchmark.FOLDER.parent / "assets" / f"mirrorarc-{name}.jpg"
         if source.is_symlink() or not source.is_file():
-            raise ValueError(f"Expected a regular screenshot file: {source.name}")
+            raise ValueError(f"Expected a regular image file: {source.name}")
         shutil.copyfile(source, assets / source.name)
 
 
@@ -1046,10 +1089,14 @@ def build_discovery_site(
     if uswds_catalog is not None:
         count += _write_workspace(uswds_catalog, output_dir, base_url, USWDS, sitemap_records, used_slugs)
 
+    tasks, records = (json.loads((benchmark.FOLDER / name).read_bytes())
+                      for name in ("tasks.json", "measurements.json"))
+    benchmark.validate(tasks, records)
     project_dir = output_dir / "project"
     project_dir.mkdir(parents=True, exist_ok=True)
-    (project_dir / "index.html").write_text(_project_page(base_url), encoding="utf-8")
-    _write_benchmark(output_dir, base_url)
+    (project_dir / "index.html").write_text(_project_page(base_url, records), encoding="utf-8")
+    _write_benchmark(output_dir, base_url, tasks, records)
+    _write_assets(output_dir)
 
     sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>\n',

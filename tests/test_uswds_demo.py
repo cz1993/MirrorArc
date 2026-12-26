@@ -91,7 +91,10 @@ def test_pages_site_preserves_both_demos_and_proposed_line_evidence(tmp_path: Pa
     notice = (ROOT / "NOTICE").read_text().split("Phosphor Icons\nCopyright", 1)[1]
     license_text = "Copyright" + notice.split("\n\nInspired by", 1)[0]
     for page in site.rglob("*.html"):
-        assert license_text in page.read_text(), page
+        html = page.read_text()
+        assert license_text in html, page
+        assert f'property="og:image" content="{BASE}assets/mirrorarc-share.jpg"' in html, page
+        assert 'rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,' in html, page
     assert "Ontario" not in home and "U.S. Web Design System" in home
     assert "Does a birthday field need a calendar?" in home
     assert str(tmp_path) not in home
@@ -133,9 +136,11 @@ def test_pages_site_preserves_both_demos_and_proposed_line_evidence(tmp_path: Pa
         assert row["calls"] == saved["web_calls"] and row["checks"] == saved["correct"]
         assert row["ms"] == saved["elapsed_ms"] and row["prefix"] == saved["prefix"]
         assert row["tokens"] == saved["main_input"] - saved["cache_reads"] + saved["main_output"] + saved["helper_uncached"]
-    assert (site / "benchmarks/overview.svg").read_bytes() == (ROOT / "docs/benchmarks/overview.svg").read_bytes()
+    for chart in ("overview.svg", "summary.svg"):
+        assert (site / "benchmarks" / chart).read_bytes() == (ROOT / "docs/benchmarks" / chart).read_bytes()
     assert {p.name for p in (site / "assets").iterdir()} == {
         "mirrorarc-index-tutorial.jpg", "mirrorarc-relationship-map.jpg", "mirrorarc-agent-context.jpg",
+        "mirrorarc-share.jpg",
     }
     assert "USWDS" in (site / "uswds/llms.txt").read_text()
     data = json.loads(home.split('id="mirrorarc-catalog-data">', 1)[1].split("</script>", 1)[0])

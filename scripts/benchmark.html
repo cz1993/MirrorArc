@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'; base-uri 'none'; form-action 'none'">
 __META__
 <title>__TITLE__</title>
 <style>
@@ -103,7 +103,7 @@ select{width:100%}.segments{width:100%;justify-content:stretch}
 </div></div>
 <h1 id="question">Does MirrorArc reduce web lookups?</h1>
 <div class="lead-row">
-<p class="lede" id="intro">Both agents had web access. Compare their results on the same tasks with and without a MirrorArc context package.</p>
+<p class="lede" id="finding" aria-live="polite">Compare web access with and without MirrorArc on the same tasks.</p>
 <a class="chart-link" id="webhooks" data-title="__WEBHOOK__" href="?task=webhooks" hidden>Inspect webhooks →</a>
 </div>
 <noscript><img src="overview.svg" alt="Web calls, token usage, time and accuracy by agent. See the linked tables for every pair."></noscript>
@@ -121,7 +121,7 @@ select{width:100%}.segments{width:100%;justify-content:stretch}
 <div class="labels"><strong id="counts" aria-live="polite"></strong><div class="keys"><span id="before"></span><span id="after"></span></div></div>
 <div id="comparison"></div>
 <div class="notes"><p id="format"></p>
-<p id="finding"></p>
+<p id="intro">The same agent ran each task with web tools alone and with MirrorArc enabled.</p>
 <p>Native web calls exclude the publisher requests made by MirrorArc. Tokens and time are means per session. Uncached tokens include output and reported helper work. Cache reads are excluded.</p></div>
 </div>
 __REPLAY__
@@ -203,8 +203,9 @@ function draw() {
   const subset = rows.filter(r => !$("task").value || r.title===$("task").value);
   $("counts").textContent = subset.length+" sessions · "+subset.length/2+" matched pairs";
   const [a,b] = totals(subset);
+  const amount = a.calls && a.calls !== b.calls ? " ("+Math.abs(100*(b.calls/a.calls-1)).toFixed(1)+"%)" : "";
   $("finding").textContent = "Across both agents, native web calls "+(a.calls === b.calls ?
-    "stayed at "+a.calls : (a.calls > b.calls ? "fell" : "rose")+" from "+a.calls+" to "+b.calls)+".";
+    "stayed at "+a.calls : (a.calls > b.calls ? "fell" : "rose")+" from "+a.calls+" to "+b.calls+amount)+".";
   $("webhooks").hidden = $("task").value === webhook;
   const link = new URLSearchParams();
   if (comparing) link.set("compare","builds");

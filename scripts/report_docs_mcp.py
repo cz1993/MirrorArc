@@ -505,6 +505,55 @@ def render(tasks, measurements, replays, header_checks, integration_checks, fiel
     return "\n".join(lines).rstrip() + "\n"
 
 
+def latest_web_calls(measurements):
+    """Return the latest matched control and MCP totals in agent order."""
+    latest = next(reversed(measurements["wheels"]))
+    rows = [{**row, "round": g["round"], "kind": g["task_set"]}
+            for g in measurements["rounds"] if g["build"] == latest for row in g["sessions"]]
+    series = [paired([r for r in rows if r["agent"] == agent]) for agent in AGENTS]
+    calls = [[sum(r["web_calls"] for r in arm) for arm in arms] for arms in series]
+    return latest, len(rows), len({(r["kind"], r["task"]) for r in rows}), calls
+
+
+def summary_chart(tasks, measurements):
+    """Compare enabled and control sessions on a common web-call scale."""
+    validate(tasks, measurements)
+    latest, sessions, count, calls = latest_web_calls(measurements)
+    peak = max(1, max(map(max, calls)))
+    before, after = map(sum, zip(*calls))
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="350" viewBox="0 0 1120 350" '
+        'role="img" aria-labelledby="title desc">',
+        f'<title id="title">Native web calls with and without MirrorArc · {latest}</title>',
+        f'<desc id="desc">In {sessions} sessions on {count} tasks, the agents made {before:,} native web '
+        f'calls with web only and {after:,} with MirrorArc. MirrorArc publisher requests are excluded.</desc>',
+        '<rect width="1120" height="350" rx="18" fill="#faf8f3"/>',
+        '<g font-family="Arial, Helvetica, sans-serif" fill="#1c2240">',
+        '<text x="36" y="52" font-size="29" font-weight="700">Native web calls</text>',
+        f'<text x="1084" y="51" text-anchor="end" font-size="20" fill="#515872">'
+        f'{latest} build  ·  {count} tasks  ·  {sessions} sessions</text>',
+        '<path d="M36 79H1084 M560 102V266 M36 291H1084" stroke="#d5d6dc" stroke-width="1.5"/>',
+    ]
+    for i, (label, pair) in enumerate(zip(AGENTS.values(), calls)):
+        x = 36 + 546 * i
+        color = "#08766b" if pair[1] <= pair[0] else "#a6391c"
+        percent = delta(*pair).replace("-", "−")
+        out.append(f'<text x="{x}" y="133" font-size="27" font-weight="700">{label}</text>')
+        out.append(f'<text x="{x+498}" y="133" font-size="27" font-weight="700" fill="{color}" '
+                   f'text-anchor="end">{percent}</text>')
+        for j, (name, ink) in enumerate((("Web only", "#8792b2"), ("With MCP", "#08766b"))):
+            y = 178 + 53 * j
+            width = round(295 * pair[j] / peak, 2)
+            out.append(f'<text x="{x}" y="{y+7}" fill="#464f69" font-size="20">{name}</text>')
+            out.append(f'<rect x="{x+129}" y="{y-10}" width="{width}" height="20" rx="4" fill="{ink}"/>')
+            out.append(f'<text x="{x+498}" y="{y+8}" text-anchor="end" font-size="23" '
+                       f'font-weight="700">{pair[j]:,}</text>')
+    out.extend(['<text x="36" y="327" font-size="18" fill="#515872">'
+                'Both modes had web access. Counts exclude MirrorArc’s own requests to publishers.</text>',
+                '</g>', '</svg>'])
+    return "\n".join(out) + "\n"
+
+
 def chart(tasks, measurements):
     """Compare web calls on a common scale and show the other outcomes beside them."""
     validate(tasks, measurements)
@@ -586,6 +635,7 @@ def main():
     results = render(tasks, measurements, replays, header_checks, integration_checks, field_checks, recheck)
     for name, output in [("RESULTS.md", results),
                          ("ROUNDS.md", round_report(tasks, measurements)),
+                         ("summary.svg", summary_chart(tasks, measurements)),
                          ("overview.svg", chart(tasks, measurements))]:
         path = FOLDER / name
         if args.check:

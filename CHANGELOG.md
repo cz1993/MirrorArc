@@ -5,6 +5,9 @@ All notable changes to MirrorArc are documented here. Format loosely follows
 
 ## Unreleased — Product guides
 
+- Introduce the MirrorArc mountain and reflection mark across the catalog and
+  public demo. Refresh the README and screenshots. Generate a [web-call comparison](docs/benchmarks/summary.svg)
+  from the saved sessions and show the selected result above the benchmark filters.
 - Retrieve short JSON keys from examples and Markdown definitions alongside HTTP
   headers. For webhook tasks, favor the passage linking the event `id` to the
   delivery header. Keep the existing passage limits and exact source citations.

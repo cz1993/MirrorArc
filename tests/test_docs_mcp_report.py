@@ -32,6 +32,7 @@ def test_report_matches_measured_rounds(report):
     assert rounds == (module.FOLDER / "ROUNDS.md").read_text(encoding="utf-8")
     assert rounds.count("\n## ") == len(measurements["rounds"])
     assert module.chart(tasks, measurements) == (module.FOLDER / "overview.svg").read_text(encoding="utf-8")
+    assert module.summary_chart(tasks, measurements) == (module.FOLDER / "summary.svg").read_text(encoding="utf-8")
     assert module.tokens(dict(main_input=110, cache_reads=90, main_output=8, helper_uncached=13)) == 41
     assert module.change(120, 90, 3) == "40 → 30 (-25.0%)"
     assert module.delta(0, 1) == "n/a"
@@ -50,6 +51,17 @@ def test_report_matches_measured_rounds(report):
     assert len([r for r in measurements["rounds"] if r["build"] == "Fields"]) == 12
     assert "All repeated tasks · Codex | 32 |" in results.split("## Tables MCP → Selection MCP")[1]
     assert "↳ Webhook mapping · Claude Code | 2 |" in results
+
+
+def test_summary_uses_latest_measured_calls_in_each_arm(report):
+    module, tasks, measurements, *_ = report
+    assert module.latest_web_calls(measurements) == ("Fields", 192, 24, [[152, 65], [218, 54]])
+    row = next(r for r in measurements["rounds"][-1]["sessions"]
+               if r["agent"] == "codex" and r["mode"] == "web")
+    row["web_calls"] += 1
+    summary = module.summary_chart(tasks, measurements)
+    assert "371 native web calls with web only and 119 with MirrorArc" in summary
+    assert ">153</text>" in summary
 
 
 def test_grade_reply_against_frozen_key(report):
