@@ -57,7 +57,23 @@ def test_uswds_pages_site_preserves_sources_and_proposed_line_evidence(tmp_path:
     assert str(tmp_path) not in home
     catalog = json.loads((site / "catalog.json").read_text())
     assert catalog["document_count"] == 145
-    assert len(ElementTree.parse(site / "sitemap.xml").getroot()) == 148
+    assert len(ElementTree.parse(site / "sitemap.xml").getroot()) == 149
+    assert 'href="./benchmarks/"' in home
+    page = (site / "benchmarks" / "index.html").read_text()
+    assert 'href="../"' in page and 'id="benchmark-data"' in page
+    rows = json.loads(page.split('id="benchmark-data">', 1)[1].split("</script>", 1)[0])
+    records = json.loads((ROOT / "docs/benchmarks/measurements.json").read_bytes())
+    latest = list(records["wheels"])[-1]
+    expected = [s for r in records["rounds"] if r["build"] == latest for s in r["sessions"]]
+    assert len(rows) == len(expected)
+    for row, saved in zip(rows, expected):
+        assert set(row) == {"agent", "mode", "round", "title", "fresh", "checks", "calls", "prefix", "tokens", "ms"}
+        assert row["calls"] == saved["web_calls"] and row["checks"] == saved["correct"]
+        assert row["tokens"] == saved["main_input"] - saved["cache_reads"] + saved["main_output"] + saved["helper_uncached"]
+    assert (site / "benchmarks/overview.svg").read_bytes() == (ROOT / "docs/benchmarks/overview.svg").read_bytes()
+    assert {p.name for p in (site / "assets").iterdir()} == {
+        "mirrorarc-index-tutorial.jpg", "mirrorarc-relationship-map.jpg", "mirrorarc-agent-context.jpg",
+    }
     assert "USWDS" in (site / "llms.txt").read_text()
     data = json.loads(home.split('id="mirrorarc-catalog-data">', 1)[1].split("</script>", 1)[0])
     content = data["document_content"]

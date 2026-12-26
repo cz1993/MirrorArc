@@ -1,0 +1,246 @@
+{
+  "name": "OpenAI & Anthropic field guide",
+  "checked": "2026-12-25",
+  "products": {
+    "chatgpt": {
+      "name": "ChatGPT",
+      "hosts": [
+        "help.openai.com",
+        "openai.com"
+      ]
+    },
+    "claude": {
+      "name": "Claude",
+      "hosts": [
+        "support.claude.com",
+        "www.anthropic.com"
+      ]
+    },
+    "codex": {
+      "name": "OpenAI Codex",
+      "hosts": [
+        "learn.chatgpt.com",
+        "openai.com"
+      ]
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "hosts": [
+        "code.claude.com",
+        "www.anthropic.com"
+      ]
+    },
+    "openai-api": {
+      "name": "OpenAI API",
+      "hosts": [
+        "developers.openai.com",
+        "openai.com"
+      ]
+    },
+    "claude-api": {
+      "name": "Claude API",
+      "hosts": [
+        "claude.com",
+        "platform.claude.com",
+        "www.anthropic.com"
+      ]
+    }
+  },
+  "tasks": {
+    "21_chatgpt/projects": {
+      "query": "weekly report",
+      "task": "Draft ChatGPT project instructions for a weekly parcel update. Give a ready-to-paste prompt and show which claims the two example files support."
+    },
+    "22_claude/projects": {
+      "query": "handbook revision",
+      "task": "Prepare a Claude project for answering shipping questions from a versioned handbook. Draft project instructions, a knowledge checklist and an example answer that cites the applicable section."
+    },
+    "23_codex/instructions": {
+      "query": "instructions AGENTS.md",
+      "task": "Design a short Codex instruction hierarchy for a repository with a labels package. Show what loads from two working directories and how to check it without changing files."
+    },
+    "23_codex/skills": {
+      "query": "review skill",
+      "task": "Sketch a Codex skill for checking release notes. Provide a file layout, an explicit invocation, and one request that should leave the skill idle."
+    },
+    "23_codex/mcp": {
+      "query": "MCP tools",
+      "task": "Review a proposed Codex MCP connection for looking up a manual. Identify the smallest tool set, the trust boundary and a read-only verification step. Do not connect to any service."
+    },
+    "24_claude-code/instructions": {
+      "query": "CLAUDE.md instructions",
+      "task": "Plan Claude Code project instructions for a repository with a shipping module. Show what goes at the root, what belongs in the module and a check for each."
+    },
+    "24_claude-code/skills": {
+      "query": "manual skill",
+      "task": "Design a Claude Code skill that reviews a release draft only on explicit request. Give the path, invocation, supporting material and a negative test."
+    },
+    "24_claude-code/mcp": {
+      "query": "MCP server",
+      "task": "Review the scope of a proposed documentation-only MCP server for Claude Code. Identify what to check before approval and how to distinguish a pending connection from a missing source. Do not connect."
+    },
+    "25_openai-api/tools": {
+      "query": "tools calls results",
+      "task": "Design a read-only order lookup loop for the OpenAI Responses API. Show the two call-to-result mappings, malformed input handling and a stopping condition in pseudocode."
+    },
+    "25_openai-api/schema": {
+      "query": "structured schema",
+      "task": "Draft a strict OpenAI Responses API schema for a parcel lookup. Show a valid result and a validation path for refusal, incomplete output and an unsupported status."
+    },
+    "25_openai-api/caching": {
+      "query": "prompt caching prefix",
+      "task": "Propose a prompt caching experiment for the OpenAI Responses API using a stable manual and changing questions. Name the usage field, comparison and limitations. Do not call the API."
+    },
+    "25_openai-api/evals": {
+      "query": "evals traces",
+      "task": "Build a small regression evaluation for an OpenAI agent that answers from a parcel manual. Give test inputs, expected evidence, grading rules and a trace check for failures."
+    },
+    "26_claude-api/tools": {
+      "query": "tool results",
+      "task": "Design a read-only Claude Messages API loop for two synchronous client tools. Show the block order and identifiers for one success and one failure, plus a safe stopping rule."
+    },
+    "26_claude-api/schema": {
+      "query": "JSON schema",
+      "task": "Draft a JSON output contract for ordinary Claude Messages API calls. Show a schema for a parcel record and distinct handling for completed, refused and truncated replies."
+    },
+    "26_claude-api/caching": {
+      "query": "caching breakpoint",
+      "task": "Plan a Claude API prompt caching experiment for a long manual. Explain where to put the breakpoint and how to tell a cache write from a read. Use no live requests."
+    },
+    "26_claude-api/evals": {
+      "query": "evals outcome",
+      "task": "Design repeatable evals for a Claude agent that updates a mock parcel ledger. Include a negative case, a state-based grader and a way to report variability."
+    }
+  },
+  "docs": {
+    "21_chatgpt/projects.md": {
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "sha256": "c83a686e66872fa0945211add20b30aaf767ce9140a45661114943aa4463fa43"
+    },
+    "21_chatgpt/projects-case.md": {
+      "url": "https://openai.com/academy/projects/",
+      "sha256": "9bdc5b8415fd8a7e62413c6336bf47e78d632698b01ab6cdbad29d5df9bf2928"
+    },
+    "22_claude/projects.md": {
+      "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
+      "sha256": "c886c58cadaa1f3b52c96f10d12f2e907dc7698da89db287ec4247c507bddc32"
+    },
+    "22_claude/projects-case.md": {
+      "url": "https://www.anthropic.com/news/projects",
+      "sha256": "779c2ae4baaf09631dfa19ccc343be0032912e96f2e6096a2ed847fd75ecdb32"
+    },
+    "23_codex/instructions.md": {
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+      "sha256": "596c35376fbea77e7cf0bbbd6ce85df9bd3a4b8452305a9ff17c296b5a6bb1c9"
+    },
+    "23_codex/instructions-case.md": {
+      "url": "https://openai.com/index/harness-engineering/",
+      "sha256": "cddd8f0df2cd8f8d40437b33a1987e34f1be2947ee1de80f7ebd7b8a68e0640e"
+    },
+    "23_codex/skills.md": {
+      "url": "https://learn.chatgpt.com/docs/build-skills",
+      "sha256": "d1cde842d13ec5c41f3df69232131fdebea50f90e416cedc352bf74a1c5729bb"
+    },
+    "23_codex/skills-case.md": {
+      "url": "https://openai.com/index/introducing-the-codex-app/",
+      "sha256": "fa7eae505d2b96cb5d6b4c9d565b20c2dc451a6a29c8e41cad86a7f4fa5ca632"
+    },
+    "23_codex/mcp.md": {
+      "url": "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
+      "sha256": "c7ad8a0a49db7a2d8222c85b9b5f1f1b2115d10e5c72bf1ea5073b65246449dc"
+    },
+    "23_codex/mcp-case.md": {
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "sha256": "f50b75c6973807b729fdc8a7d5d284ebb609b32c6bc3e83d20891871577640e3"
+    },
+    "24_claude-code/instructions.md": {
+      "url": "https://code.claude.com/docs/en/memory",
+      "sha256": "96288454b618602789e0af15f977075dc65715a443c33a98567a54d59a036493"
+    },
+    "24_claude-code/instructions-case.md": {
+      "url": "https://code.claude.com/docs/en/best-practices",
+      "sha256": "09418bf577cf7b5dab0525699ffca18044db0f1e2da43b13df4b942cfc5cad88"
+    },
+    "24_claude-code/skills.md": {
+      "url": "https://code.claude.com/docs/en/skills",
+      "sha256": "5327a2921f3c359bfb3aa2c7e42abe9b0add900d1c520552e7bfa67960590ee3"
+    },
+    "24_claude-code/skills-case.md": {
+      "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "sha256": "6e2bba72d0ad657fe2ac19fa00ffaa098ec9b583fd2b30de7738cac57945f6d1"
+    },
+    "24_claude-code/mcp.md": {
+      "url": "https://code.claude.com/docs/en/mcp",
+      "sha256": "e7c32ef9a0969b11c2471c279cff0ea880a808534fde3aa856a2debd0eacc1b6"
+    },
+    "24_claude-code/mcp-case.md": {
+      "url": "https://www.anthropic.com/news/model-context-protocol",
+      "sha256": "f2b23a19a7b9aad2fc5a81d0db504d9c190b3621c8cb04649ea4913b9d68833e"
+    },
+    "25_openai-api/tools.md": {
+      "url": "https://developers.openai.com/api/docs/guides/function-calling",
+      "sha256": "aae8bfaf9acfa88c55d956a0686adfe9a921403acf67761a913f6db9af78ade0"
+    },
+    "25_openai-api/tools-case.md": {
+      "url": "https://developers.openai.com/api/docs/guides/safety-best-practices",
+      "sha256": "0486dc4145d8511217ad07524940ad124a85e625428bfcaea29379fc57418358"
+    },
+    "25_openai-api/schema.md": {
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "sha256": "e645923ac6889181d1117a1397766bfbd5da4f88847b67b23ff4cd3178b0e769"
+    },
+    "25_openai-api/schema-case.md": {
+      "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+      "sha256": "813a74045ed1710988ca538b03ed3b7a1a8a60153c6f8c0d9d15a0709ee550f1"
+    },
+    "25_openai-api/caching.md": {
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "sha256": "eb14f3fdf912c30ab3a7b5e63ed706dd5060c7ad2a2aa956f69ce50ebb6bbc4a"
+    },
+    "25_openai-api/caching-case.md": {
+      "url": "https://openai.com/index/api-prompt-caching/",
+      "sha256": "5faa09f6725c51aee7c3b4680423236b62ab59489cc41266e0da87f58a455fc2"
+    },
+    "25_openai-api/evals.md": {
+      "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "sha256": "d9f7de42fad892874ec680bd977e0fb215f9e396ee2ab51c520c69277328c4a2"
+    },
+    "25_openai-api/evals-case.md": {
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "sha256": "7929a392d0658468b389406939da3195a7b8febf6034613eed1a4da0abacc8f1"
+    },
+    "26_claude-api/tools.md": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "sha256": "4a09b55bbe4f6e7181ecd7aac1d6fcb8bfdce83d767bc5e1483e747a7a888496"
+    },
+    "26_claude-api/tools-case.md": {
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "sha256": "e437600ddfc45d0537fd9822ba98990fe02954e8f6ebdcbca7b07b1a706eb676"
+    },
+    "26_claude-api/schema.md": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "sha256": "c965ea030d586832d6fc0ca99aeccba3ca0af664e0bae2fccb9abe1cbffcb3ef"
+    },
+    "26_claude-api/schema-case.md": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+      "sha256": "1df94cf473f625efdad02a2ba9a10778e9decf268e83ef25490ea7b9549a92ce"
+    },
+    "26_claude-api/caching.md": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "sha256": "0bae91221c86a9835336ebd5c60bc7159e902a4358818698d64253ea4ba4743d"
+    },
+    "26_claude-api/caching-case.md": {
+      "url": "https://claude.com/resources/articles/prompt-caching",
+      "sha256": "f2675a9ceef4386a01e05d8aab91602cbf83682e3cc039fb1a838f5b942f94a6"
+    },
+    "26_claude-api/evals.md": {
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "sha256": "3b397604319282b39e0a50a2962bfa2aca7bb0c98faacf618756ea4b946729d7"
+    },
+    "26_claude-api/evals-case.md": {
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "sha256": "ff9bb84eab7af3ab62e410abb67fa5c51434cd50eba1b5a2f1afb27b8e45346e"
+    }
+  },
+  "index_sha256": "3d9c5bc9d0983002e1536dd112a3656e077600c2bfedb0c94d566af1ffb4c6cc"
+}

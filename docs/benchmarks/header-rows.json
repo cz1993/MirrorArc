@@ -1,0 +1,14 @@
+[
+  {"source": "Coverage", "agent": "claude", "round": 1, "rows": 3, "labels": 0},
+  {"source": "Coverage", "agent": "claude", "round": 2, "rows": 3, "labels": 0},
+  {"source": "Coverage", "agent": "codex", "round": 1, "rows": 0, "labels": 0},
+  {"source": "Coverage", "agent": "codex", "round": 2, "rows": 0, "labels": 0},
+  {"source": "Replay", "agent": "claude", "round": 1, "rows": 8, "labels": 2},
+  {"source": "Replay", "agent": "claude", "round": 2, "rows": 8, "labels": 2},
+  {"source": "Replay", "agent": "codex", "round": 1, "rows": 8, "labels": 2},
+  {"source": "Replay", "agent": "codex", "round": 2, "rows": 8, "labels": 2},
+  {"source": "Tables", "agent": "claude", "round": 1, "rows": 8, "labels": 2},
+  {"source": "Tables", "agent": "claude", "round": 2, "rows": 8, "labels": 2},
+  {"source": "Tables", "agent": "codex", "round": 1, "rows": 8, "labels": 2},
+  {"source": "Tables", "agent": "codex", "round": 2, "rows": 8, "labels": 2}
+]

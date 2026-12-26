@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 
 DISCOVERY_SCRIPT = Path(__file__).parents[1] / "scripts" / "build_pages_discovery.py"
@@ -12,7 +13,8 @@ DISCOVERY_SPEC = importlib.util.spec_from_file_location(
 assert DISCOVERY_SPEC is not None and DISCOVERY_SPEC.loader is not None
 DISCOVERY_MODULE = importlib.util.module_from_spec(DISCOVERY_SPEC)
 sys.modules[DISCOVERY_SPEC.name] = DISCOVERY_MODULE
-DISCOVERY_SPEC.loader.exec_module(DISCOVERY_MODULE)
+with patch.object(sys, "path", [str(DISCOVERY_SCRIPT.parent), *sys.path]):
+    DISCOVERY_SPEC.loader.exec_module(DISCOVERY_MODULE)
 build_discovery_site = DISCOVERY_MODULE.build_discovery_site
 
 
@@ -86,7 +88,7 @@ def test_build_discovery_site_prerenders_index_and_crawlable_documents(tmp_path:
 
     result = build_discovery_site(catalog, output, base_url=BASE_URL)
 
-    assert result == {"documents": 2, "sitemap_urls": 5, "homepage": BASE_URL}
+    assert result == {"documents": 2, "sitemap_urls": 6, "homepage": BASE_URL}
     homepage = (output / "index.html").read_text(encoding="utf-8")
     project_page = (output / "project" / "index.html").read_text(encoding="utf-8")
     evidence_page = (
@@ -116,6 +118,11 @@ def test_build_discovery_site_prerenders_index_and_crawlable_documents(tmp_path:
     assert '"@type":"SoftwareSourceCode"' in project_page
     assert '"codeRepository":"https://github.com/cz1993/MirrorArc"' in project_page
     assert 'href="https://github.com/cz1993/MirrorArc"' in project_page
+    assert "img-src 'self'" in project_page
+    for name in ("index-tutorial", "relationship-map", "agent-context"):
+        assert f'src="../assets/mirrorarc-{name}.jpg"' in project_page
+    benchmark = (output / "benchmarks/index.html").read_text(encoding="utf-8")
+    assert "script-src 'sha256-" in benchmark and "__SCRIPT_HASH__" not in benchmark
 
 
 def test_build_discovery_site_writes_robot_sitemap_llms_and_catalog_surfaces(tmp_path: Path) -> None:
@@ -136,7 +143,9 @@ def test_build_discovery_site_writes_robot_sitemap_llms_and_catalog_surfaces(tmp
     assert f"<loc>{BASE_URL}</loc>" in sitemap
     assert f"<loc>{BASE_URL}project/</loc>" in sitemap
     assert f"<loc>{BASE_URL}documents/</loc>" in sitemap
-    assert sitemap.count("<url>") == 5
+    assert sitemap.count("<url>") == 6
+    assert f"{BASE_URL}benchmarks/" in sitemap and f"{BASE_URL}benchmarks/" in llms
+    assert agent_catalog["benchmark_url"] == BASE_URL + "benchmarks/"
     assert "# MirrorArc" in llms
     assert "## Public documents" in llms
     assert f"[Project overview]({BASE_URL}project/)" in llms

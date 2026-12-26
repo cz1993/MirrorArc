@@ -816,8 +816,18 @@ EXPLORER_JS = r"""
   };
   const publicRoutes = document.getElementById("public-routes");
   const published = publicRoutes && new Map(Object.entries(JSON.parse(publicRoutes.textContent)));
+  // Embedded task packs are explicit, prebuilt artifacts. Never synthesize them from a selection.
+  const taskByPath = new Map();
+  const productLabels = new Map();
+  for (const entry of data.frozen_downloads || []) {
+    const pack = JSON.parse(entry.json);
+    for (const item of pack.items) {
+      taskByPath.set(item.source_path, {...entry, pack});
+      productLabels.set(item.domain, entry.product);
+    }
+  }
   const hrefForPath = (path) => {
-    if (!path) return "";
+    if (!path || data.standalone) return "";
     if (published) return published.get(path) || "";
     return "./" + String(path).split("/").map(encodeURIComponent).join("/");
   };
@@ -1195,6 +1205,13 @@ EXPLORER_JS = r"""
     if (node.artifactKind === "native-source" && !/\.md$/i.test(node.path)) {
       node.kind = "native";
       node.format = node.path.split(".").pop();
+    }
+    if (node.kind === "pack" && taskByPath.size) {
+      const mode = node.artifactMetadata?.mode;
+      if (mode === "dynamic" || mode === "frozen") {
+        node.subtitle = node.title;
+        node.title = mode === "dynamic" ? "Saved search" : "Frozen agent context";
+      }
     }
     if (node.kind === "view" && node.sourceId) node.title += ` · ${node.sourceId.slice(-8)}`;
     if (/^(stale|failed|source missing|missing|invalidated|unmanaged|error|conflict|review required)$/.test(normalizeState(node.state))) node.attention = true;
@@ -1578,7 +1595,9 @@ EXPLORER_JS = r"""
     const related = relatedFor(node.id);
     const healthy = isHealthy(node);
     const mirror = readableMirror(node);
-    const authority = node.kind === "view" ? "This view brings several records together. Check the linked sources before relying on its conclusions."
+    const authority = taskByPath.has(node.path)
+      ? "The hash identifies this independent MirrorArc exercise. Check product behavior in the linked publisher documentation."
+      : node.kind === "view" ? "This view brings several records together. Check the linked sources before relying on its conclusions."
       : node.layer === "L1" ? "This readable copy comes from an original record. Use the original to settle a discrepancy."
       : node.authority === "authoritative" ? "This is an original record. Use it to check values and resolve discrepancies with a mirror or view."
       : node.purpose || "Check the recorded authority and linked evidence before relying on this record.";
@@ -1589,7 +1608,7 @@ EXPLORER_JS = r"""
     metadataView.innerHTML = `<article class="document-sheet">
       <p class="doc-eyebrow">Document metadata · ${escapeHtml(kindLabel[node.kind] || "Evidence")}</p>
       <h1>${escapeHtml(node.title)}</h1>
-      <div class="doc-meta"><span class="status-pill${healthy ? "" : " attention"}">${icon(healthy ? "check" : "warning", "small")}${escapeHtml(statusLabel(node))}</span><span class="status-pill">${escapeHtml(node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "metadata")}</span></div>
+      <div class="doc-meta"><span class="status-pill${healthy ? "" : " attention"}">${icon(healthy ? "check" : "warning", "small")}${escapeHtml(statusLabel(node))}</span><span class="status-pill">${escapeHtml(productLabels.get(node.domain) || node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "metadata")}</span></div>
       ${pdfEvidence(node)}
       ${review ? `<p class="safety-note">${escapeHtml(review)}</p>` : ""}
       <p>${escapeHtml(authority)}</p>
@@ -1661,13 +1680,32 @@ EXPLORER_JS = r"""
         : "This is the safe metadata-only catalog. Regenerate locally with mirrorarc catalog --html --include-content to enable rendered Markdown bodies.";
       body = `<div class="content-unavailable">${icon("book", "large")}<h2>Document body not included</h2><p>${escapeHtml(explanation)}</p></div>`;
     }
+    const task = taskByPath.get(node.path);
+    const actions = task ? `<section class="agent-pack" aria-label="Agent context">
+      <div class="doc-actions">
+        <button type="button" class="primary-button teal" data-download-pack>${icon("download", "small")}Download agent context</button>
+        <button type="button" class="secondary-button" data-copy-pack>${icon("copy", "small")}Copy JSON</button>
+      </div>
+      <details><summary>Review task · ${task.pack.items.length} records · ${task.pack.budgets.serialized_bytes.toLocaleString()} bytes · Keep local</summary>
+        <p>${escapeHtml(task.pack.task)}</p>
+        <p>${escapeHtml(task.pack.warnings.join(" "))}</p>
+      </details>
+    </section>` : "";
     documentView.innerHTML = `<article class="document-sheet">
-      <p class="doc-eyebrow">Document view · ${escapeHtml(node.path || kindLabel[node.kind] || "Evidence")}</p>
+      <p class="doc-eyebrow">${task ? "Independent example" : "Document view"} · ${escapeHtml(node.path || kindLabel[node.kind] || "Evidence")}</p>
       <h1>${escapeHtml(node.title)}</h1>
-      <div class="doc-meta"><span class="status-pill${node.attention ? " attention" : ""}">${escapeHtml(statusLabel(node))}</span><span class="status-pill">${escapeHtml(node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "markdown")}</span></div>
+      <div class="doc-meta"><span class="status-pill${node.attention ? " attention" : ""}">${escapeHtml(statusLabel(node))}</span><span class="status-pill">${escapeHtml(productLabels.get(node.domain) || node.domain || "unclassified")}</span><span class="status-pill">${escapeHtml(node.format || node.noteType || "markdown")}</span></div>
+      ${actions}
+      ${task ? body : ""}
       <div class="doc-actions"><button type="button" class="primary-button teal" data-open-view="map">${icon("graph", "small")}Explore relationships</button><button type="button" class="secondary-button" data-open-view="metadata">Check provenance</button>${hrefForPath(node.path) ? `<a class="secondary-button" href="${escapeHtml(hrefForPath(node.path))}">Open file ${icon("fit", "small")}</a>` : ""}</div>
-      ${body}
+      ${task ? "" : body}
     </article>`;
+    if (task) {
+      documentView.querySelector("[data-download-pack]").addEventListener("click", () =>
+        download(task.filename, task.json, "application/json;charset=utf-8"));
+      documentView.querySelector("[data-copy-pack]").addEventListener("click", () =>
+        copyText(task.json, "Agent context copied."));
+    }
     documentView.querySelectorAll("[data-open-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.openView)));
     documentView.querySelectorAll("[data-open-related]").forEach((button) => button.addEventListener("click", () => selectNode(button.dataset.openRelated)));
     documentView.querySelectorAll("[data-wiki-target]").forEach((button) => {
@@ -1690,10 +1728,10 @@ EXPLORER_JS = r"""
 
   const codeEligible = (node) => Boolean(codeRecordForNode(node));
   const rangesLabel = (ranges) => (Array.isArray(ranges) ? ranges : []).map((item) => `L${item.start}–${item.end}`).join(", ") || "Lines not recorded";
-  const copyText = async (value) => {
+  const copyText = async (value, message = "Command copied.") => {
     try {
       await navigator.clipboard.writeText(value);
-      showToast("Command copied.");
+      showToast(message);
     } catch (_error) {
       const field = document.createElement("textarea");
       field.value = value;
@@ -1702,9 +1740,9 @@ EXPLORER_JS = r"""
       field.style.opacity = "0";
       document.body.appendChild(field);
       field.select();
-      document.execCommand("copy");
+      const copied = document.execCommand("copy");
       field.remove();
-      showToast("Command copied.");
+      showToast(copied ? message : "Copy unavailable. Select or download the text instead.");
     }
   };
 
@@ -1935,12 +1973,27 @@ EXPLORER_JS = r"""
     const ids = Array.from(state.context);
     list.innerHTML = items.length ? items.map((item, index) => `<div class="pack-item">${icon("fileMd", "small")}<strong>${escapeHtml(item.title)}</strong><button type="button" class="plain-icon-button" data-remove="${index}" aria-label="Remove ${escapeHtml(item.title)}">${icon("close")}</button></div>`).join("") : "<p>Use the plus beside a record to add it here.</p>";
     list.querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => toggleContext(ids[Number(button.dataset.remove)])));
-    const governed = (projectionData.context_definitions || []).map((definition) => `<div class="safety-note"><strong>${escapeHtml(definition.name)}</strong><p>Task: ${escapeHtml(definition.selection?.query || definition.purpose)} · Dynamic definition; resolve to inspect current selection, ranking, spans and exclusions.</p><pre class="code-command">${escapeHtml(definition.resolve_command || "")}</pre><p>Create an allowed frozen export after inspecting the evidence:</p><pre class="code-command">${escapeHtml(definition.freeze_command || "")}</pre></div>`).join("");
-    const packs = (projectionData.context_packs || []).map((pack) => `<div class="safety-note"><strong>Frozen evidence · ${escapeHtml(pack.freshness_state)}</strong><p>${escapeHtml(String(pack.included_count))} included / ${escapeHtml(String(pack.selection_count))} selected · ${escapeHtml(pack.sensitivity)} · ${escapeHtml(String((pack.omissions || []).length))} omissions</p><span class="doc-path">${escapeHtml(pack.output_path)}</span></div>`).join("");
-    $("#governed-contexts").innerHTML = `<h3>Governed task context</h3>${governed || "<p>No saved task yet. Choose a query in the CLI, inspect its evidence, then export an allowed frozen pack.</p>"}${packs}`;
     $("#pack-summary").textContent = `${items.length} selected record${items.length === 1 ? "" : "s"}. Paths, lifecycle metadata, provenance, and relationships only.`;
     $("#download-md").disabled = !items.length;
     $("#download-json").disabled = !items.length;
+    if (taskByPath.size) {
+      const panel = $("#governed-contexts");
+      panel.innerHTML = "<h3>Agent context</h3><p>Open a practice to review and download its task and test case together.</p>";
+      const entries = new Set(items.map((item) => taskByPath.get(item.path)?.entry).filter(Boolean));
+      for (const path of entries) {
+        const id = pathToNode.get(path);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "wiki-link";
+        button.textContent = nodeById.get(id).title;
+        button.addEventListener("click", () => { closePackModal(); selectNode(id, "content"); });
+        panel.appendChild(button);
+      }
+      return;
+    }
+    const governed = (projectionData.context_definitions || []).map((definition) => `<div class="safety-note"><strong>${escapeHtml(definition.name)}</strong><p>Task: ${escapeHtml(definition.selection?.query || definition.purpose)} · Dynamic definition; resolve to inspect current selection, ranking, spans and exclusions.</p><pre class="code-command">${escapeHtml(definition.resolve_command || "")}</pre><p>Create an allowed frozen export after inspecting the evidence:</p><pre class="code-command">${escapeHtml(definition.freeze_command || "")}</pre></div>`).join("");
+    const packs = (projectionData.context_packs || []).map((pack) => `<div class="safety-note"><strong>Frozen evidence · ${escapeHtml(pack.freshness_state)}</strong><p>${escapeHtml(String(pack.included_count))} included / ${escapeHtml(String(pack.selection_count))} selected · ${escapeHtml(pack.sensitivity)} · ${escapeHtml(String((pack.omissions || []).length))} omissions</p><span class="doc-path">${escapeHtml(pack.output_path)}</span></div>`).join("");
+    $("#governed-contexts").innerHTML = `<h3>Governed task context</h3>${governed || "<p>No saved task yet. Choose a query in the CLI, inspect its evidence, then export an allowed frozen pack.</p>"}${packs}`;
   };
   const openPackModal = () => {
     renderPackModal();
@@ -2071,6 +2124,11 @@ def render_catalog_explorer(
             "total": hidden_sources + hidden_unmanaged + hidden_repos + hidden_curated + hidden_machine,
         },
     }
+    # Only the offline example builder supplies these bytes. Content mode alone never opts in.
+    if report.get("standalone"):
+        payload["standalone"] = True
+    if payload["document_content_included"] and report.get("frozen_downloads"):
+        payload["frozen_downloads"] = report["frozen_downloads"]
     profile = payload["profile"] if isinstance(payload["profile"], dict) else {}
     profile_name = str(profile.get("name") or profile.get("id") or "Workspace")
     source_count = int(payload["summary"].get("source_records", 0)) if isinstance(payload["summary"], dict) else 0

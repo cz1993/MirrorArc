@@ -4,16 +4,21 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 from dataclasses import dataclass
 from datetime import date, datetime
 from html import escape
 import json
 from pathlib import Path
 import re
+import shutil
 from typing import Any
 from urllib.parse import quote, urljoin
 
 import yaml
+
+import report_docs_mcp as benchmark
 
 
 CATALOG_DATA_RE = re.compile(
@@ -411,6 +416,7 @@ th,td{padding:9px 12px;border:1px solid var(--line);text-align:left}
 .document-list li{margin:0;padding:18px 0;border-bottom:1px solid var(--line)}
 .document-list a{font-size:18px;font-weight:720;text-decoration:none}
 .document-list p{margin:5px 0;color:var(--muted)}
+.screenshot{display:block;width:100%;border:1px solid var(--line);border-radius:10px;margin:20px 0 32px}
 footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media(max-width:620px){.topbar{align-items:flex-start;flex-wrap:wrap;padding:14px 0}
 .topbar nav{width:100%}
@@ -496,7 +502,7 @@ def _static_document_page(
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
             '<header><div class="topbar"><a class="brand" href="../../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
-            '<a href="../../project/">Project</a><a href="../">Documentation</a><a href="../../">Interactive portal</a>',
+            '<a href="../../project/">Project</a><a href="../../benchmarks/">Benchmark</a><a href="../">Documentation</a><a href="../../">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
             '<main class="page"><p class="eyebrow">Public evidence document</p>',
             f"<h1>{escape(document.title)}</h1><p class=\"lede\">{escape(document.description)}</p>",
@@ -552,7 +558,7 @@ def _documents_index_page(documents: list[DiscoveryDocument], base_url: str) -> 
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
             '<header><div class="topbar"><a class="brand" href="../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
-            '<a href="../project/">Project</a><a href="../">Interactive portal</a>',
+            '<a href="../project/">Project</a><a href="../benchmarks/">Benchmark</a><a href="../">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
             '<main class="page"><p class="eyebrow">U.S. Web Design System</p>',
             '<h1>Documentation index</h1>',
@@ -594,7 +600,7 @@ def _project_page(base_url: str) -> str:
         [
             '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n',
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n',
             _meta_tags(
                 title=title,
                 description=PROJECT_DESCRIPTION,
@@ -605,7 +611,7 @@ def _project_page(base_url: str) -> str:
             f'<script type="application/ld+json">{_json_for_script(structured)}</script>\n',
             f"<style>{STATIC_CSS}</style>\n</head>\n<body>\n",
             '<header><div class="topbar"><a class="brand" href="../">' + MARK + 'MirrorArc</a><span class="spacer"></span><nav>',
-            '<a href="../documents/">Documentation</a><a href="../">Interactive portal</a>',
+            '<a href="../documents/">Documentation</a><a href="../benchmarks/">Benchmark</a><a href="../">Interactive portal</a>',
             f'<a href="{REPOSITORY_URL}">GitHub</a></nav></div></header>',
             '<main class="page"><p class="eyebrow">Open-source project</p>',
             '<h1>Documentation that people and AI agents can trust</h1>',
@@ -616,8 +622,21 @@ def _project_page(base_url: str) -> str:
             '<h2>What MirrorArc does</h2>',
             '<p>MirrorArc turns changing Office files, PDFs, GitHub repositories, datasets, and Markdown notes into a linked, source-backed knowledge workspace. Originals stay authoritative while deterministic Markdown mirrors remain refreshable and inspectable.</p>',
             '<h2>Try the U.S. Web Design System demo</h2>',
+            '<a href="../"><img class="screenshot" src="../assets/mirrorarc-index-tutorial.jpg" alt="Open the USWDS workspace and its searchable collection"></a>',
             '<p>Should a birthday field use a calendar? Start with the <a href="../documents/23-patterns-create-a-user-profile-date-of-birth/">date of birth pattern</a>. Follow its references to a component and its test checklist. Check the links awaiting review against the source text.</p>',
             f'<p>This independent demo adapts public <a href="https://designsystem.digital.gov/">USWDS</a> text under <a href="{CC0_URL}">CC0</a>. See the <a href="{REPOSITORY_URL}/blob/main/examples/DATA_PROVENANCE.md">source register and reuse notes</a>.</p>',
+            '<a href="../#map=23_patterns/create-a-user-profile-date-of-birth.md"><img loading="lazy" class="screenshot" src="../assets/mirrorarc-relationship-map.jpg" alt="Explore components linked to the date of birth pattern"></a>',
+            '<h2 id="guides">OpenAI and Anthropic product guides</h2>',
+            '<p>Which tool result belongs to which request? Try the fictional parcel exercise. '
+            'The local field guide includes 16 tasks, test cases, and downloadable context packages. '
+            'Each practice links to its publisher references.</p>',
+            f'<a class="button" href="{REPOSITORY_URL}/blob/main/examples/README.md#product-guides">Build the guide locally</a> '
+            f'<a class="button secondary" href="{REPOSITORY_URL}/blob/main/examples/product-guides/25_openai-api/tools.md">Read the practice</a>',
+            '<img loading="lazy" class="screenshot" src="../assets/mirrorarc-agent-context.jpg" alt="Review a task and its sources before downloading the agent context">',
+            '<h2>How much did the documentation tools help?</h2>',
+            '<p>Compare Codex and Claude Code on the same tickets with and without MirrorArc. '
+            'Inspect the checks passed, native web calls, uncached tokens and time by round.</p>',
+            '<a class="button" href="../benchmarks/">Explore the MCP benchmark</a>',
             '<h2>Why it is different</h2>',
             '<ul><li><strong>Mirror layer:</strong> connects original records to generated Markdown without replacing the source.</li><li><strong>Governance:</strong> keeps provenance, licensing, retention, PII, and publication boundaries visible.</li><li><strong>Anti-proliferation:</strong> consolidates and updates documentation before creating more files.</li><li><strong>Agent-ready context:</strong> preserves durable, inspectable context without adding a vector database.</li></ul>',
             '<h2>Get started</h2>',
@@ -678,6 +697,13 @@ def _homepage(
     if viewport not in html:
         raise ValueError("catalog HTML is missing the expected viewport metadata")
     html = html.replace(viewport, viewport + metadata, 1)
+    # Only hosted catalogs should navigate outside the workspace.
+    html = html.replace(
+        '<div class="cover" id="cover">',
+        '<nav class="demo-nav" aria-label="Demo"><a aria-current="page" href="./">Workspace</a>'
+        '<a href="./project/#guides">Product guides</a>'
+        '<a href="./benchmarks/">MCP benchmark</a></nav><div class="cover" id="cover">', 1,
+    )
 
     body = render_markdown(
         _without_leading_title(index_document.markdown, index_document.title),
@@ -693,6 +719,7 @@ def _homepage(
             '<div class="doc-actions">',
             f'<a class="primary-button teal" href="{escape(urljoin(base_url, "documents/"), quote=True)}">Browse documentation</a>',
             f'<a class="secondary-button" href="{escape(urljoin(base_url, "project/"), quote=True)}">About MirrorArc</a>',
+            '<a class="secondary-button" href="./benchmarks/">MCP benchmark</a>',
             f'<a class="secondary-button" href="{escape(urljoin(base_url, "INDEX.md"), quote=True)}">Read Markdown</a>',
             "</div><div class=\"markdown-body\">",
             body,
@@ -705,6 +732,49 @@ def _homepage(
     routes = {doc.path: f"./documents/{doc.slug}/" for doc in aliases.values()}
     prerendered += f'<script id="public-routes" type="application/json">{_json_for_script(routes)}</script>'
     return html.replace(placeholder, prerendered, 1)
+
+
+def _write_benchmark(output_dir: Path, base_url: str) -> None:
+    """Publish only ticket titles and paired counters, never the local client archives."""
+    tasks, records = (json.loads((benchmark.FOLDER / name).read_bytes())
+                      for name in ("tasks.json", "measurements.json"))
+    benchmark.validate(tasks, records)
+    build = list(records["wheels"])[-1]
+    rows = []
+    for group in records["rounds"]:
+        if group["build"] != build:
+            continue
+        kind = group["task_set"]
+        for row in group["sessions"]:
+            task = tasks[kind]["tasks"][row["task"]]
+            rows.append({
+                "agent": row["agent"], "mode": row["mode"], "round": group["round"],
+                "title": task["title"], "fresh": benchmark.FIRST_BUILD[kind] == build,
+                "checks": row["correct"], "calls": row["web_calls"], "prefix": row["prefix"],
+                "tokens": benchmark.tokens(row), "ms": row["elapsed_ms"],
+            })
+    folder = output_dir / "benchmarks"
+    folder.mkdir(exist_ok=True)
+    title = "Documentation MCP benchmark | MirrorArc"
+    meta = _meta_tags(title=title, description="Compare Codex and Claude Code with and without MirrorArc.",
+                      canonical=urljoin(base_url, "benchmarks/"), page_type="website")
+    template = Path(__file__).with_name("benchmark.html").read_text(encoding="utf-8")
+    script = template.split("<script>", 1)[1].split("</script>", 1)[0]
+    digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
+    html = (template.replace("__MARK__", MARK).replace("__STYLE__", STATIC_CSS)
+            .replace("__SCRIPT_HASH__", digest)
+            .replace("__META__", meta).replace("__TITLE__", title)
+            .replace("__BUILD__", escape(build)).replace("__COUNT__", str(len(rows)))
+            .replace("__REPO__", REPOSITORY_URL).replace("__DATA__", _json_for_script(rows)))
+    (folder / "index.html").write_text(html, encoding="utf-8")
+    shutil.copyfile(benchmark.FOLDER / "overview.svg", folder / "overview.svg")
+    assets = output_dir / "assets"
+    assets.mkdir(exist_ok=True)
+    for name in ("index-tutorial", "relationship-map", "agent-context"):
+        source = benchmark.FOLDER.parent / "assets" / f"mirrorarc-{name}.jpg"
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"Expected a regular screenshot file: {source.name}")
+        shutil.copyfile(source, assets / source.name)
 
 
 def build_discovery_site(
@@ -740,11 +810,13 @@ def build_discovery_site(
     project_dir = output_dir / "project"
     project_dir.mkdir(parents=True, exist_ok=True)
     (project_dir / "index.html").write_text(_project_page(base_url), encoding="utf-8")
+    _write_benchmark(output_dir, base_url)
 
     catalog_records: list[dict[str, Any]] = []
     sitemap_records = [
         (base_url, _date_text(index_document.metadata.get("updated"))),
         (urljoin(base_url, "project/"), ""),
+        (urljoin(base_url, "benchmarks/"), ""),
         (urljoin(base_url, "documents/"), ""),
     ]
     for document in documents:
@@ -795,6 +867,7 @@ def build_discovery_site(
         "This independent MirrorArc demo links U.S. Web Design System (USWDS) documentation and accessibility tests. The source extracts are CC0. Links marked proposed await review.\n\n",
         "## Start here\n\n",
         f"- [Interactive portal]({base_url}): relationship map, document view, metadata, and context packs\n",
+        f"- [MCP benchmark]({urljoin(base_url, 'benchmarks/')}): paired Codex and Claude Code measurements\n",
         f"- [Project overview]({urljoin(base_url, 'project/')}): purpose, differentiators, installation, and source repository\n",
         f"- [Beginner tutorial]({urljoin(base_url, 'INDEX.md')}): raw Markdown entry point\n",
         f"- [Crawlable documentation index]({urljoin(base_url, 'documents/')}): semantic HTML pages\n",
@@ -814,6 +887,7 @@ def build_discovery_site(
                 "description": SITE_DESCRIPTION,
                 "homepage": base_url,
                 "project_url": urljoin(base_url, "project/"),
+                "benchmark_url": urljoin(base_url, "benchmarks/"),
                 "repository": REPOSITORY_URL,
                 "document_count": len(catalog_records),
                 "documents": catalog_records,

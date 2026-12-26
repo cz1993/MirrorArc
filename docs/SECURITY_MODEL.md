@@ -98,7 +98,10 @@ The hosted MirrorArc GitHub Pages portal is a narrow exception for the repositor
 corpus. The offline build stages the USWDS guide and hash-verified Markdown listed in
 `examples/uswds/sources.json` in a new temporary vault. The output path is the only build argument.
 The workflow checks repository provenance and runs the no-data gate before installation.
-It lints the vault and scans both the embedded catalog and the final site. This exception never
+It lints the vault and scans both the embedded catalog and the final site. Pages also includes
+three named screenshots of the public examples and a benchmark page built from synthetic
+ticket titles and validated counters. The build has no input for a local benchmark archive.
+Agent replies, quoted publisher evidence and frozen downloads stay outside the site. This exception never
 authorizes publication of any private or proprietary vault.
 
 ## Local Repository Analysis
@@ -239,3 +242,14 @@ Unlike the relationship ledger's metadata, this index contains selected source/L
 inherits source sensitivity. It is never included in Catalog JSON or committed. Current source
 and projection hashes are checked before indexing and again before excerpt export. Metadata
 exports omit relationship excerpt fields as well as source bodies.
+
+## Public documentation tools
+
+The optional [documentation MCP server](DOCS_MCP.md) is a separate local stdio entry point.
+Only fixed HTTPS indexes and their validated Markdown links can become network destinations.
+It refuses redirects, uses no ambient HTTP credentials and applies size and time limits.
+Publishers can see page choices. Search terms and tasks stay inside the server and MCP host.
+Titles, descriptions and excerpts are untrusted data. The server uses an in-memory passage
+index and has no vault, file-write or execution tool. The receiving host controls retention
+and subsequent use of the returned text. The brief view still sends the complete original
+result to the host in MCP metadata. Treat it as sensitive, including the task text.

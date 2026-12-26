@@ -48,26 +48,23 @@ def read_source(snapshot: Path, path: str, record: dict[str, str]) -> bytes:
     return raw
 
 
-def stage(vault: Path) -> list[str]:
-    """Copy only the pinned article bytes, guide and required tool configuration."""
-    vault.mkdir()
-    for name in ("sources.json", "INDEX.md"):
-        if (SNAPSHOT / name).is_symlink():
-            raise ValueError(f"USWDS snapshot cannot use a symlink for {name}")
-    records = json.loads((SNAPSHOT / "sources.json").read_text(encoding="utf-8"))["documents"]
-    if len(records) != 144:
-        raise ValueError("Expected the complete 144-page USWDS snapshot")
+def configure_workspace(
+    vault: Path, name: str, collections: dict[str, str], *, lenses: dict | None = None,
+) -> None:
+    """Stage a native Markdown example using MirrorArc's profile and tool shims."""
     profile = yaml.safe_load((TEMPLATE / "_meta/profile.yml").read_text(encoding="utf-8"))
-    profile["name"] = "U.S. Web Design System"
+    profile["name"] = name
     domains = yaml.safe_load((TEMPLATE / "_meta/domain-map.yml").read_text(encoding="utf-8"))
-    for folder in FOLDERS:
+    for folder, purpose in collections.items():
         (vault / folder).mkdir()
         key = folder.split("_", 1)[1]
-        definition = {"folder": folder, "purpose": f"USWDS {key.replace('-', ' ')} documentation."}
+        definition = {"folder": folder, "purpose": purpose}
         profile["domains"][key] = definition
         profile["folder_plan"].append({"domain": key, "path": folder})
         profile["knowledge_lenses"]["orientation"]["source_query"]["domains"].append(key)
         domains["domains"][key] = {**definition, "examples": [], "aliases": []}
+    if lenses:
+        profile["knowledge_lenses"].update(lenses)
     (vault / "_meta").mkdir()
     for filename, spec in (("profile.yml", profile), ("domain-map.yml", domains)):
         (vault / "_meta" / filename).write_text(yaml.safe_dump(spec, sort_keys=False), encoding="utf-8")
@@ -81,13 +78,30 @@ def stage(vault: Path) -> list[str]:
     (vault / "tools").mkdir()
     for name in ("mirrorarc.py", "lint_vault.py"):
         shutil.copyfile(TEMPLATE / "tools" / name, vault / "tools" / name)
+
+
+def stage(vault: Path) -> list[str]:
+    """Copy only the pinned article bytes, guide and required tool configuration."""
+    vault.mkdir()
+    for name in ("sources.json", "INDEX.md"):
+        if (SNAPSHOT / name).is_symlink():
+            raise ValueError(f"USWDS snapshot cannot use a symlink for {name}")
+    records = json.loads((SNAPSHOT / "sources.json").read_text(encoding="utf-8"))["documents"]
+    if len(records) != 144:
+        raise ValueError("Expected the complete 144-page USWDS snapshot")
+    configure_workspace(vault, "U.S. Web Design System", {
+        folder: f"USWDS {folder.split('_', 1)[1].replace('-', ' ')} documentation."
+        for folder in FOLDERS
+    })
     shutil.copyfile(SNAPSHOT / "INDEX.md", vault / "INDEX.md")
     for path, record in records.items():
         (vault / path).write_bytes(read_source(SNAPSHOT, path, record))
     return sorted(records)
 
 
-def add_references(vault: Path, paths: list[str]) -> int:
+def add_references(
+    vault: Path, paths: list[str], *, method: str = "published-cross-reference",
+) -> int:
     """Record one exact citation per directed pair. Never promote a proposal."""
     artifacts = {
         a["path"]: a["artifact_id"]
@@ -95,7 +109,7 @@ def add_references(vault: Path, paths: list[str]) -> int:
         if a["artifact_kind"] == "native-source"
     }
     if set(artifacts) != set(paths):
-        raise ValueError("Registered public sources differ from the USWDS snapshot")
+        raise ValueError("Registered sources differ from the snapshot")
     count = 0
     for path in paths:
         seen: set[str] = set()
@@ -112,7 +126,7 @@ def add_references(vault: Path, paths: list[str]) -> int:
                     vault, source_artifact_id=artifacts[path], target_artifact_id=artifacts[target],
                     relationship_type="MENTIONS", evidence_artifact_id=artifacts[path],
                     selector_type="line", selector_value=str(number), excerpt=link[0],
-                    method="published-cross-reference", method_version="1",
+                    method=method, method_version="1",
                 )
                 count += 1
     return count
