@@ -36,6 +36,10 @@ def test_pages_deploy_path_enforces_repository_and_artifact_scans_in_order() -> 
 
     assert '"examples/uswds/**"' in workflow
     assert '"scripts/prepare_uswds_demo.py"' in workflow
+    for source in ("docs/benchmarks/**", "docs/assets/mirrorarc-*.jpg", "scripts/benchmark.html",
+                   "scripts/report_docs_mcp.py"):
+        assert f'"{source}"' in workflow
+    assert build.index('scripts/report_docs_mcp.py" --check') < build.index('scripts/build_pages_discovery.py"')
     assert "ontario-electricity-evidence-vault" not in workflow + build
     assert build.index("prepare_uswds_demo.py") < build.index("catalog --html --include-content")
     prepare = (ROOT / "scripts" / "prepare_uswds_demo.py").read_text(encoding="utf-8")

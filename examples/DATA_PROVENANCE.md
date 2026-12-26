@@ -1,5 +1,41 @@
 # Example data provenance
 
+## Product guides
+
+MirrorArc authored the [guide](product-guides/INDEX.md), 16 practices, 16 fictional parcel
+service cases and task prompts under the repository license, AGPL-3.0-or-later. File names,
+package commands, parcel states, quantities and usage counters in the exercises are illustrative.
+No results from live agents or customers are included.
+
+The [register](product-guides/guides.json) pairs each local file with one of 32 public
+OpenAI or Anthropic references checked on 2026-12-25. It records the exact URLs, permitted
+publisher hosts, task queries and SHA-256 checksums of the authored UTF-8 files. The check date
+refers to the link review. The checksums cover the local records only. No publisher page was
+ingested as a file, and no checksum or freshness claim is made for a remote page.
+
+The `reference-only` designation applies to the external material. We link to documentation,
+engineering articles and announcements. We include no page bodies, screenshots, logos, code
+samples or third-party files. The publishers have no role in the exercises or their review.
+The generated catalog and packs stay local. Neither enters the USWDS Pages build.
+
+The three JPEGs in `docs/assets` are captures of MirrorArc itself. They show the USWDS
+workspace, its date-of-birth relationship map and the independently authored tool-call
+exercise. They contain no screenshots of publisher sites. The Pages project overview
+uses these same captures.
+
+## Documentation MCP benchmark
+
+The [paired benchmark](../docs/benchmarks/README.md) uses 16 synthetic engineering
+tickets written for MirrorArc. The tasks, report, chart and numeric observations are
+published under AGPL-3.0-or-later. The observations come from actual Codex and Claude Code
+sessions on these tasks. They contain no customer or vault data.
+
+The [task definitions](../docs/benchmarks/tasks.json) include original prompts, factual
+answer keys, lexical checks, official reference URLs and hashes of the Markdown sources.
+The hashes identify the versions used to check the answers. Publisher material stays
+with its owners. Raw responses, quoted passages, session logs and binaries stay outside
+the repository.
+
 ## U.S. Web Design System (USWDS)
 
 The public flagship uses 144 English-language documentation extracts collected on 2026-12-17

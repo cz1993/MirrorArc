@@ -33,6 +33,7 @@ grep -q '"document_content_included":true' "$demo_vault/CATALOG.html"
 grep -q 'Open workspace guide' "$demo_vault/CATALOG.html"
 
 mkdir -p "$output_dir"
+"$python_bin" "$repo_root/scripts/report_docs_mcp.py" --check
 "$python_bin" "$repo_root/scripts/build_pages_discovery.py" \
   "$demo_vault/CATALOG.html" \
   "$output_dir" \
@@ -46,6 +47,7 @@ grep -q '"@type":"SoftwareSourceCode"' "$output_dir/project/index.html"
 grep -q '"codeRepository":"https://github.com/cz1993/MirrorArc"' "$output_dir/project/index.html"
 grep -q 'https://cz1993.github.io/MirrorArc/documents/' "$output_dir/sitemap.xml"
 grep -q 'https://cz1993.github.io/MirrorArc/project/' "$output_dir/sitemap.xml"
+grep -q 'id="benchmark-data"' "$output_dir/benchmarks/index.html"
 grep -q '# MirrorArc' "$output_dir/llms.txt"
 
 echo "pages demo: wrote crawlable site to $output_dir"

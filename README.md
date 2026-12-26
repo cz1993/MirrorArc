@@ -6,7 +6,9 @@
 
 **Preserve sources. Minimize derived documents. Generate knowledge views when they are needed.**
 
-**[Explore the U.S. Web Design System demo →](https://cz1993.github.io/MirrorArc/)**
+**[Explore the live workspace](https://cz1993.github.io/MirrorArc/)** ·
+**[Compare Codex and Claude Code](https://cz1993.github.io/MirrorArc/benchmarks/)** ·
+[Connect the documentation MCP](docs/DOCS_MCP.md)
 
 MirrorArc is an open-source, local-first Python toolkit that turns changing Office files, PDFs,
 GitHub repositories, datasets, and Markdown into a governed knowledge-projection system. It keeps
@@ -19,6 +21,8 @@ database or an AI-generated wiki.
 to its [component](https://cz1993.github.io/MirrorArc/documents/21-components-memorable-date/)
 and [accessibility checklist](https://cz1993.github.io/MirrorArc/documents/22-accessibility-tests-memorable-date-accessibility-tests/).
 Find the check that depends on your own implementation.
+
+[![USWDS workspace with 144 searchable records and a link to the MCP benchmark](docs/assets/mirrorarc-index-tutorial.jpg)](https://cz1993.github.io/MirrorArc/)
 
 ## Why MirrorArc exists
 
@@ -49,6 +53,8 @@ tests, patterns, design tokens, utilities and guidance. Search with **⌘ K** or
 Choose **Explore relationships** on a record, then **List** to check which pages cite it.
 The 278 proposed references come from links in the published text. A proposal still needs review.
 
+[![Trace the date of birth pattern to the memorable date component](docs/assets/mirrorarc-relationship-map.jpg)](https://cz1993.github.io/MirrorArc/#map=23_patterns/create-a-user-profile-date-of-birth.md)
+
 This independent demonstration adapts [USWDS](https://designsystem.digital.gov/) text under its
 [CC0 dedication](examples/uswds/LICENSE.md). Each page links to its source. It uses native text
 directly. See [provenance and exclusions](examples/DATA_PROVENANCE.md) for the snapshot boundary.
@@ -75,6 +81,56 @@ python -m http.server 8000 --bind 127.0.0.1 --directory "$site"
 Open [the local workspace](http://127.0.0.1:8000/). The build uses a fixed set of public
 files. Keep all content-enabled catalogs of private or proprietary vaults local.
 
+## Try a product guide with an agent
+
+Two parcel lookups finish in reverse order. How do you match each reply to its request?
+Open the [OpenAI and Anthropic field guide](examples/README.md#product-guides) and compare
+the Responses API with the Claude Messages API. Each practice pairs an original test case with
+links to official documentation, product posts or engineering articles.
+
+From the installed checkout, build a new local workspace.
+
+```bash
+guide="$(mktemp -d)/guide"
+python scripts/prepare_product_guides.py "$guide"
+```
+
+Open `CATALOG.html` in that folder. Search for `tool_use_id` or `call_id`, open a practice
+and expand **Review task**. Choose **Download agent context** to save the frozen JSON or
+**Copy JSON** to paste it into a local agent. **Selection** still exports metadata only.
+[Create a custom pack](examples/README.md#custom-tasks) with your own question.
+
+![Review the task and sources before downloading an agent context package](docs/assets/mirrorarc-agent-context.jpg)
+
+## Search live documentation over MCP
+
+[Connect MirrorArc to Codex or Claude Code](docs/DOCS_MCP.md) with the optional
+`python -m pip install '.[mcp]'` extra. An agent can use `search_documentation` to find
+OpenAI and Anthropic guides or call `create_context_package` with a task directly. The local
+server shows the agent the cited passages and omissions. It returns the complete package
+with source hashes in MCP metadata. Ask for `view="full"` to export it through the agent.
+An agent can check batch limits and result identifiers from separate sections of each guide.
+The server needs no API key and does not open your vault.
+
+### Does it reduce web lookups?
+
+[Explore the interactive comparison](https://cz1993.github.io/MirrorArc/benchmarks/).
+Across 128 sessions on 16 tasks, the Tables build reduced native web calls from **234 to 63**.
+Both modes had web access. These counts exclude MirrorArc's publisher requests.
+
+| Agent | Strict checks, web → MCP | Web calls | Uncached tokens | Elapsed time |
+|---|---:|---:|---:|---:|
+| Codex | 256 → 256 | 96 → 29 | −10.1% | −21.0% |
+| Claude Code | 232 → 256 | 138 → 34 | −66.5% | −47.2% |
+
+The difference in strict scores came from three web-only replies with text before correct JSON.
+Token counts include output and separately reported helper work. On four new tasks both
+agents passed every check. Codex took 6.1% longer and Claude Code finished 26.2% sooner.
+Every enabled session on those four tasks still used the web.
+[Read the method](docs/benchmarks/README.md) or [inspect every round](docs/benchmarks/ROUNDS.md).
+
+[![Web calls and task results with and without MirrorArc](docs/benchmarks/overview.svg)](docs/benchmarks/RESULTS.md)
+
 ## Explore Office and repository mirrors locally
 
 The [Ontario electricity example](examples/ontario-electricity-evidence-vault/) demonstrates
@@ -90,12 +146,6 @@ mirrorarc --root examples/ontario-electricity-evidence-vault catalog --html --in
 Open the generated `CATALOG.html` locally. Use **Needs review** for stale records, **Relationship map**
 for the path between a source and its mirror, and **Metadata** for provenance. When configured,
 the optional Code view adds revision-bound source evidence and affected-test candidates.
-
-![Ontario workspace overview in the Catalog](docs/assets/mirrorarc-index-tutorial.jpg)
-
-![Ontario relationship map showing an Office source and its generated mirror](docs/assets/mirrorarc-relationship-map.jpg)
-
-![Ontario source metadata and lifecycle state](docs/assets/mirrorarc-document-metadata.jpg)
 
 ## Choose a task and export its evidence
 

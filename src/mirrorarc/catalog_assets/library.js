@@ -5,7 +5,7 @@
   const guide = nodeById.get(indexNodeId);
   const pageSize = 20;
   const sectionLabels = {overview: "Overview", all: "All records", attention: "Needs review", saved: "My selection"};
-  const collectionName = (id) => String(id || "unclassified").replace(/[_-]/g, " ").replace(/^./, (char) => char.toUpperCase());
+  const collectionName = (id) => productLabels.get(id) || String(id || "unclassified").replace(/[_-]/g, " ").replace(/^./, (char) => char.toUpperCase());
   const recordType = (node) => {
     if (node.layer === "L2" || node.kind === "view") return "view";
     if (node.kind === "mirror" || node.kind === "repo-note") return "mirror";
@@ -42,6 +42,12 @@
   $("#cover-label").textContent = published ? "Interactive demo" : evidenceWorkspace ? "Evidence workspace" : "Workspace overview";
   // A single-format snapshot has no alternative record types to browse.
   $(".type-row").hidden = new Set(records.map(recordType)).size < 2;
+  if (taskByPath.size) {
+    $("#cover-label").textContent = "Product guide";
+    $("#guide-button").firstChild.textContent = "Find agent packs ";
+    $("#cover").classList.add("task-guide");
+    $("#global-search-input").placeholder = "Search guides and examples…";
+  }
   $("#guide-button").hidden = !guide;
   if (guide) {
     pinnedIndex.innerHTML = `<button type="button" aria-label="Start here: INDEX.md" title="${escapeHtml(guide.title)}">${icon("book")}Workspace guide</button>`;
@@ -69,7 +75,9 @@
     const selected = state.context.has(node.id);
     const collection = escapeHtml(collectionName(node.domain));
     const links = linkTotals.get(node.id) || 0;
-    const detail = node.layer === "L2" ? "Knowledge view" : (kindLabel[node.kind] || node.subtitle);
+    const task = taskByPath.get(node.path);
+    const typeLabel = node.layer === "L2" ? "Knowledge view" : (kindLabel[node.kind] || node.subtitle);
+    const detail = task ? `${task.entry === node.path ? "Practice" : "Test case"} · Agent context included` : typeLabel;
     return `<tr class="entity-row">
       <td><button type="button" class="record-button" data-open="${id}" title="${escapeHtml(node.path || node.title)}">
         <span class="file-symbol ${type}">${icon(type === "other" ? kindIcon[node.kind] || "fileMd" : type)}</span>
@@ -87,13 +95,16 @@
     const overview = state.section === "overview" && !query;
     $("#location").textContent = title;
     $("#cover").hidden = !overview;
-    $("#list-title").textContent = query ? "Search results" : overview ? "Records" : title;
+    const tasksOnly = overview && taskByPath.size > 0;
+    $("#list-title").textContent = query ? "Search results" : tasksOnly ? "Practices" : overview ? "Records" : title;
     const source = state.section === "saved" ? Array.from(state.context, (id) => nodeById.get(id)) : records;
     const matches = source.filter((node) =>
+      (!tasksOnly || taskByPath.get(node.path)?.entry === node.path) &&
       (!state.domain || node.domain === state.domain) &&
       (state.section !== "attention" || node.attention) &&
       (state.recordType === "all" || state.recordType === recordType(node)) &&
-      (!query || [node.title, node.path, node.domain, node.subtitle, node.sourceId, node.state].some((value) => String(value || "").toLowerCase().includes(query))) &&
+      (!query || [node.title, node.path, node.domain, node.subtitle, node.sourceId, node.state,
+        taskByPath.has(node.path) ? stripFrontmatter(contentForPath(node.path)?.text) : ""].some((value) => String(value || "").toLowerCase().includes(query))) &&
       matchesFilters(node)
     );
     if (state.sort) matches.sort((a, b) => state.sort * a.title.localeCompare(b.title, undefined, {numeric: true}));

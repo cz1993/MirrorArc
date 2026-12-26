@@ -1,0 +1,10 @@
+[
+  {"agent": "codex", "task": "webhooks", "round": 1, "openai": 3, "anthropic": 0},
+  {"agent": "codex", "task": "hooks", "round": 1, "openai": 0, "anthropic": 3},
+  {"agent": "codex", "task": "hooks", "round": 2, "openai": 0, "anthropic": 3},
+  {"agent": "codex", "task": "webhooks", "round": 2, "openai": 3, "anthropic": 0},
+  {"agent": "claude", "task": "webhooks", "round": 1, "openai": 3, "anthropic": 0},
+  {"agent": "claude", "task": "hooks", "round": 1, "openai": 0, "anthropic": 3},
+  {"agent": "claude", "task": "hooks", "round": 2, "openai": 3, "anthropic": 3},
+  {"agent": "claude", "task": "webhooks", "round": 2, "openai": 3, "anthropic": 0}
+]

@@ -46,12 +46,18 @@ Issues = "https://github.com/cz1993/MirrorArc/issues"
 Source = "https://github.com/cz1993/MirrorArc"
 
 [project.optional-dependencies]
+mcp = [
+  "mcp>=1.27,<2",
+  "httpx>=0.27.1,<1",
+  "pydantic>=2.11,<3",
+]
 watch = [
   "watchdog>=4.0",
 ]
 
 [project.scripts]
 mirrorarc = "mirrorarc.cli:main"
+mirrorarc-docs-mcp = "mirrorarc.public_docs:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

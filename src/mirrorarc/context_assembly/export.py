@@ -22,7 +22,7 @@ def serialize(document: dict[str, Any]) -> bytes:
 
 
 def bound_export(document: dict[str, Any]) -> bytes:
-    """Drop whole evidence items (never falsify spans); fail if overhead cannot fit."""
+    """Drop whole passages before sources. Never truncate a span to fit the ceiling."""
     from mirrorarc.context_assembly.builder import ContextAssemblyError
 
     budget = document['budgets']
@@ -38,8 +38,9 @@ def bound_export(document: dict[str, Any]) -> bytes:
         if 'citations' in document:
             paths = {item.get('path') for item in items}
             document['citations'] = [c for c in document['citations'] if c.get('path') in paths]
-        budget['used_excerpt_chars'] = sum(len(item.get('excerpt', '')) for item in items)
-        document['offline_complete'] = bool(items) and not document.get('omissions') and all(item.get('excerpt') for item in items)
+        passages = [part for item in items for part in (item, *item.get('supporting_passages', []))]
+        budget['used_excerpt_chars'] = sum(len(part.get('excerpt', '')) for part in passages)
+        document['offline_complete'] = bool(items) and not document.get('omissions') and all(part.get('excerpt') for part in passages)
         # Effective policy changes must not rewrite history under an existing ID.
         # Only timestamps and derived accounting are excluded from identity.
         identity = {k: v for k, v in document.items() if k not in {'context_id', 'created_at', 'budgets', 'freshness'}}
@@ -60,9 +61,30 @@ def bound_export(document: dict[str, Any]) -> bytes:
             return payload
         if not items:
             raise ContextAssemblyError(f'export overhead exceeds {ceiling} UTF-8 bytes; increase max_tokens estimate within profile policy')
+        if document.get('context_kind') == 'public-documentation':
+            # Keep each page's primary evidence if possible. Trim third passages
+            # before second ones, breaking ties in reverse document priority.
+            item = max(reversed(items), key=lambda i: len(i.get('supporting_passages', [])))
+            if support := item.get('supporting_passages'):
+                dropped = support.pop()
+                document['omissions'].append({
+                    'artifact_id': item['artifact_id'], 'passage': len(support) + 2,
+                    'excerpt_hash': dropped['excerpt_hash'], 'reason': 'supporting_passage_byte_budget',
+                })
+                if not support:
+                    del item['supporting_passages']
+                continue
         removed = items.pop()
+        # A whole-source omission supersedes omissions for its individual passages.
+        if document.get('context_kind') == 'public-documentation':
+            document['omissions'] = [o for o in document['omissions']
+                                     if o.get('artifact_id') != removed['artifact_id']
+                                     or o.get('reason') != 'supporting_passage_byte_budget']
+        location = ({"doc_id": removed["doc_id"], "url": removed["url"]}
+                    if document.get("context_kind") == "public-documentation"
+                    else {"path": removed.get("path", removed.get("source_path", ""))})
         document['omissions'].append({'artifact_id': removed['artifact_id'],
-                                      'path': removed.get('path', removed.get('source_path', '')),
+                                      **location,
                                       'reason': 'serialized_export_byte_budget'})
 
 

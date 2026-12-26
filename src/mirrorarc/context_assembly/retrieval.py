@@ -19,6 +19,22 @@ MAX_INDEX_BYTES = 8 * 1024 * 1024
 MAX_CHUNKS = 10000
 
 
+def rank_chunks(conn: sqlite3.Connection, chunks: list[tuple], match: str, signature: str):
+    """Rank verified passages in the caller's vault or private in-memory connection."""
+    # Probe FTS5 on the actual runtime, without loading extensions.
+    conn.execute('CREATE VIRTUAL TABLE IF NOT EXISTS temp.fts5_probe USING fts5(value)')
+    conn.execute('CREATE TABLE IF NOT EXISTS context_search_meta(version INTEGER, signature TEXT)')
+    current = conn.execute('SELECT version, signature FROM context_search_meta').fetchone()
+    exists = conn.execute("SELECT 1 FROM sqlite_master WHERE name='context_search'").fetchone()
+    if not exists or not current or tuple(current) != (SCHEMA_VERSION, signature):
+        conn.execute('DROP TABLE IF EXISTS context_search')
+        conn.execute('CREATE VIRTUAL TABLE context_search USING fts5(artifact_id UNINDEXED, content_hash UNINDEXED, start_line UNINDEXED, end_line UNINDEXED, heading, body, tokenize="unicode61")')
+        conn.executemany('INSERT INTO context_search VALUES (?,?,?,?,?,?)', chunks)
+        conn.execute('DELETE FROM context_search_meta')
+        conn.execute('INSERT INTO context_search_meta VALUES (?,?)', (SCHEMA_VERSION, signature))
+    return conn.execute('SELECT artifact_id, start_line, end_line, bm25(context_search,0,0,0,0,4,1) AS score FROM context_search WHERE context_search MATCH ? ORDER BY score, artifact_id, CAST(start_line AS INTEGER) LIMIT 500', (match,)).fetchall()
+
+
 def retrieve(root: Path, definition: dict[str, Any], candidates: list[dict[str, Any]], relations: list[dict[str, Any]]):
     from mirrorarc.context_assembly.builder import CACHE_ROOT, ContextAssemblyError, _safe_path, _write_atomic, TEXT_SUFFIXES, verified_readable
 
@@ -75,18 +91,7 @@ def retrieve(root: Path, definition: dict[str, Any], candidates: list[dict[str, 
     signature = hashlib.sha256(json.dumps(chunks, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
     try:
         with RelationshipStore(root).connect() as conn:
-            # Probe FTS5 on the actual runtime, without loading extensions.
-            conn.execute('CREATE VIRTUAL TABLE IF NOT EXISTS temp.fts5_probe USING fts5(value)')
-            conn.execute('CREATE TABLE IF NOT EXISTS context_search_meta(version INTEGER, signature TEXT)')
-            current = conn.execute('SELECT version, signature FROM context_search_meta').fetchone()
-            exists = conn.execute("SELECT 1 FROM sqlite_master WHERE name='context_search'").fetchone()
-            if not exists or not current or tuple(current) != (SCHEMA_VERSION, signature):
-                conn.execute('DROP TABLE IF EXISTS context_search')
-                conn.execute('CREATE VIRTUAL TABLE context_search USING fts5(artifact_id UNINDEXED, content_hash UNINDEXED, start_line UNINDEXED, end_line UNINDEXED, heading, body, tokenize="unicode61")')
-                conn.executemany('INSERT INTO context_search VALUES (?,?,?,?,?,?)', chunks)
-                conn.execute('DELETE FROM context_search_meta')
-                conn.execute('INSERT INTO context_search_meta VALUES (?,?)', (SCHEMA_VERSION, signature))
-            rows = conn.execute('SELECT artifact_id, start_line, end_line, bm25(context_search,0,0,0,0,4,1) AS score FROM context_search WHERE context_search MATCH ? ORDER BY score, artifact_id, CAST(start_line AS INTEGER) LIMIT 500', (match,)).fetchall()
+            rows = rank_chunks(conn, chunks, match, signature)
     except sqlite3.OperationalError as exc:
         raise ContextAssemblyError('Task retrieval requires SQLite FTS5; use explicit lens selection without --query or a Python runtime with FTS5. ' + str(exc)) from exc
     by_id = {item['artifact_id']: item for item in eligible}
@@ -99,7 +104,10 @@ def retrieve(root: Path, definition: dict[str, Any], candidates: list[dict[str, 
         seen.add(identity)
         selected.append({**by_id[identity], 'retrieval': {
             'reason': 'lexical-task-match', 'method': 'fts5-unicode61-bm25-heading4-body1-v1',
-            'score': row['score'], 'freshness': 'hash-verified-current',
+            # SQL orders full-precision scores. Report the actual rank so rounded
+            # ties stay unambiguous and decimal tails cannot resemble card numbers.
+            'rank': len(selected) + 1, 'score': float(format(row['score'], '.8g')),
+            'score_significant_digits': 8, 'freshness': 'hash-verified-current',
             'line_ranges': [{'start': int(row['start_line']), 'end': int(row['end_line'])}],
         }})
         if len(selected) >= definition['budgets']['max_files']:

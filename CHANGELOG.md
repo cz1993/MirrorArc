@@ -3,6 +3,42 @@
 All notable changes to MirrorArc are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); Python package prereleases use PEP 440.
 
+## Unreleased — Product guides
+
+- Add a [public MCP comparison](https://cz1993.github.io/MirrorArc/benchmarks/) with
+  task and round filters. Refresh the workspace, map and agent context screenshots.
+  The demo uses synthetic ticket titles and checked measurements only.
+
+- Keep Markdown pipe-table rows intact, match HTTP header names case-insensitively
+  and separate column labels from nonadjacent evidence. Report oversized matching rows.
+- Add [paired results for every round](docs/benchmarks/ROUNDS.md) and a second
+  fixed-request replay, with separate results for four new integration tasks.
+- Include a [documentation benchmark](docs/benchmarks/README.md) with synthetic tasks,
+  a local answer scorer, per-session counters, paired comparisons and a chart that can
+  be regenerated offline.
+- Rank named features and distinguish direct API guidance from neighboring product sections.
+  Match wire names, configuration fields and provider-specific status codes. Allow a fourth
+  passage for distinct evidence within the same per-page and serialized export budgets.
+- Send one brief text response by default from both documentation MCP tools. Preserve
+  the complete result from that call in `_meta.mirrorarc`. Clients expecting the previous
+  text and `structuredContent` response must request `view="full"`.
+- Keep both publishers in scope for comparative tasks with short queries. Respect each
+  publisher’s requested product and prefer named features over model version numbers.
+  Return short, independently verifiable
+  passages per page. Count all excerpts against the export budget, trim lower-ranked
+  passages before removing sources and send compact JSON to MCP text clients.
+- Rank documentation passages by coverage of distinct API field names. A repeated field
+  or a partial identifier can no longer displace an example containing both requested fields.
+- Add an optional local docs MCP server. Search OpenAI and Anthropic publisher indexes
+  and build a task-specific JSON package with verified Markdown passages, citations, hashes,
+  fetch times and explicit omissions. Install the `mcp` extra to use `mirrorarc-docs-mcp`.
+- Add an offline field guide with 16 OpenAI and Anthropic practices, 16 test cases and
+  32 reference-only links. Search by product, review each task, and copy or download its
+  frozen agent context. The standard Catalog selection remains metadata-only.
+- Report the lexical result rank and a score with eight significant digits. SQLite still
+  sorts at full precision. This prevents long fractional scores from triggering payment
+  card checks. Existing frozen bytes remain unchanged.
+
 ## Unreleased — Public demo
 
 - Make USWDS the GitHub Pages flagship with 144 CC0 text extracts, six collections, a guided

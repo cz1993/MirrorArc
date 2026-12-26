@@ -52,6 +52,17 @@ optional detail, with full-original fallback for older or unreadable layouts; it
 does not run inference, accept claims or turn an answer into source authority. Model-free extraction
 and local transport checks do not establish answer quality. See [PageIndex review](PAGEINDEX.md).
 
+For public developer documentation, the optional [stdio MCP server](DOCS_MCP.md) discovers
+pages from four publisher indexes. It shares the passage ranker and frozen export budget with
+the workspace workflow. A single source can supply up to four individually cited passages,
+so an agent can check limits, identifiers and status definitions from separate sections.
+The server keeps Markdown table rows intact and can cite a distant column heading
+separately. It matches complete HTTP header names without changing the evidence text.
+Page selection considers product sections and named features. The default brief
+response presents all selected passages once. MCP metadata carries the frozen package.
+Full view exposes that package directly to the agent. The server handles each task in
+memory and cannot read a private vault or save a context definition.
+
 ## Supported Corpus Range
 
 The initial target is 50–2,000 source records, including Office files, PDFs, Markdown, text,
@@ -113,6 +124,17 @@ portal is metadata-only. `--include-content` is an explicit local-review mode an
 vault's sensitivity and redistribution limits. JavaScript renders backend report semantics; it does
 not infer independent relationships, authority, or lifecycle state.
 
+The [local product guides](../examples/README.md#product-guides) explicitly embed frozen
+JSON packs in a standalone catalog. The browser downloads the same bytes that the backend
+froze for each task. It does not execute tasks or generate packs. Standard catalogs and the
+public USWDS demo exclude these downloads. A local file hash covers the authored exercise.
+Linked external documentation must be checked separately.
+
+The public [MCP comparison](https://cz1993.github.io/MirrorArc/benchmarks/) pairs each
+agent's web-only and MirrorArc sessions by ticket and round. It exposes the same validated
+counters as the [repository report](benchmarks/README.md). It cannot submit requests to
+an agent, fetch live documentation or read a local vault.
+
 ## Validation Contract
 
 Code, schemas, unit tests, or a small fixture do not complete the product. Completion requires the
@@ -123,7 +145,9 @@ complete local gate.
 
 Task queries are opt-in through existing context commands. SQLite FTS5/BM25 ranks bounded
 current source/L1 text, reports exact spans and exclusions, and can expand one hop over accepted
-current relationships. Ranking is a retrieval method, not confidence in truth. The disposable
-index shares `.mirrorarc/state.sqlite`; deleting its tables rebuilds it from allowed source bytes.
+current relationships. Lexical results include a one-based rank after deduplication and a
+score reported to eight significant digits. SQLite uses full precision to sort. Rank says
+how well the text matched the query. It gives no assurance of factual accuracy. The disposable
+index shares `.mirrorarc/state.sqlite`. MirrorArc can rebuild it from allowed source bytes.
 A query can miss relevant evidence. Final frozen exports count UTF-8 serialized JSON bytes,
 including overhead, and label token estimates honestly. No empirical model-quality claim is made.

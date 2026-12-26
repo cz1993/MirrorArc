@@ -12,6 +12,11 @@ The snapshot includes 144 source extracts and one guide. Proposed references awa
 The [documentation index](https://cz1993.github.io/MirrorArc/documents/) also works without
 JavaScript. Each article links to its original, its Markdown and its relationship map.
 
+Choose **[MCP benchmark](https://cz1993.github.io/MirrorArc/benchmarks/)**, then **New tasks**
+to compare web calls, time, uncached tokens and answer checks on previously unused tickets.
+Select a task and switch rounds to see how consistent the outcome was. These measurements
+come from saved trials. Opening the page does not call an agent or use account quota.
+
 From a source checkout, build a local copy of the public demo.
 
 ```bash
