@@ -12,9 +12,12 @@ import sys
 
 FOLDER = Path(__file__).resolve().parents[1] / "docs" / "benchmarks"
 AGENTS = {"codex": "Codex", "claude": "Claude Code"}
-SETS = {"original": "Original", "transfer": "Transfer", "heldout": "Adapters", "integrations": "Integrations"}
-FIRST_BUILD = {"original": "Original", "transfer": "Compact", "heldout": "Coverage", "integrations": "Tables"}
-REPLAYS = {("Compact", "Coverage"): "replay.json", ("Coverage", "Tables"): "table-replay.json"}
+SETS = {"original": "Original", "transfer": "Transfer", "heldout": "Adapters",
+        "integrations": "Integrations", "operations": "Operations"}
+FIRST_BUILD = {"original": "Original", "transfer": "Compact", "heldout": "Coverage",
+               "integrations": "Tables", "operations": "Selection"}
+REPLAYS = {("Compact", "Coverage"): "replay.json", ("Coverage", "Tables"): "table-replay.json",
+           ("Tables", "Selection"): "selection-replay.json"}
 COUNTERS = {
     "correct", "main_input", "cache_reads", "main_output", "helper_uncached", "elapsed_ms",
     "web_calls", "packages", "first_guides", "first_terms", "publisher_terms", "order",
@@ -174,7 +177,8 @@ def replay_table(replay, tasks, rows, before_build, after_build):
         require(item["guides"][0] == before["first_guides"] and item["terms"][0] == before["first_terms"],
                 "Replay differs from recorded first package")
         task = tasks[item["task_set"]]["tasks"][item["task"]]
-        require(item["guides"][1] <= 2 and item["terms"][1] <= possible(task), "Invalid replay coverage")
+        require(item["guides"][1] <= 2 and item["terms"][1] <= possible(task)
+                and (item["guides"][1] or not item["terms"][1]), "Invalid replay coverage")
     require(not baseline, "Missing request from replay")
     path = REPLAYS[before_build, after_build]
     lines = ["", f"### {before_build} → {after_build}", "",
@@ -187,6 +191,8 @@ def replay_table(replay, tasks, rows, before_build, after_build):
         sections = [(name, group)]
         if kind == "heldout":
             sections.append(("↳ Rate-limit headers only", [r for r in group if r["task"] == "headers"]))
+        if kind == "integrations":
+            sections.append(("↳ Webhook mapping only", [r for r in group if r["task"] == "webhooks"]))
         for label, subset in sections:
             cells = [change(*(sum(r[k][i] for r in subset) for i in (0, 1)), percent=False) for k in keys]
             lines.append("| " + " | ".join([label, *cells]) + " |")
@@ -223,37 +229,44 @@ def header_table(checks, rows, replay):
     return lines
 
 
-def integration_table(checks, rows):
-    """Count evidence for two new tickets independently of the final answer."""
+def integration_table(checks, rows, replay):
+    """Compare first-package evidence with fixed queries and in live sessions."""
     tests = {"webhooks": ("Webhook header names", 3), "hooks": ("Events in complete rows", 4)}
-    expected = {(r["agent"], r["task"], r["round"]): r for r in rows
-                if r["build"] == "Tables" and r["mode"] == "mcp"
+    expected = {(r["build"], r["agent"], r["task"], r["round"]): (r["first_terms"], r["first_guides"])
+                for r in rows if r["build"] in ("Tables", "Selection") and r["mode"] == "mcp"
                 and r["kind"] == "integrations" and r["task"] in tests}
-    for item in checks:
-        require(set(item) == {"agent", "task", "round", "openai", "anthropic"}, "Unexpected evidence field")
-        key = item["agent"], item["task"], item["round"]
-        require(key in expected, "Unknown or duplicate integration package")
-        session = expected.pop(key)
-        values = [item[k] for k in ("openai", "anthropic")]
-        limit = tests[item["task"]][1]
-        require(all(type(v) is int and 0 <= v <= limit for v in values)
-                and sum(values) <= session["first_terms"]
-                and sum(bool(v) for v in values) <= session["first_guides"], "Impossible integration evidence")
+    expected.update({("Replay", r["agent"], r["task"], r["round"]): (r["terms"][1], r["guides"][1])
+                     for r in replay if r["task_set"] == "integrations" and r["task"] in tests})
+    stages = {"Tables": "Tables live", "Replay": "Selection replay", "Selection": "Selection live"}
+    require(checks.keys() == stages.keys(), "Missing integration comparison")
+    for stage, entries in checks.items():
+        for item in entries:
+            require(set(item) == {"agent", "task", "round", "openai", "anthropic"}, "Unexpected evidence field")
+            key = stage, item["agent"], item["task"], item["round"]
+            require(key in expected, "Unknown or duplicate integration package")
+            terms, guides = expected.pop(key)
+            values = [item[k] for k in ("openai", "anthropic")]
+            limit = tests[item["task"]][1]
+            require(all(type(v) is int and 0 <= v <= limit for v in values)
+                    and sum(values) <= terms and sum(bool(v) for v in values) <= guides,
+                    "Impossible integration evidence")
     require(not expected, "Missing integration package")
-    if not checks:
-        return []
-    lines = ["", "## Evidence on new tasks", "",
-             "These [supplementary checks](integration-evidence.json) use the first Tables package "
-             "in each enabled session. They count three webhook header names per reference page and "
+    lines = ["", "## Webhook and lifecycle evidence", "",
+             "The [Tables](integration-evidence.json) and [Selection](selection-evidence.json) checks "
+             "use the first package. They count three webhook header names per reference page and "
              "four event names per page in fully cited rows of the first lifecycle table. Two events "
-             "can share a row. The final answer is scored separately.", "",
-             "| Check · agent | OpenAI | Anthropic | Combined |", "|---|---:|---:|---:|"]
+             "can share a row. Replay holds the Tables requests fixed. Live sessions use each "
+             "agent’s own wording. The answer score is separate.", "",
+             "| Check · run | OpenAI | Anthropic | Combined | Codex | Claude Code |", "|---|---:|---:|---:|---:|---:|"]
     for task, (label, limit) in tests.items():
-        for agent, client in AGENTS.items():
-            subset = [v for v in checks if v["task"] == task and v["agent"] == agent]
+        for stage, name in stages.items():
+            subset = [v for v in checks[stage] if v["task"] == task]
             n = len(subset) * limit
             a, b = (sum(r[k] for r in subset) for k in ("openai", "anthropic"))
-            lines.append(f"| {label} · {client} | {a}/{n} | {b}/{n} | {a+b}/{2*n} |")
+            agents = [sum(r["openai"] + r["anthropic"] for r in subset if r["agent"] == agent)
+                      for agent in AGENTS]
+            lines.append(f"| {label} · {name} | {a}/{n} | {b}/{n} | {a+b}/{2*n} | "
+                         f"{agents[0]}/{n} | {agents[1]}/{n} |")
     return lines
 
 
@@ -384,11 +397,11 @@ def render(tasks, measurements, replays, header_checks, integration_checks):
 
     require(replays.keys() == REPLAYS.keys(), "Missing replay comparison")
     lines.extend(header_table(header_checks, rows, replays["Coverage", "Tables"]))
-    lines.extend(integration_table(integration_checks, rows))
+    lines.extend(integration_table(integration_checks, rows, replays["Tables", "Selection"]))
     lines.extend(["", "## Replay of fixed requests", "",
                   "The newer server repeated the earlier first requests with the same publisher index "
                   "and budgets. Neither agent ran during replay. Text bytes measure the agent view. "
-                  "The header row is part of Adapters and does not add extra requests."])
+                  "Indented rows show subsets of the preceding task set."])
     for pair in reversed(REPLAYS):
         lines.extend(replay_table(replays[pair], tasks, rows, *pair))
     if len(builds) > 1:
@@ -401,6 +414,14 @@ def render(tasks, measurements, replays, header_checks, integration_checks):
                 a, b = (select(build, kind, agent) for build in (prior, latest))
                 if a and b:
                     lines.append(comparison(f"{name} · {client}", paired(a)[1], paired(b)[1]))
+        common = {g["task_set"] for g in groups if g["build"] == prior}
+        for agent, client in AGENTS.items():
+            arms = [[r for r in rows if r["build"] == build and r["agent"] == agent
+                     and r["kind"] in common and r["mode"] == "mcp"] for build in (prior, latest)]
+            lines.append(comparison(f"All repeated tasks · {client}", *arms))
+            if "integrations" in common:
+                webhook_arms = [[r for r in arm if r["task"] == "webhooks"] for arm in arms]
+                lines.append(comparison(f"↳ Webhook mapping · {client}", *webhook_arms))
 
     lines.extend(["", f"## {latest} by task", "", *header("Task and agent")])
     for kind, cohort in tasks.items():
@@ -502,7 +523,9 @@ def main():
         return
     replays = {key: json.loads((FOLDER / path).read_bytes()) for key, path in REPLAYS.items()}
     header_checks = json.loads((FOLDER / "header-rows.json").read_bytes())
-    integration_checks = json.loads((FOLDER / "integration-evidence.json").read_bytes())
+    integration_checks = json.loads((FOLDER / "selection-evidence.json").read_bytes())
+    require("Tables" not in integration_checks, "Duplicate Tables evidence")
+    integration_checks["Tables"] = json.loads((FOLDER / "integration-evidence.json").read_bytes())
     for name, output in [("RESULTS.md", render(tasks, measurements, replays, header_checks, integration_checks)),
                          ("ROUNDS.md", round_report(tasks, measurements)),
                          ("overview.svg", chart(tasks, measurements))]:

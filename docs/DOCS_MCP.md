@@ -123,6 +123,32 @@ For example, name the Messages API when looking up its stream events. Say Manage
 when you want events from that product. Only the selected pages are fetched.
 Explicit document IDs are checked against the requested scope and keep their supplied order.
 
+### Distinguish a guide from an endpoint
+
+Keep the full feature name in the task, even if you use a shorter search query.
+For example, this request asks for receiver guidance from both publishers.
+
+```json
+{
+  "task": "Compare OpenAI API webhooks and Anthropic organization webhooks. Find the delivery ID, timestamp and signature header names for each receiver.",
+  "query": "webhooks",
+  "max_sources": 2,
+  "max_tokens": 4000
+}
+```
+
+The query must match the topic. The task can supply a qualifier such as “organization”.
+For ranking, MirrorArc uses the last part of the page path for titles such as “Overview”
+and ignores trailing release labels such as “(beta)”. The citation keeps the published
+title. For a specific operation, include its verb, such as “create organization webhook
+endpoint”. Check the returned URLs before using the evidence. To select exact guides,
+use the document IDs from [search](#choose-the-sources-first).
+
+In the [webhook experiment](benchmarks/README.md#what-happened-on-webhooks), all four
+first packages included both guides and the six header names. The Anthropic excerpts
+still lacked the standalone JSON field `id`. Verify that a passage covers the field
+you need before treating a matching page as sufficient evidence.
+
 For a query with several field names, MirrorArc favors the passage covering the most distinct
 exact identifiers on each page. It considers the first eight distinct names containing an
 underscore. Include both the result type and its linking field when looking for a code example.

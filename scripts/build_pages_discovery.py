@@ -672,6 +672,9 @@ def _project_page(base_url: str) -> str:
             '<p>Compare Codex and Claude Code on the same tickets with and without MirrorArc. '
             'Inspect the checks passed, native web calls, uncached tokens and time by round.</p>',
             '<a class="button" href="../benchmarks/">Explore the MCP benchmark</a>',
+            '<p>Did page selection improve? Compare the '
+            '<a href="../benchmarks/?compare=builds&amp;task=webhooks">webhook results</a> '
+            'across MCP builds, then check the replay with fixed requests and sources.</p>',
             '<h2>Why it is different</h2>',
             '<ul><li><strong>Mirror layer:</strong> connects original records to generated Markdown without replacing the source.</li><li><strong>Governance:</strong> keeps provenance, licensing, retention, PII, and publication boundaries visible.</li><li><strong>Anti-proliferation:</strong> consolidates and updates documentation before creating more files.</li><li><strong>Agent-ready context:</strong> preserves durable, inspectable context without adding a vector database.</li></ul>',
             '<h2>Get started</h2>',
@@ -787,25 +790,80 @@ def _homepage(
     return html.replace(placeholder, prerendered, 1)
 
 
+def _replay_summary(tasks: dict, records: dict) -> str:
+    """Keep the controlled retrieval experiment separate from the live agent results."""
+    def read(name):
+        return json.loads((benchmark.FOLDER / name).read_bytes())
+
+    rows = [{**row, "round": group["round"], "kind": group["task_set"], "build": group["build"]}
+            for group in records["rounds"] for row in group["sessions"]]
+    replay = read("selection-replay.json")
+    evidence = read("selection-evidence.json")
+    evidence["Tables"] = read("integration-evidence.json")
+    benchmark.replay_table(replay, tasks, rows, "Tables", "Selection")
+    benchmark.integration_table(evidence, rows, replay)
+
+    def total(key):
+        return [sum(r[key][i] for r in replay) for i in (0, 1)]
+
+    def line(label, values, limit):
+        return (f'<tr><th scope="row">{label}</th><td>{values[0]}/{limit}</td>'
+                f'<td><strong>{values[1]}/{limit}</strong></td></tr>')
+
+    hooks = [r for r in replay if r["task"] == "webhooks"]
+    headers = [sum(r["openai"] + r["anthropic"] for r in evidence[stage] if r["task"] == "webhooks")
+               for stage in ("Tables", "Replay")]
+    terms = sum(benchmark.possible(tasks[r["task_set"]]["tasks"][r["task"]]) for r in replay)
+    return (
+        '<section id="replay" aria-labelledby="replay-title"><div>'
+        '<p class="eyebrow">Fixed requests · Tables vs Selection</p>'
+        '<h2 id="replay-title">Did page selection improve?</h2>'
+        f'<p>We replayed {len(replay)} requests with the same documents, queries and budgets. '
+        f'The new ranker returned {benchmark.delta(*total("text_bytes")).lstrip("+")} more text by byte count. '
+        'No agents ran during replay.</p>'
+        '<p>Each webhook request checked three header names per publisher. The new packages '
+        'found both guides but missed the standalone '
+        '<code>id</code> field in the Anthropic excerpts.</p></div>'
+        '<table aria-label="Fixed request replay"><thead><tr><th>Evidence</th><th>Tables</th>'
+        '<th>Selection</th></tr></thead><tbody>'
+        + line("Reference pages", total("guides"), 2 * len(replay))
+        + line("Target terms", total("terms"), terms)
+        + line("Webhook guides", [sum(r["guides"][i] for r in hooks) for i in (0, 1)], 2 * len(hooks))
+        + line("Webhook headers", headers, 6 * len(hooks))
+        + '</tbody></table></section>'
+    )
+
+
 def _write_benchmark(output_dir: Path, base_url: str) -> None:
     """Publish only ticket titles and paired counters, never the local client archives."""
     tasks, records = (json.loads((benchmark.FOLDER / name).read_bytes())
                       for name in ("tasks.json", "measurements.json"))
     benchmark.validate(tasks, records)
-    build = list(records["wheels"])[-1]
-    rows = []
+    previous, build = list(records["wheels"])[-2:]
+    rows, prior = [], []
     for group in records["rounds"]:
-        if group["build"] != build:
+        if group["build"] not in (previous, build):
             continue
         kind = group["task_set"]
+        current = group["build"] == build
         for row in group["sessions"]:
+            if not current and row["mode"] != "mcp":
+                continue
             task = tasks[kind]["tasks"][row["task"]]
-            rows.append({
+            destination = rows if current else prior
+            destination.append({
                 "agent": row["agent"], "mode": row["mode"], "round": group["round"],
                 "title": task["title"], "fresh": benchmark.FIRST_BUILD[kind] == build,
                 "checks": row["correct"], "calls": row["web_calls"], "prefix": row["prefix"],
                 "tokens": benchmark.tokens(row), "ms": row["elapsed_ms"],
             })
+    def identity(row):
+        return row["agent"], row["round"], row["title"]
+
+    matched = [r for r in rows if r["mode"] == "mcp" and not r["fresh"]]
+    if (len({identity(r) for r in prior}) != len(prior)
+            or sorted(map(identity, prior)) != sorted(map(identity, matched))):
+        raise ValueError("MCP build comparison requires matching agents, tasks and rounds")
     folder = output_dir / "benchmarks"
     folder.mkdir(exist_ok=True)
     title = "Documentation MCP benchmark | MirrorArc"
@@ -818,6 +876,9 @@ def _write_benchmark(output_dir: Path, base_url: str) -> None:
             .replace("__SCRIPT_HASH__", digest)
             .replace("__META__", meta).replace("__TITLE__", title)
             .replace("__BUILD__", escape(build)).replace("__COUNT__", str(len(rows)))
+            .replace("__PREVIOUS__", escape(previous)).replace("__PRIOR__", _json_for_script(prior))
+            .replace("__WEBHOOK__", escape(tasks["integrations"]["tasks"]["webhooks"]["title"], quote=True))
+            .replace("__REPLAY__", _replay_summary(tasks, records))
             .replace("__REPO__", REPOSITORY_URL).replace("__DATA__", _json_for_script(rows)))
     (folder / "index.html").write_text(html, encoding="utf-8")
     shutil.copyfile(benchmark.FOLDER / "overview.svg", folder / "overview.svg")

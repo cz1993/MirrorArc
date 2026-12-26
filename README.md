@@ -123,19 +123,29 @@ The server needs no API key and does not open your vault.
 
 ### Does it reduce web lookups?
 
-[Explore the interactive comparison](https://cz1993.github.io/MirrorArc/benchmarks/).
-Across 128 sessions on 16 tasks, the Tables build reduced native web calls from **234 to 63**.
-Both modes had web access. These counts exclude MirrorArc's publisher requests.
+[Compare web access with and without MirrorArc](https://cz1993.github.io/MirrorArc/benchmarks/).
+Across 160 sessions on 20 tasks, native web calls fell from **300 to 100** with the Selection
+build. Both modes had web access. These counts exclude MirrorArc’s requests to publishers.
 
 | Agent | Strict checks, web → MCP | Web calls | Uncached tokens | Elapsed time |
 |---|---:|---:|---:|---:|
-| Codex | 256 → 256 | 96 → 29 | −10.1% | −21.0% |
-| Claude Code | 232 → 256 | 138 → 34 | −66.5% | −47.2% |
+| Codex | 320/320 → 320/320 | 130 → 54 | −18.6% | −16.7% |
+| Claude Code | 304/320 → 296/320 | 170 → 46 | −63.5% | −41.2% |
 
-The difference in strict scores came from three web-only replies with text before correct JSON.
-Token counts include output and separately reported helper work. On four new tasks both
-agents passed every check. Codex took 6.1% longer and Claude Code finished 26.2% sooner.
-Every enabled session on those four tasks still used the web.
+Five Claude Code replies included prose before otherwise correct JSON. Two were web-only
+and three used MirrorArc. The strict scores retain those failures. Token counts include
+output and separately reported helpers. On four new tasks, both agents finished sooner.
+Codex used 20.6% more uncached tokens and Claude Code used 47.1% fewer.
+
+**Did page selection improve?** Replaying the same 64 requests raised reference page
+coverage from **114/128 to 126/128**. The four webhook packages matched **24/24 header
+names**, up from 12/24. They still missed the standalone `id` field in the Anthropic excerpts.
+
+In [live webhook trials](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds&task=webhooks),
+native web calls fell from 13 to 8 and both clients kept perfect scores. Across
+[all 16 repeated tasks](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds),
+calls rose from 63 to 70 and both agents took longer than with the previous build.
+Only the replay held the requests and sources fixed.
 [Read the method](docs/benchmarks/README.md) or [inspect every round](docs/benchmarks/ROUNDS.md).
 
 [![Web calls and task results with and without MirrorArc](docs/benchmarks/overview.svg)](docs/benchmarks/RESULTS.md)

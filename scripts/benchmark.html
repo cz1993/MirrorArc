@@ -13,6 +13,9 @@ h1{margin:8px 0 14px;font-size:clamp(36px,5vw,56px)}
 h2{font-size:24px;letter-spacing:-.03em;margin:0}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.12em}
 .lede{margin:0;max-width:860px;font-size:17px}
+.lead-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chart-link{white-space:nowrap;font-size:15px;font-weight:600}
+.lead-row .segments button{padding:7px 13px;min-height:36px}
 .tools,.segments,.labels,.chart-title,.values,.score,.details{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .tools{justify-content:space-between;margin:26px 0 18px}
 .segments{background:#e9e9ed;padding:4px;border-radius:9px;gap:3px}
@@ -47,6 +50,13 @@ label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)
 .notes{margin:18px 0 32px;font-size:15px;color:var(--muted)}
 .notes p{margin:6px 0}
 #format{color:#90350c}
+#replay{display:grid;grid-template-columns:1.15fr 1fr;gap:16px 40px;padding:26px 0;border-block:1px solid var(--line);align-items:center}
+#replay h2{margin:5px 0}
+#replay p:not(.eyebrow){margin:8px 0 0;color:var(--muted);font-size:15px}
+#replay table{display:table;width:100%;margin:0;font-size:15px}
+#replay tbody th{font-size:inherit;font-weight:500;color:var(--ink)}
+#replay strong{color:var(--teal)}
+#replay td{white-space:nowrap}
 .details{gap:12px 24px;margin:15px 0}
 #breakdown{width:100%;font-size:15px;display:table}
 th,td{border-width:0 0 1px;text-align:right;padding:10px 6px}
@@ -60,7 +70,7 @@ td button:hover{text-decoration:underline}
 noscript img{width:100%;margin:28px 0}
 [hidden]{display:none!important}
 @media(max-width:860px){
-#comparison{grid-template-columns:1fr}
+#comparison,#replay{grid-template-columns:1fr}
 .tools{justify-content:flex-start}
 #breakdown,#breakdown tbody{display:block}
 #breakdown thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -76,6 +86,8 @@ select{width:100%}.segments{width:100%;justify-content:stretch}
 .segments button{font-size:13px;padding:7px 4px;flex:1}
 .agent{padding:16px}.track{grid-template-columns:84px 1fr 66px;font-size:13px;gap:8px}
 .score strong{font-size:15px}.lede{font-size:16px}
+#replay :is(th,td){font-size:13px;padding:9px 4px}
+.lead-row .segments button{padding:6px 4px}
 }
 </style>
 </head>
@@ -83,44 +95,62 @@ select{width:100%}.segments{width:100%;justify-content:stretch}
 <header><div class="topbar"><a class="brand" href="../">__MARK__MirrorArc</a><span class="spacer"></span>
 <nav aria-label="Public demo"><a href="../">Product guides</a><a href="../uswds/">USWDS</a><a href="../project/">About</a><a href="__REPO__">GitHub</a></nav></div></header>
 <main class="page">
-<p class="eyebrow">Documentation MCP · __BUILD__ build · __COUNT__ sessions</p>
-<h1>Does MirrorArc reduce web lookups?</h1>
-<p class="lede">Compare the same documentation tasks with web access alone and with MirrorArc. Both agents could check official sources after requesting a context package.</p>
+<div class="lead-row">
+<p class="eyebrow" id="trial">Documentation MCP · __BUILD__ build · __COUNT__ sessions</p>
+<div class="segments" role="group" aria-label="Comparison" id="mode" hidden>
+<button data-mode="live" aria-pressed="true">Web vs MCP</button>
+<button data-mode="builds" aria-pressed="false">Compare MCP builds</button>
+</div></div>
+<h1 id="question">Does MirrorArc reduce web lookups?</h1>
+<div class="lead-row">
+<p class="lede" id="intro">Both agents had web access. Compare their results on the same tasks with and without a MirrorArc context package.</p>
+<a class="chart-link" id="webhooks" data-title="__WEBHOOK__" href="?task=webhooks" hidden>Inspect webhooks →</a>
+</div>
 <noscript><img src="overview.svg" alt="Web calls, token usage, time and accuracy by agent. See the linked tables for every pair."></noscript>
 <div id="interactive" hidden>
 <div class="tools">
-<div class="segments" role="group" aria-label="Task set">
+<div class="segments" role="group" aria-label="Task set" id="cohorts">
 <button data-set="all" aria-pressed="true">All tasks</button>
 <button data-set="repeat" aria-pressed="false">Repeated</button>
 <button data-set="new" aria-pressed="false">New tasks</button>
 </div>
+<strong id="shared" hidden>Shared tasks only</strong>
 <label>Task<select id="task"></select></label>
 <label>Round<select id="round"><option value="0">Both rounds</option><option value="1">Round 1</option><option value="2">Round 2</option></select></label>
 </div>
-<div class="labels"><strong id="counts" aria-live="polite"></strong><div class="keys"><span>Web only</span><span>Web + MirrorArc</span></div></div>
+<div class="labels"><strong id="counts" aria-live="polite"></strong><div class="keys"><span id="before"></span><span id="after"></span></div></div>
 <div id="comparison"></div>
 <div class="notes"><p id="format"></p>
+<p id="finding"></p>
 <p>Native web calls exclude the publisher requests made by MirrorArc. Tokens and time are means per session. Uncached tokens include output and reported helper work. Cache reads are excluded.</p></div>
-<section id="pairs">
+</div>
+__REPLAY__
+<section id="pairs" hidden>
 <div class="labels"><h2>Compare individual tasks</h2><div class="segments agent-switch" role="group" aria-label="Task detail agent"><button data-agent="codex" aria-pressed="true">Codex</button><button data-agent="claude" aria-pressed="false">Claude Code</button></div></div>
-<p class="subtle">Web only → web with MirrorArc. Select a task for a closer look.</p>
+<p class="subtle" id="order"></p>
 <table id="breakdown" aria-label="Paired task results"><thead><tr><th>Task</th><th>Web calls</th><th>Uncached tokens</th><th>Seconds</th><th>Checks passed</th></tr></thead><tbody></tbody></table>
 </section>
-</div>
 <h2>How to read the evidence</h2>
 <p>The agents used fresh sessions and identical prompts. Round two reversed the order. The new tasks were fixed before development. Each response had eight answer checks. The web-only sessions and the MirrorArc sessions had the same scoring rules. Two rounds give an early comparison, and timings vary with network and cache conditions.</p>
 <div class="details"><a class="button" href="__REPO__/tree/main/docs/benchmarks">Read the full report</a><a href="__REPO__/blob/main/docs/benchmarks/ROUNDS.md">Every round</a><a href="__REPO__/blob/main/docs/benchmarks/tasks.json">Prompts and keys</a><a href="__REPO__/blob/main/docs/DOCS_MCP.md">Set up the MCP</a></div>
 <footer>MirrorArc · Independent measurements on synthetic engineering tickets. No private vaults or raw agent responses are published.</footer>
 </main>
 <script type="application/json" id="benchmark-data">__DATA__</script>
+<script type="application/json" id="benchmark-prior" data-before="__PREVIOUS__" data-after="__BUILD__">__PRIOR__</script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const sessions = JSON.parse($("benchmark-data").textContent);
+const prior = $("benchmark-prior");
+const live = sessions.map(r => ({...r, side: r.mode === "web" ? 0 : 1}));
+const builds = [...JSON.parse(prior.textContent).map(r => ({...r, side:0})),
+                ...live.filter(r => !r.fresh && r.side === 1)];
+const opening = ["trial","question","intro"].map(id => $(id).textContent);
+const webhook = $("webhooks").dataset.title;
 const names = {codex:"Codex", claude:"Claude Code"};
 const metrics = {calls:"Native web calls", tokens:"Uncached tokens", ms:"Elapsed time", checks:"Checks passed"};
-let cohort = "all", agent = "codex";
-const selected = () => sessions.filter(r => cohort === "all" || r.fresh === (cohort === "new"));
+let cohort = "all", agent = "codex", comparing = false;
+const selected = () => comparing ? builds : live.filter(r => cohort === "all" || r.fresh === (cohort === "new"));
 function element(tag, text, cls) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -128,8 +158,8 @@ function element(tag, text, cls) {
   return node;
 }
 function totals(records) {
-  return ["web","mcp"].map(mode => {
-    const rows = records.filter(r => r.mode === mode);
+  return [0,1].map(side => {
+    const rows = records.filter(r => r.side === side);
     return Object.fromEntries(Object.keys(metrics).map(k => {
       const n = rows.reduce((v,r) => v+r[k],0);
       return [k, k === "tokens" || k === "ms" ? n/rows.length : n];
@@ -156,7 +186,8 @@ function card(client,rows) {
     [a,b].forEach((amount,i) => {
       const track = element("div","","track"), bar = element("div","","bar");
       bar.style.width = amount*100/Math.max(a,b,1)+"%";
-      track.append(element("span",i?"With MCP":"Web only"),bar,element("strong",value(amount,k)+(k==="ms"?" s":"")));
+      const label = comparing ? (i ? prior.dataset.after : prior.dataset.before) : (i ? "With MCP" : "Web only");
+      track.append(element("span",label),bar,element("strong",value(amount,k)+(k==="ms"?" s":"")));
       block.append(track);
     });
     panel.append(block);
@@ -171,6 +202,19 @@ function draw() {
   const rows = selected().filter(r => !round || r.round === round);
   const subset = rows.filter(r => !$("task").value || r.title===$("task").value);
   $("counts").textContent = subset.length+" sessions · "+subset.length/2+" matched pairs";
+  const [a,b] = totals(subset);
+  $("finding").textContent = "Across both agents, native web calls "+(a.calls === b.calls ?
+    "stayed at "+a.calls : (a.calls > b.calls ? "fell" : "rose")+" from "+a.calls+" to "+b.calls)+".";
+  $("webhooks").hidden = $("task").value === webhook;
+  const link = new URLSearchParams();
+  if (comparing) link.set("compare","builds");
+  if (round) link.set("round",round);
+  $("webhooks").href = "?"+new URLSearchParams([...link,["task","webhooks"]]);
+  if (!comparing && cohort !== "all") link.set("set",cohort);
+  if ($("task").value) link.set("task",$("task").value === webhook ? "webhooks" : $("task").value);
+  if (/^https?:$/.test(location.protocol)) {
+    history.replaceState(null,"",location.pathname+(link.size ? "?"+link : "")+location.hash);
+  }
   $("comparison").replaceChildren(...Object.keys(names).map(k=>card(k,subset.filter(r=>r.agent===k))));
   const failures = subset.filter(r=>r.prefix).length;
   $("format").textContent = failures ? failures+" "+(failures===1?"reply scored":"replies scored")+" zero for text before the JSON. All eight values in each were correct." : "";
@@ -194,19 +238,44 @@ function draw() {
   }
 }
 function setTasks() {
+  const current = $("task").value;
   const tasks = Array.from(new Set(selected().map(r=>r.title))).sort();
   $("task").replaceChildren(new Option("All "+tasks.length+" tasks",""),...tasks.map(t=>new Option(t,t)));
+  if (tasks.includes(current)) $("task").value = current;
 }
-for (const btn of document.querySelectorAll("[data-set],[data-agent]")) {
+function setMode(buildMode) {
+  comparing = buildMode;
+  $("cohorts").hidden = comparing;
+  $("shared").hidden = !comparing;
+  const [before,after] = comparing ? [prior.dataset.before,prior.dataset.after] : ["Web only","Web + MirrorArc"];
+  $("before").textContent = before;
+  $("after").textContent = after;
+  $("order").textContent = before+" → "+after+". Select a task for a closer look.";
+  $("trial").textContent = comparing ? "Documentation MCP · "+before+" vs "+after+" · "+builds.length+" sessions" : opening[0];
+  $("question").textContent = comparing ? "What changed between MCP builds?" : opening[1];
+  $("intro").textContent = comparing ? "The agents ran the same tasks with each build in separate live trials. Queries, model responses, cache hits and network timing can vary." : opening[2];
+  for (const btn of document.querySelectorAll("[data-mode]"))
+    btn.setAttribute("aria-pressed",String((btn.dataset.mode === "builds") === comparing));
+  setTasks();
+}
+for (const btn of document.querySelectorAll("[data-mode],[data-set],[data-agent]")) {
   btn.onclick = () => {
     for (const peer of btn.parentElement.children) peer.setAttribute("aria-pressed", String(peer === btn));
-    if (btn.dataset.set) { cohort = btn.dataset.set; setTasks(); }
+    if (btn.dataset.mode) setMode(btn.dataset.mode === "builds");
+    else if (btn.dataset.set) { cohort = btn.dataset.set; $("task").value = ""; setTasks(); }
     else agent = btn.dataset.agent;
     draw();
   };
 }
 $("round").onchange = $("task").onchange = draw;
-setTasks();
+const params = new URLSearchParams(location.search);
+if (["repeat","new"].includes(params.get("set"))) cohort = params.get("set");
+for (const btn of document.querySelectorAll("[data-set]"))
+  btn.setAttribute("aria-pressed",String(btn.dataset.set === cohort));
+setMode(params.get("compare") === "builds");
+if (["1","2"].includes(params.get("round"))) $("round").value = params.get("round");
+const requested = params.get("task") === "webhooks" ? webhook : params.get("task");
+if (selected().some(r => r.title === requested)) $("task").value = requested;
 draw();
-$("interactive").hidden = false;
+$("mode").hidden = $("interactive").hidden = $("pairs").hidden = false;
 </script></body></html>

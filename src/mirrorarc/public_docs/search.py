@@ -22,6 +22,7 @@ _DISCOVERY = {
     "call_id": "function calling", "function_call_output": "function calling",
     "tool_use_id": "handle tool calls", "tool_result": "handle tool calls",
     "cache_control": "prompt caching", "prompt_cache_key": "prompt caching",
+    "input_image": "image vision",
 }
 
 
@@ -52,7 +53,13 @@ def _phrase(text: str) -> str:
     return " " + " ".join(_singular(w) for w in re.findall(r"[^\W_]+", text.lower())) + " "
 
 
-def _section_score(path: str, intent: str, matched: set[str]) -> float:
+def _feature_name(title: str, slug: str) -> str:
+    """Use the named topic for ranking only. Preserve the publisher's citation."""
+    name = re.sub(r"\s+\((?:beta|preview|early access)\)$", "", title, flags=re.I)
+    return slug if name.lower() == "overview" else name
+
+
+def _section_score(path: str, intent: str, matched: set[str], named_feature: bool) -> float:
     """Distinguish manuals, top-level API references and specific operations."""
     parts = path.split("/")
     if len(parts) == 2 and parts[0] in {"guides", "build-with-claude", "api", "api-reference"}:
@@ -65,8 +72,13 @@ def _section_score(path: str, intent: str, matched: set[str]) -> float:
     # explicit qualifier, but keep a general manual eligible for comparison.
     if parts[0] in {"managed-agents", "agent-sdk", "manage-claude"}:
         if _phrase(parts[0]) in intent:
-            return 12
-        return -28 if " message api " in intent else -7
+            # The section name alone does not identify its most useful page.
+            return 12 if matched - _index_words(parts[0]) else 0
+        if " message api " in intent:
+            return -28
+        # Administration is part of the same product. A complete topic
+        # name can distinguish its manual from unrelated API operations.
+        return 0 if parts[0] == "manage-claude" and named_feature else -7
     if len(parts) > 2 and parts[0] in {"guides", "build-with-claude"}:
         return 4 if _phrase(parts[1]) in intent else -5
     return 0
@@ -122,8 +134,10 @@ def rank_pages(pages: list[Page], query: str, limit: int, *, task: str = "") -> 
         if requested and page.collection.product not in requested:
             continue
         path = page.doc_id.split("/", 1)[1]
-        title = _index_words(page.title)
-        primary = title | _index_words(path.split("/")[-1])
+        slug = path.rsplit("/", 1)[-1]
+        feature = _feature_name(page.title, slug)
+        title = _index_words(feature)
+        primary = title | _index_words(slug)
         secondary = (_index_words(page.summary) | _index_words(path)) - primary
         matched = terms & primary
         other = terms & secondary
@@ -133,19 +147,25 @@ def rank_pages(pages: list[Page], query: str, limit: int, *, task: str = "") -> 
         score += 2 * len(matched & qualifiers) + 0.5 * len(other & qualifiers)
         if matched:
             score += 5 * len(matched - qualifiers) / len(primary)
-        if title - _BRANDS - qualifiers and title - _BRANDS <= terms:
-            score += 6
+        # A short search may leave a feature's qualifier in the task. Require
+        # a topic in the query itself before using the rest of the name.
+        topic = title - _BRANDS - qualifiers
+        named = bool(topic & terms) and title - _BRANDS <= terms | standalone
+        if named:
+            score += 6 + 8 * len(topic - terms)
         # A named feature is stronger than isolated matches from fields in
         # the same task. This also applies when both words are qualifiers.
         if matched and standalone & terms and matched.isdisjoint(standalone) and not topics:
             score *= 0.5
-        phrase = _phrase(page.title)
+        phrase = _phrase(feature)
+        if phrase.endswith(" tool ") and len(phrase.split()) >= 3 and phrase not in phrasing:
+            phrase = phrase.removesuffix("tool ")
         if matched and len(phrase.split()) >= 2 and phrase in phrasing:
             score += 14
             if f" {page.collection.provider}" + phrase in phrasing:
                 score += 10
         if matched:
-            score += _section_score(path, phrasing, matched)
+            score += _section_score(path, phrasing, matched, named and len(topic) > 1)
             if len(path.split("/")) == 2 and path.startswith("api/") and " api " in phrasing:
                 score += 5
         score = max(score, 0.5)

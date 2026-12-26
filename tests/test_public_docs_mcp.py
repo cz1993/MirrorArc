@@ -504,6 +504,48 @@ def test_named_features_beat_identifier_parts_and_unrelated_product_sections():
     assert rank_pages(pages, "OpenAI file input data file_data", 1) == [inputs]
 
 
+@pytest.mark.parametrize("query", ["webhooks", "webhook-id headers", "webhooks signature timestamp"])
+def test_task_qualifies_short_query_without_expanding_the_source_budget(query):
+    from mirrorarc.public_docs.search import rank_pages
+
+    first = parse_index(OPENAI, index(OPENAI, "guides/webhooks.md", "Webhooks"))[0]
+    second = parse_index(CLAUDE, index(CLAUDE, "manage-claude/organization-webhooks.md",
+                                       "Organization webhooks (beta)"))[0]
+    operation = parse_index(CLAUDE, index(CLAUDE, "api/beta/organization/webhooks/create.md",
+                                          "Create organization webhook endpoint (beta)"))[0]
+    headers = parse_index(CLAUDE, index(CLAUDE, "api/beta-headers.md", "Beta headers"))[0]
+    pages = [first, operation, second, headers]
+    task = "Compare OpenAI API webhooks and Anthropic organization webhooks"
+    assert set(rank_pages(pages, query, 2, task=task)) == {first, second}
+    assert rank_pages(pages[::-1], query, 2, task=task) == rank_pages(pages, query, 2, task=task)
+    assert second.title == "Organization webhooks (beta)"
+    assert rank_pages(pages, "Anthropic create organization webhook endpoint", 1) == [operation]
+    assert rank_pages(pages, "OpenAI API webhooks", 2) == [first]
+
+
+def test_specialist_manual_requires_a_query_topic_and_respects_product_scope():
+    from mirrorarc.public_docs.search import rank_pages
+
+    admin = parse_index(CLAUDE, index(CLAUDE, "manage-claude/team-alerts.md", "Team alerts (preview)"))[0]
+    overview = parse_index(CLAUDE, index(CLAUDE, "managed-agents/reference.md", "Managed Agents reference"))[0]
+    alerts = parse_index(CLAUDE, index(CLAUDE, "managed-agents/alerts.md", "Subscribe to alerts"))[0]
+    pages = [admin, overview, alerts]
+    assert rank_pages(pages, "alerts", 1, task="Compare team and individual alerts") == [admin]
+    assert rank_pages(pages, "Managed Agents alerts", 1) == [alerts]
+    assert rank_pages(pages, "exports", 2, task="Configure team alerts") == []
+
+
+def test_overview_slug_and_short_tool_name_identify_the_topic():
+    from mirrorarc.public_docs.search import rank_pages
+
+    vision = parse_index(CLAUDE, index(CLAUDE, "build-with-claude/vision.md", "Overview"))[0]
+    other = parse_index(CLAUDE, index(CLAUDE, "build-with-claude/input.md", "Input text"))[0]
+    zones = parse_index(CLAUDE, index(CLAUDE, "agents-and-tools/zone-search-tool.md", "Zone search tool"))[0]
+    search = parse_index(CLAUDE, index(CLAUDE, "build-with-claude/search.md", "Search"))[0]
+    assert rank_pages([vision, other], "input_image", 1) == [vision]
+    assert rank_pages([zones, search], "zone search", 1) == [zones]
+
+
 def test_comparison_preserves_http_definitions_for_the_right_publisher():
     first = [401, 405, 409, 418]
     second = [402, 406, 410, 419]

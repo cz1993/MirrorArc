@@ -58,7 +58,10 @@ the workspace workflow. A single source can supply up to four individually cited
 so an agent can check limits, identifiers and status definitions from separate sections.
 The server keeps Markdown table rows intact and can cite a distant column heading
 separately. It matches complete HTTP header names without changing the evidence text.
-Page selection considers product sections and named features. The default brief
+Page selection considers product sections and named features. When an agent supplies
+a short query, the task can clarify which version of a feature it means. For example,
+“organization webhooks” distinguishes the administration guide from an endpoint
+reference. The default brief
 response presents all selected passages once. MCP metadata carries the frozen package.
 Full view exposes that package directly to the agent. The server handles each task in
 memory and cannot read a private vault or save a context definition.
@@ -132,9 +135,11 @@ against the linked publications. Standard catalogs and the separate
 [USWDS demo](https://cz1993.github.io/MirrorArc/uswds/) exclude downloads of frozen context.
 
 The public [MCP comparison](https://cz1993.github.io/MirrorArc/benchmarks/) pairs each
-agent's web-only and MirrorArc sessions by ticket and round. It exposes the same validated
-counters as the [repository report](benchmarks/README.md). It cannot submit requests to
-an agent, fetch live documentation or read a local vault.
+agent's web-only and MirrorArc sessions by ticket and round. The
+[build comparison](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds) pairs
+MCP runs on shared tickets. A separate replay measures retrieval with the same requests
+and source bytes. All views use the [repository report](benchmarks/README.md). They cannot
+submit requests to an agent, fetch live documentation or read a local vault.
 
 ## Validation Contract
 
