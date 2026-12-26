@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="350" viewBox="0 0 1120 350" role="img" aria-labelledby="title desc">
+<title id="title">Native web calls with and without MirrorArc · Fields</title>
+<desc id="desc">In 192 sessions on 24 tasks, the agents made 370 native web calls with web only and 119 with MirrorArc. MirrorArc publisher requests are excluded.</desc>
+<rect width="1120" height="350" rx="18" fill="#faf8f3"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#1c2240">
+<text x="36" y="52" font-size="29" font-weight="700">Native web calls</text>
+<text x="1084" y="51" text-anchor="end" font-size="20" fill="#515872">Fields build  ·  24 tasks  ·  192 sessions</text>
+<path d="M36 79H1084 M560 102V266 M36 291H1084" stroke="#d5d6dc" stroke-width="1.5"/>
+<text x="36" y="133" font-size="27" font-weight="700">Codex</text>
+<text x="534" y="133" font-size="27" font-weight="700" fill="#08766b" text-anchor="end">−57.2%</text>
+<text x="36" y="185" fill="#464f69" font-size="20">Web only</text>
+<rect x="165" y="168" width="205.69" height="20" rx="4" fill="#8792b2"/>
+<text x="534" y="186" text-anchor="end" font-size="23" font-weight="700">152</text>
+<text x="36" y="238" fill="#464f69" font-size="20">With MCP</text>
+<rect x="165" y="221" width="87.96" height="20" rx="4" fill="#08766b"/>
+<text x="534" y="239" text-anchor="end" font-size="23" font-weight="700">65</text>
+<text x="582" y="133" font-size="27" font-weight="700">Claude Code</text>
+<text x="1080" y="133" font-size="27" font-weight="700" fill="#08766b" text-anchor="end">−75.2%</text>
+<text x="582" y="185" fill="#464f69" font-size="20">Web only</text>
+<rect x="711" y="168" width="295.0" height="20" rx="4" fill="#8792b2"/>
+<text x="1080" y="186" text-anchor="end" font-size="23" font-weight="700">218</text>
+<text x="582" y="238" fill="#464f69" font-size="20">With MCP</text>
+<rect x="711" y="221" width="73.07" height="20" rx="4" fill="#08766b"/>
+<text x="1080" y="239" text-anchor="end" font-size="23" font-weight="700">54</text>
+<text x="36" y="327" font-size="18" fill="#515872">Both modes had web access. Counts exclude MirrorArc’s own requests to publishers.</text>
+</g>
+</svg>

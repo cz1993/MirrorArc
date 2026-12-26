@@ -4,6 +4,162 @@
 
 Newest builds first. Read web only → web plus MirrorArc. Each reply has eight checks. Tokens include output and reported helpers, excluding cache reads. Time includes launch and all tool calls. The last column counts target terms in excerpts from the expected pages in the first package. A dash means no package was returned.
 
+## Fields · Interfaces · Round 2
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Reasoning budget telemetry · Codex | 8 → 8 | 3 → 2 | 10,070 → 4,859 | 16.020 → 19.984 | 4/8 |
+| Reasoning budget telemetry · Claude Code | 8 → 8 | 2 → 1 | 52,686 → 37,859 | 16.002 → 11.231 | 4/8 |
+| Document evidence parser · Codex | 8 → 8 | 2 → 2 | 3,795 → 5,257 | 15.203 → 18.352 | 2/8 |
+| Document evidence parser · Claude Code | 8 → 8 | 6 → 3 | 64,427 → 24,909 | 22.135 → 14.587 | 3/8 |
+| Programmatic function dispatch · Codex | 8 → 8 | 3 → 1 | 8,311 → 8,256 | 18.977 → 14.059 | 7/8 |
+| Programmatic function dispatch · Claude Code | 8 → 8 | 7 → 2 | 78,135 → 11,480 | 22.980 → 11.030 | 8/8 |
+| Conversation continuation adapter · Codex | 8 → 8 | 5 → 2 | 5,551 → 6,460 | 24.247 → 22.912 | 2/8 |
+| Conversation continuation adapter · Claude Code | 8 → 8 | 4 → 3 | 86,953 → 60,808 | 18.591 → 19.931 | 2/8 |
+
+## Fields · Interfaces · Round 1
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Reasoning budget telemetry · Codex | 8 → 8 | 4 → 0 | 9,312 → 3,511 | 22.122 → 11.398 | 8/8 |
+| Reasoning budget telemetry · Claude Code | 8 → 8 | 4 → 1 | 88,260 → 38,329 | 18.271 → 13.383 | 4/8 |
+| Document evidence parser · Codex | 8 → 8 | 3 → 1 | 8,076 → 4,725 | 22.020 → 18.247 | 3/8 |
+| Document evidence parser · Claude Code | 8 → 8 | 6 → 0 | 59,297 → 8,662 | 24.728 → 6.002 | 8/8 |
+| Programmatic function dispatch · Codex | 8 → 8 | 4 → 2 | 11,107 → 8,473 | 20.698 → 17.803 | 7/8 |
+| Programmatic function dispatch · Claude Code | 8 → 8 | 7 → 2 | 78,744 → 11,230 | 23.796 → 9.869 | 8/8 |
+| Conversation continuation adapter · Codex | 8 → 8 | 3 → 3 | 8,877 → 5,850 | 20.909 → 24.186 | 2/8 |
+| Conversation continuation adapter · Claude Code | 8 → 8 | 4 → 3 | 86,282 → 59,539 | 17.075 → 16.466 | 0/8 |
+
+## Fields · Operations · Round 2
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Sandbox result adapter · Codex | 8 → 8 | 4 → 1 | 11,435 → 8,661 | 23.136 → 14.972 | 7/8 |
+| Sandbox result adapter · Claude Code | 8 → 8 | 6 → 0 | 71,112 → 8,562 | 22.189 → 5.388 | 7/8 |
+| Conversation compaction control · Codex | 8 → 8 | 6 → 1 | 10,256 → 12,126 | 30.296 → 12.811 | 8/8 |
+| Conversation compaction control · Claude Code | 8 → 8 | 4 → 1 | 99,453 → 26,135 | 17.418 → 13.512 | 7/8 |
+| Reusable workflow controls · Codex | 8 → 8 | 3 → 2 | 11,620 → 4,837 | 21.372 → 20.535 | 0/8 |
+| Reusable workflow controls · Claude Code | 8 → 8 | 4 → 2 | 103,395 → 69,767 | 18.067 → 12.177 | 0/8 |
+| Fast request routing telemetry · Codex | 8 → 8 | 3 → 2 | 11,216 → 7,602 | 18.808 → 17.977 | 5/8 |
+| Fast request routing telemetry · Claude Code | 8 → 8 | 4 → 2 | 60,102 → 26,915 | 18.016 → 11.535 | 5/8 |
+
+## Fields · Operations · Round 1
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Sandbox result adapter · Codex | 8 → 8 | 3 → 3 | 4,702 → 5,253 | 23.138 → 24.252 | 4/8 |
+| Sandbox result adapter · Claude Code | 8 → 8 | 4 → 2 | 26,439 → 11,612 | 14.156 → 11.685 | 7/8 |
+| Conversation compaction control · Codex | 8 → 8 | 5 → 1 | 5,635 → 11,593 | 29.050 → 13.965 | 8/8 |
+| Conversation compaction control · Claude Code | 8 → 8 | 4 → 1 | 109,704 → 25,758 | 21.492 → 13.646 | 8/8 |
+| Reusable workflow controls · Codex | 8 → 8 | 3 → 2 | 4,347 → 7,966 | 21.211 → 20.818 | 0/8 |
+| Reusable workflow controls · Claude Code | 8 → 8 | 4 → 2 | 103,297 → 69,752 | 19.050 → 11.773 | 0/8 |
+| Fast request routing telemetry · Codex | 8 → 8 | 3 → 1 | 7,036 → 11,579 | 18.411 → 15.881 | 7/8 |
+| Fast request routing telemetry · Claude Code | 8 → 8 | 4 → 2 | 62,199 → 27,439 | 24.330 → 11.373 | 8/8 |
+
+## Fields · Integrations · Round 2
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Webhook receiver mapping · Codex | 8 → 8 | 3 → 1 | 11,067 → 3,683 | 17.971 → 14.812 | 8/8 |
+| Webhook receiver mapping · Claude Code | 8 → 8 | 4 → 1 | 68,012 → 20,658 | 17.942 → 15.876 | 8/8 |
+| Lifecycle event routing · Codex | 8 → 8 | 2 → 1 | 10,452 → 12,055 | 14.684 → 14.845 | 6/8 |
+| Lifecycle event routing · Claude Code | 8 → 8 | 4 → 1 | 118,235 → 45,491 | 21.177 → 14.730 | 7/8 |
+| Remote MCP configuration · Codex | 8 → 8 | 3 → 2 | 7,024 → 4,660 | 17.824 → 18.417 | 4/8 |
+| Remote MCP configuration · Claude Code | 8 → 8 | 6 → 1 | 74,194 → 9,845 | 23.570 → 8.502 | 8/8 |
+| Deferred tool discovery · Codex | 8 → 8 | 2 → 0 | 7,830 → 3,762 | 14.864 → 11.802 | 8/8 |
+| Deferred tool discovery · Claude Code | 8 → 8 | 4 → 0 | 71,976 → 8,497 | 19.370 → 6.062 | 8/8 |
+
+## Fields · Integrations · Round 1
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Webhook receiver mapping · Codex | 8 → 8 | 2 → 1 | 10,347 → 18,209 | 15.587 → 13.799 | 8/8 |
+| Webhook receiver mapping · Claude Code | 8 → 8 | 5 → 1 | 90,855 → 20,064 | 23.749 → 13.098 | 8/8 |
+| Lifecycle event routing · Codex | 8 → 8 | 3 → 2 | 8,261 → 8,464 | 18.982 → 18.863 | 5/8 |
+| Lifecycle event routing · Claude Code | 8 → 8 | 3 → 2 | 102,220 → 84,627 | 21.881 → 12.867 | 7/8 |
+| Remote MCP configuration · Codex | 8 → 8 | 3 → 3 | 6,969 → 5,640 | 17.734 → 19.748 | 4/8 |
+| Remote MCP configuration · Claude Code | 8 → 8 | 4 → 0 | 38,034 → 9,037 | 12.210 → 7.312 | 4/8 |
+| Deferred tool discovery · Codex | 8 → 8 | 2 → 2 | 3,714 → 7,887 | 15.272 → 19.858 | 3/8 |
+| Deferred tool discovery · Claude Code | 8 → 8 | 4 → 2 | 72,236 → 38,860 | 21.221 → 14.638 | 6/8 |
+
+## Fields · Adapters · Round 2
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Vision request adapters · Codex | 8 → 8 | 3 → 2 | 4,556 → 4,358 | 24.019 → 16.440 | 7/8 |
+| Vision request adapters · Claude Code | 8 → 8 | 5 → 3 | 47,259 → 28,605 | 14.811 → 10.367 | 7/8 |
+| Structured response validation · Codex | 8 → 8 | 3 → 1 | 7,050 → 7,998 | 19.932 → 18.702 | 4/8 |
+| Structured response validation · Claude Code | 8 → 8 | 4 → 2 | 89,675 → 57,118 | 19.485 → 12.127 | 3/8 |
+| Web search citation parser · Codex | 8 → 8 | 2 → 1 | 6,742 → 8,725 | 14.839 → 15.973 | 7/8 |
+| Web search citation parser · Claude Code | 8 → 8 | 2 → 0 | 40,239 → 8,334 | 11.747 → 5.583 | 8/8 |
+| Rate limit response headers · Codex | 8 → 8 | 2 → 2 | 15,959 → 4,315 | 15.627 → 19.629 | 8/8 |
+| Rate limit response headers · Claude Code | 8 → 8 | 4 → 0 | 64,052 → 8,215 | 14.626 → 5.733 | 8/8 |
+
+## Fields · Adapters · Round 1
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Vision request adapters · Codex | 8 → 8 | 3 → 2 | 7,551 → 4,431 | 21.718 → 18.342 | 7/8 |
+| Vision request adapters · Claude Code | 8 → 8 | 5 → 5 | 70,454 → 69,991 | 20.184 → 34.073 | 7/8 |
+| Structured response validation · Codex | 8 → 8 | 4 → 3 | 9,252 → 5,178 | 22.004 → 23.315 | 6/8 |
+| Structured response validation · Claude Code | 8 → 8 | 4 → 2 | 88,962 → 58,414 | 15.289 → 16.127 | 3/8 |
+| Web search citation parser · Codex | 8 → 8 | 2 → 2 | 6,740 → 9,357 | 14.976 → 18.016 | 8/8 |
+| Web search citation parser · Claude Code | 8 → 8 | 4 → 1 | 73,310 → 22,158 | 17.196 → 7.681 | 7/8 |
+| Rate limit response headers · Codex | 8 → 8 | 1 → 2 | 6,624 → 4,535 | 13.833 → 18.680 | 8/8 |
+| Rate limit response headers · Claude Code | 8 → 8 | 2 → 0 | 31,061 → 8,209 | 8.551 → 5.602 | 8/8 |
+
+## Fields · Transfer · Round 2
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Streaming event handling · Codex | 8 → 8 | 4 → 0 | 4,462 → 7,455 | 30.411 → 14.178 | 8/8 |
+| Streaming event handling · Claude Code | 8 → 8 | 5 → 0 | 91,789 → 8,104 | 19.147 → 5.614 | 8/8 |
+| PDF input adapters · Codex | 8 → 8 | 3 → 0 | 7,200 → 3,640 | 18.874 → 11.752 | 8/8 |
+| PDF input adapters · Claude Code | 0 → 8 | 6 → 0 | 26,471 → 8,499 | 14.972 → 5.465 | 8/8 |
+| API error routing · Codex | 8 → 8 | 5 → 0 | 7,936 → 7,714 | 26.664 → 11.875 | 8/8 |
+| API error routing · Claude Code | 8 → 8 | 6 → 0 | 68,376 → 8,507 | 26.737 → 5.988 | 8/8 |
+| Interrupted batch recovery · Codex | 8 → 8 | 2 → 1 | 8,886 → 6,611 | 23.321 → 16.709 | 8/8 |
+| Interrupted batch recovery · Claude Code | 0 → 8 | 8 → 0 | 74,107 → 8,787 | 24.118 → 5.642 | 8/8 |
+
+## Fields · Transfer · Round 1
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Streaming event handling · Codex | 8 → 8 | 4 → 0 | 8,647 → 3,403 | 24.497 → 12.684 | 8/8 |
+| Streaming event handling · Claude Code | 8 → 8 | 4 → 0 | 60,204 → 8,072 | 15.554 → 5.493 | 8/8 |
+| PDF input adapters · Codex | 8 → 8 | 3 → 0 | 4,259 → 7,879 | 22.955 → 12.067 | 8/8 |
+| PDF input adapters · Claude Code | 8 → 8 | 8 → 0 | 60,972 → 8,506 | 24.849 → 5.904 | 8/8 |
+| API error routing · Codex | 8 → 8 | 3 → 0 | 7,155 → 3,656 | 18.448 → 10.840 | 8/8 |
+| API error routing · Claude Code | 8 → 8 | 6 → 0 | 84,547 → 8,286 | 27.079 → 5.208 | 8/8 |
+| Interrupted batch recovery · Codex | 8 → 8 | 3 → 1 | 6,701 → 8,518 | 21.861 → 14.840 | 8/8 |
+| Interrupted batch recovery · Claude Code | 8 → 8 | 6 → 3 | 70,290 → 26,060 | 19.260 → 12.284 | 8/8 |
+
+## Fields · Original · Round 2
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Out-of-order tool calls · Codex | 8 → 8 | 4 → 0 | 11,548 → 7,347 | 21.111 → 11.611 | 6/6 |
+| Out-of-order tool calls · Claude Code | 8 → 8 | 2 → 0 | 45,449 → 8,016 | 9.961 → 5.242 | 6/6 |
+| Nightly batch sizing · Codex | 8 → 8 | 2 → 0 | 6,737 → 7,529 | 15.353 → 11.383 | 6/6 |
+| Nightly batch sizing · Claude Code | 8 → 8 | 4 → 0 | 54,771 → 8,134 | 19.926 → 5.567 | 6/6 |
+| Repository instructions · Codex | 8 → 8 | 3 → 2 | 7,737 → 8,465 | 18.119 → 17.292 | 8/8 |
+| Repository instructions · Claude Code | 8 → 8 | 6 → 0 | 65,936 → 8,164 | 19.398 → 5.423 | 8/8 |
+| Prompt cache telemetry · Codex | 8 → 8 | 5 → 2 | 8,706 → 8,276 | 21.557 → 16.799 | 8/8 |
+| Prompt cache telemetry · Claude Code | 8 → 8 | 5 → 2 | 132,799 → 70,882 | 42.453 → 14.690 | 5/8 |
+
+## Fields · Original · Round 1
+
+| Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |
+|---|---:|---:|---:|---:|---:|
+| Out-of-order tool calls · Codex | 8 → 8 | 4 → 2 | 4,865 → 8,120 | 20.302 → 16.273 | 6/6 |
+| Out-of-order tool calls · Claude Code | 8 → 8 | 2 → 0 | 45,298 → 7,860 | 8.946 → 4.895 | 6/6 |
+| Nightly batch sizing · Codex | 8 → 8 | 2 → 1 | 6,738 → 4,544 | 15.433 → 14.924 | 6/6 |
+| Nightly batch sizing · Claude Code | 8 → 8 | 3 → 0 | 19,123 → 8,134 | 9.593 → 5.761 | 6/6 |
+| Repository instructions · Codex | 8 → 8 | 4 → 1 | 7,629 → 8,780 | 21.844 → 14.848 | 8/8 |
+| Repository instructions · Claude Code | 8 → 8 | 5 → 0 | 82,370 → 11,030 | 16.384 → 6.531 | 8/8 |
+| Prompt cache telemetry · Codex | 8 → 8 | 4 → 2 | 11,932 → 6,468 | 22.999 → 25.156 | 8/8 |
+| Prompt cache telemetry · Claude Code | 8 → 8 | 4 → 1 | 116,289 → 33,438 | 46.687 → 18.944 | 8/8 |
+
 ## Selection · Operations · Round 2
 
 | Ticket and agent | Correct | Web calls | Uncached tokens | Seconds | Terms |

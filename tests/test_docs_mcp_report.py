@@ -21,17 +21,18 @@ def report(monkeypatch):
     assert set(integrations) == {"Replay", "Selection"}
     integrations["Tables"] = read("integration-evidence.json")
     return (module, read("tasks.json"), read("measurements.json"), replays,
-            read("header-rows.json"), integrations)
+            read("header-rows.json"), integrations, read("fields-evidence.json"), read("fields-recheck.json"))
 
 
 def test_report_matches_measured_rounds(report):
-    module, tasks, measurements, replay, headers, integrations = report
-    results = module.render(tasks, measurements, replay, headers, integrations)
+    module, tasks, measurements, replay, headers, integrations, fields, recheck = report
+    results = module.render(tasks, measurements, replay, headers, integrations, fields, recheck)
     assert results == (module.FOLDER / "RESULTS.md").read_text(encoding="utf-8")
     rounds = module.round_report(tasks, measurements)
     assert rounds == (module.FOLDER / "ROUNDS.md").read_text(encoding="utf-8")
     assert rounds.count("\n## ") == len(measurements["rounds"])
     assert module.chart(tasks, measurements) == (module.FOLDER / "overview.svg").read_text(encoding="utf-8")
+    assert module.summary_chart(tasks, measurements) == (module.FOLDER / "summary.svg").read_text(encoding="utf-8")
     assert module.tokens(dict(main_input=110, cache_reads=90, main_output=8, helper_uncached=13)) == 41
     assert module.change(120, 90, 3) == "40 → 30 (-25.0%)"
     assert module.delta(0, 1) == "n/a"
@@ -39,8 +40,28 @@ def test_report_matches_measured_rounds(report):
     assert module.possible(tasks["transfer"]["tasks"]["files"]) == 8
     assert "Webhook header names · Selection replay | 12/12 | 12/12 | 24/24" in results
     assert len(replay["Tables", "Selection"]) == 64
+    assert len(replay["Selection", "Fields"]) == 80 and len(recheck) == 96
+    assert sum(r["unchanged"] for r in replay["Selection", "Fields"]) == 74
+    assert sum(r["unchanged"] for r in recheck) == 91
+    assert all(r["unchanged"] for r in recheck if r["task_set"] == "interfaces")
+    assert "| Selection live | 24/24 | 4/4 | 0/4 | 0/4 |" in results
+    assert "| Fields replay | 24/24 | 4/4 | 4/4 | 4/4 |" in results
+    assert "All repeated tasks · Codex | 40 |" in results.split("## Selection MCP → Fields MCP")[1]
+    assert measurements["rounds"][-1]["task_set"] == "interfaces"
+    assert len([r for r in measurements["rounds"] if r["build"] == "Fields"]) == 12
     assert "All repeated tasks · Codex | 32 |" in results.split("## Tables MCP → Selection MCP")[1]
     assert "↳ Webhook mapping · Claude Code | 2 |" in results
+
+
+def test_summary_uses_latest_measured_calls_in_each_arm(report):
+    module, tasks, measurements, *_ = report
+    assert module.latest_web_calls(measurements) == ("Fields", 192, 24, [[152, 65], [218, 54]])
+    row = next(r for r in measurements["rounds"][-1]["sessions"]
+               if r["agent"] == "codex" and r["mode"] == "web")
+    row["web_calls"] += 1
+    summary = module.summary_chart(tasks, measurements)
+    assert "371 native web calls with web only and 119 with MirrorArc" in summary
+    assert ">153</text>" in summary
 
 
 def test_grade_reply_against_frozen_key(report):
@@ -67,11 +88,15 @@ def test_grade_reply_against_frozen_key(report):
     ("table_replay", "Replay differs"), ("lost_request", "Missing request from replay"),
     ("whole_rows", "Impossible table evidence"), ("lost_header", "Missing header package"),
     ("lost_set", "Unexpected task sets"),
+    ("recheck", "Replay differs"), ("false_identity", "Inconsistent package comparison"),
+    ("lost_field", "Missing webhook field package"), ("false_id", "Impossible webhook field evidence"),
+    ("numeric_flag", "Impossible webhook field evidence"), ("missing_stage", "Missing webhook field comparison"),
+    ("duplicate_id", "duplicate webhook package"), ("changed_replay", "Replay differs"),
     ("lost_selection", "Missing integration package"), ("lost_stage", "Missing integration comparison"),
     ("duplicate_webhook", "duplicate integration package"), ("selection_replay", "Invalid replay coverage"),
 ])
 def test_invalid_measurements_are_rejected(report, fault, reason):
-    module, tasks, measurements, replay, headers, integrations = report
+    module, tasks, measurements, replay, headers, integrations, fields, recheck = report
     rows = measurements["rounds"][0]["sessions"]
     row = next(r for r in rows if r["mode"] == "web")
     if fault == "extra":
@@ -108,6 +133,23 @@ def test_invalid_measurements_are_rejected(report, fault, reason):
         headers[0]["rows"] = 9
     elif fault == "lost_header":
         headers.pop()
+    elif fault == "recheck":
+        recheck[-1]["terms"][1] += 1
+    elif fault == "false_identity":
+        recheck[0]["unchanged"] = True
+        recheck[0]["text_bytes"][0] = recheck[0]["text_bytes"][1] + 1
+    elif fault == "lost_field":
+        fields["Fields"].pop()
+    elif fault == "false_id":
+        fields["Selection"][0]["id_definition"] = True
+    elif fault == "numeric_flag":
+        fields["Replay"][0]["standalone_id"] = 1
+    elif fault == "missing_stage":
+        fields.pop("Replay")
+    elif fault == "duplicate_id":
+        fields["Replay"].append(fields["Replay"][0])
+    elif fault == "changed_replay":
+        replay["Selection", "Fields"][0]["terms"][0] += 1
     elif fault == "lost_selection":
         integrations["Selection"].pop()
     elif fault == "lost_stage":
@@ -118,7 +160,7 @@ def test_invalid_measurements_are_rejected(report, fault, reason):
         replay["Tables", "Selection"][0]["guides"][1] = 0
         replay["Tables", "Selection"][0]["terms"][1] = 1
     with pytest.raises(ValueError, match=reason):
-        module.render(tasks, measurements, replay, headers, integrations)
+        module.render(tasks, measurements, replay, headers, integrations, fields, recheck)
 
 
 def test_integration_diagnostic_requires_complete_valid_records(report):

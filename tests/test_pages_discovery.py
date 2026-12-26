@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import base64
 import importlib.util
 import json
 from pathlib import Path
 import sys
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 
 DISCOVERY_SCRIPT = Path(__file__).parents[1] / "scripts" / "build_pages_discovery.py"
@@ -123,6 +125,27 @@ def test_build_discovery_site_prerenders_index_and_crawlable_documents(tmp_path:
         assert f'src="../assets/mirrorarc-{name}.jpg"' in project_page
     benchmark = (output / "benchmarks/index.html").read_text(encoding="utf-8")
     assert "script-src 'sha256-" in benchmark and "__SCRIPT_HASH__" not in benchmark
+
+
+def test_brand_and_social_preview_follow_site_base(tmp_path: Path) -> None:
+    catalog = tmp_path / "CATALOG.html"
+    output = tmp_path / "site"
+    write_catalog(catalog)
+    base = "https://example.test/showcase/docs/"
+    build_discovery_site(catalog, output, base_url=base)
+    project = (output / "project/index.html").read_text(encoding="utf-8")
+    assert 'src="../benchmarks/summary.svg"' in project
+    assert f'property="og:image" content="{base}assets/mirrorarc-share.jpg"' in project
+    assert f'name="twitter:image" content="{base}assets/mirrorarc-share.jpg"' in project
+    assert 'property="og:image:width" content="1200"' in project
+    assert 'property="og:image:height" content="630"' in project
+    assert (output / "assets/mirrorarc-share.jpg").read_bytes() == (
+        DISCOVERY_SCRIPT.parents[1] / "docs/assets/mirrorarc-share.jpg"
+    ).read_bytes()
+    icon = project.split('href="data:image/svg+xml;base64,', 1)[1].split('"', 1)[0]
+    mark = ElementTree.fromstring(base64.b64decode(icon)).find("{*}path").attrib["d"]
+    banner = ElementTree.parse(DISCOVERY_SCRIPT.parents[1] / "docs/assets/mirrorarc-banner.svg")
+    assert mark in {path.get("d") for path in banner.iter("{http://www.w3.org/2000/svg}path")}
 
 
 def test_build_discovery_site_writes_robot_sitemap_llms_and_catalog_surfaces(tmp_path: Path) -> None:

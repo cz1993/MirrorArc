@@ -91,7 +91,10 @@ def test_pages_site_preserves_both_demos_and_proposed_line_evidence(tmp_path: Pa
     notice = (ROOT / "NOTICE").read_text().split("Phosphor Icons\nCopyright", 1)[1]
     license_text = "Copyright" + notice.split("\n\nInspired by", 1)[0]
     for page in site.rglob("*.html"):
-        assert license_text in page.read_text(), page
+        html = page.read_text()
+        assert license_text in html, page
+        assert f'property="og:image" content="{BASE}assets/mirrorarc-share.jpg"' in html, page
+        assert 'rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,' in html, page
     assert "Ontario" not in home and "U.S. Web Design System" in home
     assert "Does a birthday field need a calendar?" in home
     assert str(tmp_path) not in home
@@ -109,32 +112,35 @@ def test_pages_site_preserves_both_demos_and_proposed_line_evidence(tmp_path: Pa
     rows = json.loads(page.split('id="benchmark-data">', 1)[1].split("</script>", 1)[0])
     records = json.loads((ROOT / "docs/benchmarks/measurements.json").read_bytes())
     latest = list(records["wheels"])[-1]
-    assert latest == "Selection" and "Selection build · 160 sessions" in page
+    assert latest == "Fields" and "Fields build · 192 sessions" in page
     expected = [s for r in records["rounds"] if r["build"] == latest for s in r["sessions"]]
-    assert len(rows) == len(expected) == 160
+    assert len(rows) == len(expected) == 192
     tasks = json.loads((ROOT / "docs/benchmarks/tasks.json").read_bytes())
-    assert {r["title"] for r in rows if r["fresh"]} == {t["title"] for t in tasks["operations"]["tasks"].values()}
-    assert 'data-before="Tables" data-after="Selection"' in page
-    prior = json.loads(page.split('data-after="Selection">', 1)[1].split("</script>", 1)[0])
-    previous = [s for r in records["rounds"] if r["build"] == "Tables"
+    assert {r["title"] for r in rows if r["fresh"]} == {t["title"] for t in tasks["interfaces"]["tasks"].values()}
+    assert 'data-before="Selection" data-after="Fields"' in page
+    prior = json.loads(page.split('data-after="Fields">', 1)[1].split("</script>", 1)[0])
+    previous = [s for r in records["rounds"] if r["build"] == "Selection"
                 for s in r["sessions"] if s["mode"] == "mcp"]
-    assert len(previous) == len(prior) == 64
+    assert len(previous) == len(prior) == 80
     assert all(r["mode"] == "mcp" for r in prior)
     assert {(r["title"], r["agent"], r["round"]) for r in prior} == {
         (r["title"], r["agent"], r["round"]) for r in rows if r["mode"] == "mcp" and not r["fresh"]
     }
     assert 'data-title="Webhook receiver mapping"' in page
-    assert '<td>12/24</td><td><strong>24/24</strong>' in page
-    assert '<td>114/128</td><td><strong>126/128</strong>' in page
-    assert '<td>421/496</td><td><strong>460/496</strong>' in page
+    assert '<td>0/4</td><td><strong>4/4</strong>' in page
+    assert '<td>24/24</td><td><strong>24/24</strong>' in page
+    assert '<td>148/160</td><td><strong>148/160</strong>' in page
+    assert '<td>522/624</td><td><strong>529/624</strong>' in page
     for row, saved in zip(rows + prior, expected + previous):
         assert set(row) == {"agent", "mode", "round", "title", "fresh", "checks", "calls", "prefix", "tokens", "ms"}
         assert row["calls"] == saved["web_calls"] and row["checks"] == saved["correct"]
         assert row["ms"] == saved["elapsed_ms"] and row["prefix"] == saved["prefix"]
         assert row["tokens"] == saved["main_input"] - saved["cache_reads"] + saved["main_output"] + saved["helper_uncached"]
-    assert (site / "benchmarks/overview.svg").read_bytes() == (ROOT / "docs/benchmarks/overview.svg").read_bytes()
+    for chart in ("overview.svg", "summary.svg"):
+        assert (site / "benchmarks" / chart).read_bytes() == (ROOT / "docs/benchmarks" / chart).read_bytes()
     assert {p.name for p in (site / "assets").iterdir()} == {
         "mirrorarc-index-tutorial.jpg", "mirrorarc-relationship-map.jpg", "mirrorarc-agent-context.jpg",
+        "mirrorarc-share.jpg",
     }
     assert "USWDS" in (site / "uswds/llms.txt").read_text()
     data = json.loads(home.split('id="mirrorarc-catalog-data">', 1)[1].split("</script>", 1)[0])

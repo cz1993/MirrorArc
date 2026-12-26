@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="368" viewBox="0 0 1440 368" role="img" aria-labelledby="title desc">
+  <title id="title">MirrorArc</title>
+  <desc id="desc">Source-linked context for people and AI agents. An orange sun sets behind mountain contours reflected in a lake.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="0">
+      <stop stop-color="#181e39"/><stop offset=".42" stop-color="#1c2240"/><stop offset=".53" stop-color="#1c2240"/><stop offset="1" stop-color="#303962"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffac68"/><stop offset=".56" stop-color="#ff7647"/><stop offset="1" stop-color="#ee4f30"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#1c2240"/><stop offset=".38" stop-color="#1c2240"/><stop offset="1" stop-color="#1c2240" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ridgeInk">
+      <stop stop-color="#596790"/><stop offset=".48" stop-color="#ffcf9d"/><stop offset="1" stop-color="#a9b7df"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#ff9360"/><stop offset="1" stop-color="#ff744a" stop-opacity=".2"/>
+    </linearGradient>
+    <path id="ridge" d="M640,273C735,264 762,210 838,210S922,128 981,152 1042,225 1138,152 1232,32 1310,88 1403,68 1462,34"/>
+    <path id="foothill" d="M620,286C743,275 765,269 867,240S937,163 1023,196 1114,258 1218,189 1338,229 1466,122"/>
+    <path id="shore" d="M658,294C768,297 840,243 928,248S1005,266 1091,256 1170,193 1266,224 1350,216 1460,181"/>
+    <g id="fold" fill="none" stroke-width="1.7">
+      <use xlink:href="#ridge"/><use xlink:href="#ridge" y="7"/><use xlink:href="#ridge" y="14"/>
+      <use xlink:href="#ridge" y="21"/><use xlink:href="#ridge" y="28"/><use xlink:href="#ridge" y="35"/>
+    </g>
+    <g id="roll" fill="none" stroke-width="1.6">
+      <use xlink:href="#foothill"/><use xlink:href="#foothill" y="7"/><use xlink:href="#foothill" y="14"/>
+      <use xlink:href="#foothill" y="21"/><use xlink:href="#foothill" y="28"/><use xlink:href="#foothill" y="35"/>
+    </g>
+    <g id="bank" fill="none" stroke-width="1.5">
+      <use xlink:href="#shore"/><use xlink:href="#shore" y="6"/><use xlink:href="#shore" y="12"/>
+      <use xlink:href="#shore" y="18"/><use xlink:href="#shore" y="24"/><use xlink:href="#shore" y="30"/>
+    </g>
+    <g id="mountains">
+      <path fill="#252e53" d="M640,273C735,264 762,210 838,210S922,128 981,152 1042,225 1138,152 1232,32 1310,88 1403,68 1462,34V316H640Z"/>
+      <g stroke="url(#ridgeInk)">
+        <use xlink:href="#fold"/><use xlink:href="#fold" y="42" opacity=".8"/><use xlink:href="#fold" y="84" opacity=".61"/><use xlink:href="#fold" y="126" opacity=".38"/>
+      </g>
+      <path fill="#1c2342" d="M620,286C743,275 765,269 867,240S937,163 1023,196 1114,258 1218,189 1338,229 1466,122V316H620Z"/>
+      <g stroke="#899bcf">
+        <use xlink:href="#roll"/><use xlink:href="#roll" y="42" opacity=".72"/><use xlink:href="#roll" y="84" opacity=".44"/>
+      </g>
+      <path fill="#161d38" d="M658,294C768,297 840,243 928,248S1005,266 1091,256 1170,193 1266,224 1350,216 1460,181V316H658Z"/>
+      <g stroke="#5f71a5"><use xlink:href="#bank"/><use xlink:href="#bank" y="36" opacity=".7"/><use xlink:href="#bank" y="72" opacity=".45"/></g>
+    </g>
+    <clipPath id="frame"><rect width="1440" height="368" rx="24"/></clipPath>
+    <clipPath id="land"><rect width="1440" height="285"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1440" height="368" fill="url(#sky)"/>
+    <g id="landscape">
+      <circle cx="1090" cy="145" r="96" fill="url(#sun)"/>
+      <g opacity=".4" fill="none" stroke="#ed9c7f">
+        <circle cx="1090" cy="145" r="109"/><circle cx="1090" cy="145" r="121"/>
+      </g>
+      <g clip-path="url(#land)"><use xlink:href="#mountains"/></g>
+      <path fill="#171e38" d="M640 285H1440V368H640Z"/>
+      <g transform="translate(0 398) scale(1 -.39)" opacity=".65" clip-path="url(#land)"><use xlink:href="#mountains"/></g>
+      <path d="M694 285H1440" stroke="#bbc5e8" stroke-width="2"/>
+      <path fill="url(#water)" d="M999 284h182v3H999zm25 7h130v3h-130zm-30 8h125v3H994zm143 0h27v3h-27zm-102 10h106v3h-106zm-20 10h37v3h-37zm48 0h104v3h-104zm-31 11h94v3h-94zm25 14h79v3h-79zm-24 14h69v3h-69z"/>
+      <rect x="608" width="360" height="368" fill="url(#mist)"/>
+    </g>
+    <g id="identity" transform="translate(74 102)">
+      <path transform="scale(1.66)" fill="#ff794e" d="M1 37 19 7h7l6 10 6-10h7l18 30H51L41 20l-9 15-9-15-10 17zM1 41h62L48 49H16zM21 53h22l-11 6z"/>
+      <text x="133" y="91" fill="#fffaf1" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="108" letter-spacing="-4">MirrorArc</text>
+      <text x="3" y="159" fill="#dde3f7" font-family="Helvetica Neue,Arial,sans-serif" font-size="33" letter-spacing="-.4">Source-linked context for people and AI agents</text>
+    </g>
+  </g>
+</svg>

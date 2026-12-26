@@ -21,13 +21,15 @@ download from its static articles. Each practice and case declares the repositor
 public sensitivity and clearance for redistribution. The builder verifies the exact pair of
 local hashes before freezing a public example. Custom packages stay local.
 
-The three JPEGs in `docs/assets` show the field guide, the parcel exercise and its relationship
-map. They are browser captures of MirrorArc. They contain no screenshots of publisher sites.
-The README and the Pages project overview use the same captures.
+The README and the Pages project overview use three browser captures of MirrorArc in
+`docs/assets`. They show the field guide, the parcel exercise and its relationship map.
+The mark, [README banner](../docs/assets/mirrorarc-banner.svg) and
+[sharing image](../docs/assets/mirrorarc-share.jpg) are original MirrorArc artwork
+under AGPL-3.0-or-later. The captures contain no screenshots of publisher sites.
 
 ## Documentation MCP benchmark
 
-The [paired benchmark](../docs/benchmarks/README.md) uses 20 synthetic engineering
+The [paired benchmark](../docs/benchmarks/README.md) uses 24 synthetic engineering
 tickets written for MirrorArc. The tasks, report, chart and numeric observations are
 published under AGPL-3.0-or-later. The observations come from actual Codex and Claude Code
 sessions on these tasks. They contain no customer or vault data.

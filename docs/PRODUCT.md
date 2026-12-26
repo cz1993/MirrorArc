@@ -61,8 +61,9 @@ separately. It matches complete HTTP header names without changing the evidence 
 Page selection considers product sections and named features. When an agent supplies
 a short query, the task can clarify which version of a feature it means. For example,
 “organization webhooks” distinguishes the administration guide from an endpoint
-reference. The default brief
-response presents all selected passages once. MCP metadata carries the frozen package.
+reference. A task can ask for a JSON key alongside a related HTTP header. The
+ranker looks for root keys in JSON examples and favors passages that explain how a
+field and header relate. The default brief response presents all selected passages once. MCP metadata carries the frozen package.
 Full view exposes that package directly to the agent. The server handles each task in
 memory and cannot read a private vault or save a context definition.
 

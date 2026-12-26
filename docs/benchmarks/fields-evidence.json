@@ -1,0 +1,20 @@
+{
+  "Selection": [
+    {"agent": "codex", "round": 1, "openai": 3, "anthropic": 3, "event": true, "standalone_id": false, "id_definition": false},
+    {"agent": "codex", "round": 2, "openai": 3, "anthropic": 3, "event": true, "standalone_id": false, "id_definition": false},
+    {"agent": "claude", "round": 1, "openai": 3, "anthropic": 3, "event": true, "standalone_id": false, "id_definition": false},
+    {"agent": "claude", "round": 2, "openai": 3, "anthropic": 3, "event": true, "standalone_id": false, "id_definition": false}
+  ],
+  "Replay": [
+    {"agent": "codex", "round": 1, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true},
+    {"agent": "codex", "round": 2, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true},
+    {"agent": "claude", "round": 1, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true},
+    {"agent": "claude", "round": 2, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true}
+  ],
+  "Fields": [
+    {"agent": "codex", "round": 1, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true},
+    {"agent": "codex", "round": 2, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true},
+    {"agent": "claude", "round": 1, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true},
+    {"agent": "claude", "round": 2, "openai": 3, "anthropic": 3, "event": true, "standalone_id": true, "id_definition": true}
+  ]
+}
