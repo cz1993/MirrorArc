@@ -5,6 +5,15 @@ All notable changes to MirrorArc are documented here. Format loosely follows
 
 ## Unreleased — Product guides
 
+- Use task qualifiers to rank guides for short searches. Recognize feature names under
+  overview and preview titles, including organization webhooks. Preserve publisher
+  citations and the existing source and passage budgets.
+- Add a [fixed-request comparison](docs/benchmarks/selection-replay.json) and
+  [webhook evidence checks](docs/benchmarks/selection-evidence.json). Save ten paired
+  rounds on the 16 earlier tasks and four new operations tasks. Add a
+  [build comparison](https://cz1993.github.io/MirrorArc/benchmarks/?compare=builds)
+  to the demo with separate results for live agents and the fixed requests.
+
 - Make the OpenAI and Anthropic field guide the default demo. Start with a parcel lookup,
   trace the two records and download one of 16 reviewed JSON packages. Require pinned hashes
   and explicit clearance. Keep ordinary exports local by default.

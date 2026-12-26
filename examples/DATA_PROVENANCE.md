@@ -27,7 +27,7 @@ The README and the Pages project overview use the same captures.
 
 ## Documentation MCP benchmark
 
-The [paired benchmark](../docs/benchmarks/README.md) uses 16 synthetic engineering
+The [paired benchmark](../docs/benchmarks/README.md) uses 20 synthetic engineering
 tickets written for MirrorArc. The tasks, report, chart and numeric observations are
 published under AGPL-3.0-or-later. The observations come from actual Codex and Claude Code
 sessions on these tasks. They contain no customer or vault data.

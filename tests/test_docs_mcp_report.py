@@ -17,8 +17,11 @@ def report(monkeypatch):
         return json.loads((module.FOLDER / path).read_bytes())
 
     replays = {key: read(path) for key, path in module.REPLAYS.items()}
+    integrations = read("selection-evidence.json")
+    assert set(integrations) == {"Replay", "Selection"}
+    integrations["Tables"] = read("integration-evidence.json")
     return (module, read("tasks.json"), read("measurements.json"), replays,
-            read("header-rows.json"), read("integration-evidence.json"))
+            read("header-rows.json"), integrations)
 
 
 def test_report_matches_measured_rounds(report):
@@ -34,6 +37,10 @@ def test_report_matches_measured_rounds(report):
     assert module.delta(0, 1) == "n/a"
     assert module.possible(tasks["original"]["tasks"]["batches"]) == 6
     assert module.possible(tasks["transfer"]["tasks"]["files"]) == 8
+    assert "Webhook header names · Selection replay | 12/12 | 12/12 | 24/24" in results
+    assert len(replay["Tables", "Selection"]) == 64
+    assert "All repeated tasks · Codex | 32 |" in results.split("## Tables MCP → Selection MCP")[1]
+    assert "↳ Webhook mapping · Claude Code | 2 |" in results
 
 
 def test_grade_reply_against_frozen_key(report):
@@ -60,6 +67,8 @@ def test_grade_reply_against_frozen_key(report):
     ("table_replay", "Replay differs"), ("lost_request", "Missing request from replay"),
     ("whole_rows", "Impossible table evidence"), ("lost_header", "Missing header package"),
     ("lost_set", "Unexpected task sets"),
+    ("lost_selection", "Missing integration package"), ("lost_stage", "Missing integration comparison"),
+    ("duplicate_webhook", "duplicate integration package"), ("selection_replay", "Invalid replay coverage"),
 ])
 def test_invalid_measurements_are_rejected(report, fault, reason):
     module, tasks, measurements, replay, headers, integrations = report
@@ -99,6 +108,15 @@ def test_invalid_measurements_are_rejected(report, fault, reason):
         headers[0]["rows"] = 9
     elif fault == "lost_header":
         headers.pop()
+    elif fault == "lost_selection":
+        integrations["Selection"].pop()
+    elif fault == "lost_stage":
+        integrations.pop("Replay")
+    elif fault == "duplicate_webhook":
+        integrations["Replay"].append(next(v for v in integrations["Replay"] if v["task"] == "webhooks"))
+    elif fault == "selection_replay":
+        replay["Tables", "Selection"][0]["guides"][1] = 0
+        replay["Tables", "Selection"][0]["terms"][1] = 1
     with pytest.raises(ValueError, match=reason):
         module.render(tasks, measurements, replay, headers, integrations)
 
@@ -109,6 +127,6 @@ def test_integration_diagnostic_requires_complete_valid_records(report):
                  kind="integrations", first_terms=5, first_guides=2)]
     record = dict(agent="codex", task="webhooks", round=1, openai=3, anthropic=3)
     with pytest.raises(ValueError, match="Impossible integration evidence"):
-        module.integration_table([record], rows)
+        module.integration_table({"Tables": [record], "Selection": [], "Replay": []}, rows, [])
     with pytest.raises(ValueError, match="Missing integration package"):
-        module.integration_table([], rows)
+        module.integration_table({"Tables": [], "Selection": [], "Replay": []}, rows, [])

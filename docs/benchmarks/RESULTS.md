@@ -2,26 +2,28 @@
 
 [Method and findings](README.md) · [Every paired run](ROUNDS.md) · [Measured sessions](measurements.json) · [Prompts and answer keys](tasks.json)
 
-384 sessions across 24 rounds and 6 builds. Each pair runs one ticket with the same agent in both modes.
+544 sessions across 34 rounds and 7 builds. Each pair runs one ticket with the same agent in both modes.
 
 Read each row from web only to web plus MirrorArc, except in the build comparison. Checks and native web calls are totals. Each session has eight checks. Tokens and seconds are means per session. Percentages use unrounded totals. Negative means less.
 
-## Tables compared with web only
+## Selection compared with web only
 
 | Task set and agent | Pairs | Correct | Uncached tokens | Seconds | Web calls |
 |---|---:|---:|---:|---:|---:|
-| Original · Codex | 8 | 64 → 64 | 8,891 → 9,140 (+2.8%) | 20.48 → 15.31 (-25.3%) | 27 → 6 |
-| Original · Claude Code | 8 | 64 → 64 | 67,271 → 19,008 (-71.7%) | 17.44 → 7.69 (-55.9%) | 34 → 3 |
-| Transfer · Codex | 8 | 64 → 64 | 10,224 → 6,839 (-33.1%) | 19.87 → 12.65 (-36.4%) | 26 → 2 |
-| Transfer · Claude Code | 8 | 40 → 64 | 73,608 → 12,237 (-83.4%) | 23.80 → 6.63 (-72.1%) | 51 → 4 |
-| Adapters · Codex | 8 | 64 → 64 | 7,241 → 8,986 (+24.1%) | 18.59 → 13.78 (-25.9%) | 21 → 5 |
-| Adapters · Claude Code | 8 | 64 → 64 | 42,534 → 19,042 (-55.2%) | 10.24 → 8.88 (-13.3%) | 20 → 9 |
-| Integrations · Codex | 8 | 64 → 64 | 8,946 → 6,786 (-24.1%) | 17.90 → 19.00 (+6.1%) | 22 → 16 |
-| Integrations · Claude Code | 8 | 64 → 64 | 75,615 → 36,459 (-51.8%) | 18.83 → 13.90 (-26.2%) | 33 → 18 |
-| All repeated tasks · Codex | 24 | 192 → 192 | 8,785 → 8,322 (-5.3%) | 19.65 → 13.91 (-29.2%) | 74 → 13 |
-| All repeated tasks · Claude Code | 24 | 168 → 192 | 61,138 → 16,762 (-72.6%) | 17.16 → 7.73 (-54.9%) | 105 → 16 |
-| All tested sets · Codex | 32 | 256 → 256 | 8,826 → 7,938 (-10.1%) | 19.21 → 15.18 (-21.0%) | 96 → 29 |
-| All tested sets · Claude Code | 32 | 232 → 256 | 64,757 → 21,686 (-66.5%) | 17.58 → 9.27 (-47.2%) | 138 → 34 |
+| Original · Codex | 8 | 64 → 64 | 7,643 → 4,800 (-37.2%) | 22.57 → 15.45 (-31.6%) | 30 → 7 |
+| Original · Claude Code | 8 | 64 → 64 | 63,010 → 19,331 (-69.3%) | 16.66 → 8.56 (-48.7%) | 29 → 3 |
+| Transfer · Codex | 8 | 64 → 64 | 6,858 → 5,508 (-19.7%) | 21.84 → 15.37 (-29.6%) | 30 → 9 |
+| Transfer · Claude Code | 8 | 56 → 64 | 65,134 → 12,844 (-80.3%) | 20.97 → 7.13 (-66.0%) | 44 → 5 |
+| Adapters · Codex | 8 | 64 → 64 | 8,127 → 5,539 (-31.9%) | 17.63 → 15.77 (-10.6%) | 20 → 8 |
+| Adapters · Claude Code | 8 | 64 → 48 | 55,022 → 26,110 (-52.5%) | 13.28 → 9.49 (-28.5%) | 26 → 11 |
+| Integrations · Codex | 8 | 64 → 64 | 7,509 → 5,757 (-23.3%) | 16.77 → 18.08 (+7.8%) | 19 → 13 |
+| Integrations · Claude Code | 8 | 64 → 56 | 75,394 → 23,892 (-68.3%) | 18.17 → 13.14 (-27.7%) | 36 → 14 |
+| Operations · Codex | 8 | 64 → 64 | 7,490 → 9,035 (+20.6%) | 22.61 → 19.79 (-12.5%) | 31 → 17 |
+| Operations · Claude Code | 8 | 56 → 64 | 74,627 → 39,490 (-47.1%) | 19.26 → 13.66 (-29.1%) | 35 → 13 |
+| All repeated tasks · Codex | 32 | 256 → 256 | 7,535 → 5,401 (-28.3%) | 19.70 → 16.17 (-18.0%) | 99 → 37 |
+| All repeated tasks · Claude Code | 32 | 248 → 232 | 64,640 → 20,544 (-68.2%) | 17.27 → 9.58 (-44.5%) | 135 → 33 |
+| All tested sets · Codex | 40 | 320 → 320 | 7,526 → 6,128 (-18.6%) | 20.28 → 16.89 (-16.7%) | 130 → 54 |
+| All tested sets · Claude Code | 40 | 304 → 296 | 66,637 → 24,333 (-63.5%) | 17.67 → 10.40 (-41.2%) | 170 → 46 |
 
 ## Consistency and helper usage
 
@@ -29,14 +31,16 @@ Each win compares one ticket and repetition. Ties are excluded from the win coun
 
 | Set and agent | Token wins | Time wins | Main model | Helpers |
 |---|---:|---:|---:|---:|
-| Original · Codex | 4/8 | 7/8 | 8,891 → 9,140 (+2.8%) | — |
-| Original · Claude Code | 8/8 | 8/8 | 18,268 → 8,520 (-53.4%) | 49,004 → 10,489 |
-| Transfer · Codex | 6/8 | 8/8 | 10,224 → 6,839 (-33.1%) | — |
-| Transfer · Claude Code | 8/8 | 8/8 | 22,006 → 12,237 (-44.4%) | 51,602 → 0 |
-| Adapters · Codex | 3/8 | 6/8 | 7,241 → 8,986 (+24.1%) | — |
-| Adapters · Claude Code | 6/8 | 6/8 | 17,276 → 14,658 (-15.2%) | 25,258 → 4,384 |
-| Integrations · Codex | 6/8 | 3/8 | 8,946 → 6,786 (-24.1%) | — |
-| Integrations · Claude Code | 7/8 | 5/8 | 21,289 → 15,765 (-25.9%) | 54,326 → 20,694 |
+| Original · Codex | 7/8 | 7/8 | 7,643 → 4,800 (-37.2%) | — |
+| Original · Claude Code | 8/8 | 7/8 | 14,949 → 8,534 (-42.9%) | 48,061 → 10,796 |
+| Transfer · Codex | 6/8 | 7/8 | 6,858 → 5,508 (-19.7%) | — |
+| Transfer · Claude Code | 8/8 | 8/8 | 18,984 → 12,844 (-32.3%) | 46,150 → 0 |
+| Adapters · Codex | 7/8 | 6/8 | 8,127 → 5,539 (-31.9%) | — |
+| Adapters · Claude Code | 6/8 | 6/8 | 18,549 → 16,950 (-8.6%) | 36,474 → 9,161 |
+| Integrations · Codex | 6/8 | 1/8 | 7,509 → 5,757 (-23.3%) | — |
+| Integrations · Claude Code | 7/8 | 7/8 | 18,600 → 17,105 (-8.0%) | 56,794 → 6,787 |
+| Operations · Codex | 3/8 | 7/8 | 7,490 → 9,035 (+20.6%) | — |
+| Operations · Claude Code | 7/8 | 7/8 | 18,498 → 12,870 (-30.4%) | 56,129 → 26,620 |
 
 ## Cache reads by round
 
@@ -44,22 +48,26 @@ A smaller input can still leave more uncached tokens if the client records fewer
 
 | Set · round · agent | Mean input | Cache read share | Mean uncached input |
 |---|---:|---:|---:|
-| Original · 1 · Codex | 99,810 → 78,512 (-21.3%) | 91.4% → 87.8% | 8,564 → 9,554 (+11.6%) |
-| Original · 1 · Claude Code | 44,376 → 22,621 (-49.0%) | 57.2% → 64.3% | 18,982 → 8,070 (-57.5%) |
-| Original · 2 · Codex | 99,808 → 55,831 (-44.1%) | 91.7% → 85.5% | 8,323 → 8,106 (-2.6%) |
-| Original · 2 · Claude Code | 41,034 → 22,410 (-45.4%) | 61.2% → 65.0% | 15,937 → 7,848 (-50.8%) |
-| Transfer · 1 · Codex | 80,533 → 55,314 (-31.3%) | 87.3% → 87.1% | 10,236 → 7,123 (-30.4%) |
-| Transfer · 1 · Claude Code | 65,746 → 29,153 (-55.7%) | 68.6% → 60.0% | 20,640 → 11,675 (-43.4%) |
-| Transfer · 2 · Codex | 99,498 → 57,853 (-41.9%) | 90.5% → 89.5% | 9,415 → 6,054 (-35.7%) |
-| Transfer · 2 · Claude Code | 67,908 → 29,185 (-57.0%) | 69.0% → 60.0% | 21,034 → 11,680 (-44.5%) |
-| Adapters · 1 · Codex | 75,616 → 59,350 (-21.5%) | 89.1% → 86.6% | 8,223 → 7,963 (-3.2%) |
-| Adapters · 1 · Claude Code | 32,382 → 39,447 (+21.8%) | 47.0% → 58.5% | 17,164 → 16,364 (-4.7%) |
-| Adapters · 2 · Codex | 84,231 → 64,399 (-23.5%) | 93.5% → 85.4% | 5,484 → 9,394 (+71.3%) |
-| Adapters · 2 · Claude Code | 28,676 → 31,619 (+10.3%) | 42.9% → 63.0% | 16,368 → 11,705 (-28.5%) |
-| Integrations · 1 · Codex | 84,409 → 89,942 (+6.6%) | 91.1% → 93.3% | 7,538 → 6,041 (-19.9%) |
-| Integrations · 1 · Claude Code | 43,775 → 47,694 (+9.0%) | 54.0% → 72.3% | 20,146 → 13,230 (-34.3%) |
-| Integrations · 2 · Codex | 79,372 → 89,185 (+12.4%) | 87.8% → 92.4% | 9,645 → 6,750 (-30.0%) |
-| Integrations · 2 · Claude Code | 57,474 → 47,851 (-16.7%) | 63.8% → 65.2% | 20,801 → 16,641 (-20.0%) |
+| Original · 1 · Codex | 101,502 → 69,015 (-32.0%) | 92.3% → 94.6% | 7,833 → 3,747 (-52.2%) |
+| Original · 1 · Claude Code | 40,277 → 22,543 (-44.0%) | 55.1% → 64.9% | 18,098 → 7,916 (-56.3%) |
+| Original · 2 · Codex | 107,283 → 62,578 (-41.7%) | 94.0% → 91.6% | 6,452 → 5,266 (-18.4%) |
+| Original · 2 · Claude Code | 33,955 → 22,677 (-33.2%) | 69.5% → 64.4% | 10,365 → 8,076 (-22.1%) |
+| Transfer · 1 · Codex | 101,054 → 68,944 (-31.8%) | 94.0% → 91.7% | 6,086 → 5,749 (-5.5%) |
+| Transfer · 1 · Claude Code | 53,157 → 33,442 (-37.1%) | 70.1% → 62.5% | 15,888 → 12,556 (-21.0%) |
+| Transfer · 2 · Codex | 97,905 → 63,712 (-34.9%) | 93.1% → 92.7% | 6,715 → 4,657 (-30.7%) |
+| Transfer · 2 · Claude Code | 63,261 → 32,685 (-48.3%) | 68.4% → 63.5% | 19,998 → 11,918 (-40.4%) |
+| Adapters · 1 · Codex | 75,516 → 68,667 (-9.1%) | 90.1% → 94.3% | 7,472 → 3,883 (-48.0%) |
+| Adapters · 1 · Claude Code | 35,870 → 45,560 (+27.0%) | 50.2% → 63.8% | 17,868 → 16,506 (-7.6%) |
+| Adapters · 2 · Codex | 79,110 → 70,870 (-10.4%) | 89.8% → 90.8% | 8,065 → 6,504 (-19.4%) |
+| Adapters · 2 · Claude Code | 36,162 → 42,747 (+18.2%) | 50.1% → 62.7% | 18,036 → 15,936 (-11.6%) |
+| Integrations · 1 · Codex | 79,348 → 78,612 (-0.9%) | 89.1% → 94.1% | 8,688 → 4,633 (-46.7%) |
+| Integrations · 1 · Claude Code | 41,021 → 48,660 (+18.6%) | 58.5% → 66.3% | 17,042 → 16,391 (-3.8%) |
+| Integrations · 2 · Codex | 75,258 → 84,349 (+12.1%) | 92.4% → 92.7% | 5,696 → 6,152 (+8.0%) |
+| Integrations · 2 · Claude Code | 57,654 → 44,520 (-22.8%) | 67.8% → 63.7% | 18,568 → 16,165 (-12.9%) |
+| Operations · 1 · Codex | 108,082 → 90,461 (-16.3%) | 93.7% → 89.1% | 6,786 → 9,848 (+45.1%) |
+| Operations · 1 · Claude Code | 41,752 → 40,656 (-2.6%) | 56.9% → 69.5% | 17,996 → 12,388 (-31.2%) |
+| Operations · 2 · Codex | 106,343 → 94,974 (-10.7%) | 93.1% → 92.2% | 7,314 → 7,406 (+1.3%) |
+| Operations · 2 · Claude Code | 50,414 → 34,560 (-31.4%) | 65.4% → 65.5% | 17,443 → 11,915 (-31.7%) |
 
 ## First package and web use
 
@@ -79,6 +87,11 @@ Only MCP sessions count here. A guide match requires the reference URL. The firs
 | Tables · Transfer | 16/16 | 32/32 | 128/128 | 128/128 | 4/16 | 6 | 16 |
 | Tables · Adapters | 11/16 | 25/32 | 98/128 | 108/128 | 7/16 | 14 | 16 |
 | Tables · Integrations | 9/16 | 25/32 | 89/128 | 89/128 | 16/16 | 34 | 16 |
+| Selection · Original | 16/16 | 32/32 | 108/112 | 108/112 | 6/16 | 10 | 16 |
+| Selection · Transfer | 15/16 | 31/32 | 124/128 | 124/128 | 5/16 | 14 | 17 |
+| Selection · Adapters | 14/16 | 29/32 | 104/128 | 108/128 | 11/16 | 19 | 17 |
+| Selection · Integrations | 14/16 | 30/32 | 106/128 | 106/128 | 14/16 | 27 | 16 |
+| Selection · Operations | 13/16 | 26/32 | 80/128 | 84/128 | 15/16 | 30 | 17 |
 
 ## Rate-limit header evidence
 
@@ -90,20 +103,35 @@ Each [first package](header-rows.json) can contribute eight complete definition 
 | Tables replay | 4 | 32/32 | 8/8 |
 | Tables live | 4 | 32/32 | 8/8 |
 
-## Evidence on new tasks
+## Webhook and lifecycle evidence
 
-These [supplementary checks](integration-evidence.json) use the first Tables package in each enabled session. They count three webhook header names per reference page and four event names per page in fully cited rows of the first lifecycle table. Two events can share a row. The final answer is scored separately.
+The [Tables](integration-evidence.json) and [Selection](selection-evidence.json) checks use the first package. They count three webhook header names per reference page and four event names per page in fully cited rows of the first lifecycle table. Two events can share a row. Replay holds the Tables requests fixed. Live sessions use each agent’s own wording. The answer score is separate.
 
-| Check · agent | OpenAI | Anthropic | Combined |
-|---|---:|---:|---:|
-| Webhook header names · Codex | 6/6 | 0/6 | 6/12 |
-| Webhook header names · Claude Code | 6/6 | 0/6 | 6/12 |
-| Events in complete rows · Codex | 0/8 | 6/8 | 6/16 |
-| Events in complete rows · Claude Code | 3/8 | 6/8 | 9/16 |
+| Check · run | OpenAI | Anthropic | Combined | Codex | Claude Code |
+|---|---:|---:|---:|---:|---:|
+| Webhook header names · Tables live | 12/12 | 0/12 | 12/24 | 6/12 | 6/12 |
+| Webhook header names · Selection replay | 12/12 | 12/12 | 24/24 | 12/12 | 12/12 |
+| Webhook header names · Selection live | 12/12 | 12/12 | 24/24 | 12/12 | 12/12 |
+| Events in complete rows · Tables live | 3/16 | 12/16 | 15/32 | 6/16 | 9/16 |
+| Events in complete rows · Selection replay | 3/16 | 12/16 | 15/32 | 6/16 | 9/16 |
+| Events in complete rows · Selection live | 10/16 | 12/16 | 22/32 | 9/16 | 13/16 |
 
 ## Replay of fixed requests
 
-The newer server repeated the earlier first requests with the same publisher index and budgets. Neither agent ran during replay. Text bytes measure the agent view. The header row is part of Adapters and does not add extra requests.
+The newer server repeated the earlier first requests with the same publisher index and budgets. Neither agent ran during replay. Text bytes measure the agent view. Indented rows show subsets of the preceding task set.
+
+### Tables → Selection
+
+[64 saved requests](selection-replay.json)
+
+| Set | Guides | Terms | Text bytes | Passages |
+|---|---:|---:|---:|---:|
+| Original | 32 → 32 | 106 → 106 | 43,513 → 43,513 | 78 → 78 |
+| Transfer | 32 → 32 | 128 → 128 | 48,448 → 48,448 | 94 → 94 |
+| Adapters | 25 → 32 | 98 → 122 | 44,780 → 47,659 | 79 → 87 |
+| ↳ Rate-limit headers only | 8 → 8 | 32 → 32 | 11,864 → 11,864 | 24 → 24 |
+| Integrations | 25 → 30 | 89 → 104 | 45,418 → 46,525 | 71 → 72 |
+| ↳ Webhook mapping only | 4 → 8 | 16 → 28 | 5,905 → 6,704 | 8 → 8 |
 
 ### Coverage → Tables
 
@@ -125,55 +153,69 @@ The newer server repeated the earlier first requests with the same publisher ind
 | Original | 32 → 32 | 109 → 112 | 43,980 → 43,871 | 73 → 77 |
 | Transfer | 16 → 32 | 44 → 128 | 31,837 → 51,169 | 44 → 97 |
 
-## Coverage MCP → Tables MCP
+## Tables MCP → Selection MCP
 
 These are separate live trials on common tickets. Search results, model responses, cache hits and network latency can change between builds.
 
 | Task set and agent | Pairs | Correct | Uncached tokens | Seconds | Web calls |
 |---|---:|---:|---:|---:|---:|
-| Original · Codex | 8 | 64 → 64 | 8,364 → 9,140 (+9.3%) | 15.60 → 15.31 (-1.9%) | 9 → 6 |
-| Original · Claude Code | 8 | 64 → 64 | 19,196 → 19,008 (-1.0%) | 8.20 → 7.69 (-6.3%) | 3 → 3 |
-| Transfer · Codex | 8 | 64 → 64 | 10,480 → 6,839 (-34.7%) | 15.85 → 12.65 (-20.2%) | 7 → 2 |
-| Transfer · Claude Code | 8 | 56 → 64 | 22,418 → 12,237 (-45.4%) | 11.13 → 6.63 (-40.4%) | 14 → 4 |
-| Adapters · Codex | 8 | 64 → 64 | 4,771 → 8,986 (+88.3%) | 16.16 → 13.78 (-14.8%) | 9 → 5 |
-| Adapters · Claude Code | 8 | 64 → 64 | 37,461 → 19,042 (-49.2%) | 13.20 → 8.88 (-32.8%) | 16 → 9 |
+| Original · Codex | 8 | 64 → 64 | 9,140 → 4,800 (-47.5%) | 15.31 → 15.45 (+0.9%) | 6 → 7 |
+| Original · Claude Code | 8 | 64 → 64 | 19,008 → 19,331 (+1.7%) | 7.69 → 8.56 (+11.2%) | 3 → 3 |
+| Transfer · Codex | 8 | 64 → 64 | 6,839 → 5,508 (-19.5%) | 12.65 → 15.37 (+21.6%) | 2 → 9 |
+| Transfer · Claude Code | 8 | 64 → 64 | 12,237 → 12,844 (+5.0%) | 6.63 → 7.13 (+7.5%) | 4 → 5 |
+| Adapters · Codex | 8 | 64 → 64 | 8,986 → 5,539 (-38.4%) | 13.78 → 15.77 (+14.4%) | 5 → 8 |
+| Adapters · Claude Code | 8 | 64 → 48 | 19,042 → 26,110 (+37.1%) | 8.88 → 9.49 (+6.9%) | 9 → 11 |
+| Integrations · Codex | 8 | 64 → 64 | 6,786 → 5,757 (-15.2%) | 19.00 → 18.08 (-4.9%) | 16 → 13 |
+| Integrations · Claude Code | 8 | 64 → 56 | 36,459 → 23,892 (-34.5%) | 13.90 → 13.14 (-5.5%) | 18 → 14 |
+| All repeated tasks · Codex | 32 | 256 → 256 | 7,938 → 5,401 (-32.0%) | 15.18 → 16.17 (+6.5%) | 29 → 37 |
+| ↳ Webhook mapping · Codex | 2 | 16 → 16 | 7,956 → 4,610 (-42.1%) | 22.92 → 20.12 (-12.2%) | 6 → 4 |
+| All repeated tasks · Claude Code | 32 | 256 → 232 | 21,686 → 20,544 (-5.3%) | 9.27 → 9.58 (+3.3%) | 34 → 33 |
+| ↳ Webhook mapping · Claude Code | 2 | 16 → 16 | 57,176 → 35,178 (-38.5%) | 19.24 → 14.90 (-22.6%) | 7 → 4 |
 
-## Tables by task
+## Selection by task
 
 | Task and agent | Pairs | Correct | Uncached tokens | Seconds | Web calls |
 |---|---:|---:|---:|---:|---:|
-| Out-of-order tool calls · Codex | 2 | 16 → 16 | 11,578 → 5,506 (-52.4%) | 20.91 → 12.01 (-42.5%) | 8 → 0 |
-| Out-of-order tool calls · Claude Code | 2 | 16 → 16 | 45,272 → 7,964 (-82.4%) | 9.05 → 5.19 (-42.7%) | 4 → 0 |
-| Nightly batch sizing · Codex | 2 | 16 → 16 | 6,716 → 13,590 (+102.3%) | 14.94 → 15.78 (+5.6%) | 4 → 2 |
-| Nightly batch sizing · Claude Code | 2 | 16 → 16 | 53,164 → 8,134 (-84.7%) | 16.90 → 5.36 (-68.3%) | 8 → 0 |
-| Repository instructions · Codex | 2 | 16 → 16 | 7,944 → 5,966 (-24.9%) | 20.53 → 14.12 (-31.2%) | 6 → 1 |
-| Repository instructions · Claude Code | 2 | 16 → 16 | 73,732 → 8,319 (-88.7%) | 23.22 → 6.52 (-71.9%) | 15 → 0 |
-| Prompt cache telemetry · Codex | 2 | 16 → 16 | 9,326 → 11,500 (+23.3%) | 25.54 → 19.32 (-24.4%) | 9 → 3 |
-| Prompt cache telemetry · Claude Code | 2 | 16 → 16 | 96,918 → 51,616 (-46.7%) | 20.58 → 13.70 (-33.4%) | 7 → 3 |
-| Streaming event handling · Codex | 2 | 16 → 16 | 7,648 → 3,476 (-54.5%) | 19.48 → 10.80 (-44.6%) | 6 → 0 |
-| Streaming event handling · Claude Code | 2 | 16 → 16 | 103,364 → 8,063 (-92.2%) | 26.79 → 5.42 (-79.8%) | 12 → 0 |
-| PDF input adapters · Codex | 2 | 16 → 16 | 7,121 → 12,663 (+77.8%) | 17.38 → 12.23 (-29.6%) | 5 → 0 |
-| PDF input adapters · Claude Code | 2 | 0 → 16 | 64,773 → 8,398 (-87.0%) | 23.56 → 5.25 (-77.7%) | 14 → 0 |
-| API error routing · Codex | 2 | 16 → 16 | 16,699 → 4,102 (-75.4%) | 22.44 → 12.24 (-45.4%) | 7 → 0 |
-| API error routing · Claude Code | 2 | 8 → 16 | 50,964 → 8,448 (-83.4%) | 20.23 → 5.86 (-71.0%) | 12 → 0 |
-| Interrupted batch recovery · Codex | 2 | 16 → 16 | 9,426 → 7,114 (-24.5%) | 20.19 → 15.31 (-24.2%) | 8 → 2 |
-| Interrupted batch recovery · Claude Code | 2 | 16 → 16 | 75,329 → 24,038 (-68.1%) | 24.63 → 10.00 (-59.4%) | 13 → 4 |
-| Vision request adapters · Codex | 2 | 16 → 16 | 9,336 → 6,480 (-30.6%) | 19.74 → 16.99 (-13.9%) | 7 → 3 |
-| Vision request adapters · Claude Code | 2 | 16 → 16 | 27,091 → 37,861 (+39.8%) | 11.70 → 16.47 (+40.7%) | 6 → 7 |
-| Structured response validation · Codex | 2 | 16 → 16 | 7,155 → 12,804 (+78.9%) | 19.18 → 11.04 (-42.4%) | 6 → 0 |
-| Structured response validation · Claude Code | 2 | 16 → 16 | 55,850 → 8,115 (-85.5%) | 9.52 → 5.32 (-44.1%) | 4 → 0 |
-| Web search citation parser · Codex | 2 | 16 → 16 | 6,678 → 12,820 (+92.0%) | 19.42 → 12.71 (-34.5%) | 5 → 0 |
-| Web search citation parser · Claude Code | 2 | 16 → 16 | 56,447 → 21,982 (-61.1%) | 11.46 → 7.98 (-30.4%) | 6 → 2 |
-| Rate limit response headers · Codex | 2 | 16 → 16 | 5,796 → 3,840 (-33.8%) | 16.02 → 14.37 (-10.3%) | 3 → 2 |
-| Rate limit response headers · Claude Code | 2 | 16 → 16 | 30,748 → 8,210 (-73.3%) | 8.28 → 5.75 (-30.5%) | 4 → 0 |
-| Webhook receiver mapping · Codex | 2 | 16 → 16 | 10,802 → 7,956 (-26.3%) | 17.40 → 22.92 (+31.7%) | 6 → 6 |
-| Webhook receiver mapping · Claude Code | 2 | 16 → 16 | 85,063 → 57,176 (-32.8%) | 24.65 → 19.24 (-21.9%) | 10 → 7 |
-| Lifecycle event routing · Codex | 2 | 16 → 16 | 8,156 → 8,226 (+0.9%) | 19.11 → 18.75 (-1.9%) | 6 → 4 |
-| Lifecycle event routing · Claude Code | 2 | 16 → 16 | 109,444 → 45,460 (-58.5%) | 20.08 → 13.03 (-35.1%) | 7 → 2 |
-| Remote MCP configuration · Codex | 2 | 16 → 16 | 9,552 → 4,348 (-54.5%) | 20.15 → 16.51 (-18.1%) | 6 → 3 |
-| Remote MCP configuration · Claude Code | 2 | 16 → 16 | 71,478 → 12,246 (-82.9%) | 21.14 → 10.85 (-48.7%) | 12 → 6 |
-| Deferred tool discovery · Codex | 2 | 16 → 16 | 7,276 → 6,614 (-9.1%) | 14.94 → 17.82 (+19.3%) | 4 → 3 |
-| Deferred tool discovery · Claude Code | 2 | 16 → 16 | 36,476 → 30,953 (-15.1%) | 9.47 → 12.48 (+31.8%) | 4 → 3 |
+| Out-of-order tool calls · Codex | 2 | 16 → 16 | 5,270 → 3,260 (-38.1%) | 24.95 → 11.05 (-55.7%) | 10 → 0 |
+| Out-of-order tool calls · Claude Code | 2 | 16 → 16 | 45,082 → 7,848 (-82.6%) | 8.71 → 5.52 (-36.6%) | 4 → 0 |
+| Nightly batch sizing · Codex | 2 | 16 → 16 | 8,756 → 4,067 (-53.6%) | 15.72 → 12.36 (-21.4%) | 4 → 0 |
+| Nightly batch sizing · Claude Code | 2 | 16 → 16 | 38,242 → 8,114 (-78.8%) | 11.99 → 5.12 (-57.3%) | 6 → 0 |
+| Repository instructions · Codex | 2 | 16 → 16 | 6,752 → 6,588 (-2.4%) | 20.36 → 19.69 (-3.3%) | 7 → 4 |
+| Repository instructions · Claude Code | 2 | 16 → 16 | 77,316 → 8,150 (-89.5%) | 21.80 → 5.29 (-75.8%) | 13 → 0 |
+| Prompt cache telemetry · Codex | 2 | 16 → 16 | 9,796 → 5,286 (-46.0%) | 29.25 → 18.69 (-36.1%) | 9 → 3 |
+| Prompt cache telemetry · Claude Code | 2 | 16 → 16 | 91,399 → 53,211 (-41.8%) | 24.14 → 18.30 (-24.2%) | 6 → 3 |
+| Streaming event handling · Codex | 2 | 16 → 16 | 4,680 → 3,444 (-26.4%) | 24.84 → 12.99 (-47.7%) | 8 → 0 |
+| Streaming event handling · Claude Code | 2 | 16 → 16 | 97,461 → 8,066 (-91.7%) | 22.55 → 5.39 (-76.1%) | 10 → 0 |
+| PDF input adapters · Codex | 2 | 16 → 16 | 10,080 → 6,496 (-35.6%) | 21.35 → 14.11 (-33.9%) | 8 → 1 |
+| PDF input adapters · Claude Code | 2 | 16 → 16 | 40,248 → 8,448 (-79.0%) | 15.99 → 5.23 (-67.3%) | 9 → 0 |
+| API error routing · Codex | 2 | 16 → 16 | 7,196 → 4,248 (-41.0%) | 18.31 → 11.24 (-38.6%) | 6 → 0 |
+| API error routing · Claude Code | 2 | 8 → 16 | 45,043 → 8,458 (-81.2%) | 24.77 → 5.71 (-76.9%) | 13 → 0 |
+| Interrupted batch recovery · Codex | 2 | 16 → 16 | 5,478 → 7,844 (+43.2%) | 22.87 → 23.15 (+1.2%) | 8 → 8 |
+| Interrupted batch recovery · Claude Code | 2 | 16 → 16 | 77,782 → 26,402 (-66.1%) | 20.55 → 12.19 (-40.7%) | 12 → 5 |
+| Vision request adapters · Codex | 2 | 16 → 16 | 7,556 → 4,308 (-43.0%) | 18.72 → 15.97 (-14.7%) | 6 → 2 |
+| Vision request adapters · Claude Code | 2 | 16 → 0 | 26,957 → 30,039 (+11.4%) | 10.76 → 12.91 (+19.9%) | 6 → 7 |
+| Structured response validation · Codex | 2 | 16 → 16 | 5,490 → 6,277 (+14.3%) | 20.43 → 17.45 (-14.6%) | 7 → 3 |
+| Structured response validation · Claude Code | 2 | 16 → 16 | 89,399 → 51,112 (-42.8%) | 17.66 → 12.32 (-30.2%) | 8 → 3 |
+| Web search citation parser · Codex | 2 | 16 → 16 | 10,653 → 5,795 (-45.6%) | 15.22 → 15.85 (+4.1%) | 3 → 2 |
+| Web search citation parser · Claude Code | 2 | 16 → 16 | 72,994 → 15,091 (-79.3%) | 16.10 → 6.73 (-58.2%) | 8 → 1 |
+| Rate limit response headers · Codex | 2 | 16 → 16 | 8,810 → 5,774 (-34.5%) | 16.14 → 13.80 (-14.5%) | 4 → 1 |
+| Rate limit response headers · Claude Code | 2 | 16 → 16 | 30,738 → 8,199 (-73.3%) | 8.61 → 6.01 (-30.2%) | 4 → 0 |
+| Webhook receiver mapping · Codex | 2 | 16 → 16 | 6,816 → 4,610 (-32.4%) | 18.07 → 20.12 (+11.3%) | 6 → 4 |
+| Webhook receiver mapping · Claude Code | 2 | 16 → 16 | 77,196 → 35,178 (-54.4%) | 17.17 → 14.90 (-13.2%) | 10 → 4 |
+| Lifecycle event routing · Codex | 2 | 16 → 16 | 8,604 → 5,234 (-39.2%) | 14.80 → 15.72 (+6.2%) | 4 → 2 |
+| Lifecycle event routing · Claude Code | 2 | 16 → 16 | 100,326 → 8,927 (-91.1%) | 20.11 → 5.91 (-70.6%) | 8 → 0 |
+| Remote MCP configuration · Codex | 2 | 16 → 16 | 8,942 → 6,474 (-27.6%) | 16.44 → 17.08 (+3.9%) | 5 → 3 |
+| Remote MCP configuration · Claude Code | 2 | 16 → 8 | 70,186 → 12,713 (-81.9%) | 20.58 → 14.77 (-28.2%) | 12 → 6 |
+| Deferred tool discovery · Codex | 2 | 16 → 16 | 5,674 → 6,710 (+18.3%) | 17.78 → 19.38 (+9.0%) | 4 → 4 |
+| Deferred tool discovery · Claude Code | 2 | 16 → 16 | 53,868 → 38,748 (-28.1%) | 14.80 → 16.98 (+14.7%) | 6 → 4 |
+| Sandbox result adapter · Codex | 2 | 16 → 16 | 7,099 → 7,354 (+3.6%) | 20.37 → 18.58 (-8.8%) | 5 → 4 |
+| Sandbox result adapter · Claude Code | 2 | 8 → 16 | 43,590 → 9,568 (-78.1%) | 17.77 → 7.69 (-56.7%) | 10 → 1 |
+| Conversation compaction control · Codex | 2 | 16 → 16 | 10,092 → 10,651 (+5.5%) | 29.41 → 22.86 (-22.3%) | 13 → 6 |
+| Conversation compaction control · Claude Code | 2 | 16 → 16 | 99,316 → 26,244 (-73.6%) | 19.26 → 16.62 (-13.7%) | 8 → 2 |
+| Reusable workflow controls · Codex | 2 | 16 → 16 | 5,852 → 8,354 (+42.8%) | 18.91 → 17.20 (-9.0%) | 6 → 3 |
+| Reusable workflow controls · Claude Code | 2 | 16 → 16 | 94,895 → 95,026 (+0.1%) | 21.39 → 19.47 (-9.0%) | 9 → 6 |
+| Fast request routing telemetry · Codex | 2 | 16 → 16 | 6,916 → 9,780 (+41.4%) | 21.74 → 20.53 (-5.6%) | 7 → 4 |
+| Fast request routing telemetry · Claude Code | 2 | 16 → 16 | 60,706 → 27,123 (-55.3%) | 18.62 → 10.88 (-41.6%) | 8 → 4 |
 
 ## Every saved round
 
@@ -227,6 +269,26 @@ These are separate live trials on common tickets. Search results, model response
 | Tables · Integrations · 1 · Claude Code | 4 | 32 → 32 | 67,960 → 34,663 (-49.0%) | 15.88 → 14.88 (-6.3%) | 15 → 9 |
 | Tables · Integrations · 2 · Codex | 4 | 32 → 32 | 9,982 → 7,146 (-28.4%) | 16.93 → 19.80 (+16.9%) | 10 → 8 |
 | Tables · Integrations · 2 · Claude Code | 4 | 32 → 32 | 83,270 → 38,254 (-54.1%) | 21.79 → 12.92 (-40.7%) | 18 → 9 |
+| Selection · Original · 1 · Codex | 4 | 32 → 32 | 8,319 → 4,035 (-51.5%) | 21.57 → 14.98 (-30.6%) | 14 → 4 |
+| Selection · Original · 1 · Claude Code | 4 | 32 → 32 | 63,332 → 14,530 (-77.1%) | 15.35 → 9.00 (-41.4%) | 15 → 1 |
+| Selection · Original · 2 · Codex | 4 | 32 → 32 | 6,968 → 5,566 (-20.1%) | 23.57 → 15.92 (-32.5%) | 16 → 3 |
+| Selection · Original · 2 · Claude Code | 4 | 32 → 32 | 62,688 → 24,131 (-61.5%) | 17.97 → 8.11 (-54.9%) | 14 → 2 |
+| Selection · Transfer · 1 · Codex | 4 | 32 → 32 | 6,517 → 6,071 (-6.8%) | 21.80 → 15.41 (-29.3%) | 16 → 4 |
+| Selection · Transfer · 1 · Claude Code | 4 | 24 → 32 | 67,824 → 13,155 (-80.6%) | 22.30 → 7.21 (-67.7%) | 22 → 3 |
+| Selection · Transfer · 2 · Codex | 4 | 32 → 32 | 7,200 → 4,945 (-31.3%) | 21.89 → 15.33 (-29.9%) | 14 → 5 |
+| Selection · Transfer · 2 · Claude Code | 4 | 32 → 32 | 62,444 → 12,533 (-79.9%) | 19.64 → 7.05 (-64.1%) | 22 → 2 |
+| Selection · Adapters · 1 · Codex | 4 | 32 → 32 | 7,831 → 4,230 (-46.0%) | 17.46 → 15.17 (-13.1%) | 10 → 3 |
+| Selection · Adapters · 1 · Claude Code | 4 | 32 → 24 | 54,946 → 26,348 (-52.0%) | 13.39 → 9.09 (-32.1%) | 13 → 5 |
+| Selection · Adapters · 2 · Codex | 4 | 32 → 32 | 8,424 → 6,848 (-18.7%) | 17.80 → 16.37 (-8.1%) | 10 → 5 |
+| Selection · Adapters · 2 · Claude Code | 4 | 32 → 24 | 55,098 → 25,872 (-53.0%) | 13.18 → 9.89 (-25.0%) | 13 → 6 |
+| Selection · Integrations · 1 · Codex | 4 | 32 → 32 | 9,018 → 5,004 (-44.5%) | 17.59 → 18.47 (+5.0%) | 10 → 6 |
+| Selection · Integrations · 1 · Claude Code | 4 | 32 → 32 | 69,922 → 24,074 (-65.6%) | 15.85 → 12.89 (-18.6%) | 16 → 7 |
+| Selection · Integrations · 2 · Codex | 4 | 32 → 32 | 6,001 → 6,510 (+8.5%) | 15.96 → 17.68 (+10.8%) | 9 → 7 |
+| Selection · Integrations · 2 · Claude Code | 4 | 32 → 24 | 80,865 → 23,710 (-70.7%) | 20.48 → 13.39 (-34.6%) | 20 → 7 |
+| Selection · Operations · 1 · Codex | 4 | 32 → 32 | 7,226 → 10,248 (+41.8%) | 21.55 → 19.39 (-10.0%) | 15 → 8 |
+| Selection · Operations · 1 · Claude Code | 4 | 32 → 32 | 74,447 → 39,846 (-46.5%) | 16.67 → 14.37 (-13.8%) | 16 → 7 |
+| Selection · Operations · 2 · Codex | 4 | 32 → 32 | 7,754 → 7,821 (+0.9%) | 23.67 → 20.19 (-14.7%) | 16 → 9 |
+| Selection · Operations · 2 · Claude Code | 4 | 24 → 32 | 74,807 → 39,134 (-47.7%) | 21.86 → 12.95 (-40.7%) | 19 → 6 |
 
 ## Answers below full credit
 
@@ -241,3 +303,8 @@ The strict score stands even when the complete JSON after an introductory senten
 - Tables · Transfer · round 1 · Claude Code · web · files scored 0/8. The JSON after a preface matched all eight fields.
 - Tables · Transfer · round 2 · Claude Code · web · files scored 0/8. The JSON after a preface matched all eight fields.
 - Tables · Transfer · round 2 · Claude Code · web · errors scored 0/8. The JSON after a preface matched all eight fields.
+- Selection · Transfer · round 1 · Claude Code · web · errors scored 0/8. The JSON after a preface matched all eight fields.
+- Selection · Adapters · round 1 · Claude Code · mcp · images scored 0/8. The JSON after a preface matched all eight fields.
+- Selection · Adapters · round 2 · Claude Code · mcp · images scored 0/8. The JSON after a preface matched all eight fields.
+- Selection · Integrations · round 2 · Claude Code · mcp · connector scored 0/8. The JSON after a preface matched all eight fields.
+- Selection · Operations · round 2 · Claude Code · web · execution scored 0/8. The JSON after a preface matched all eight fields.
